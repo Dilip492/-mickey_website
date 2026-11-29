@@ -1,4 +1,5 @@
-import { Sparkles, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import image from "../assets/loyalty_card.png"
 
 export default function RewardsSection() {
   return (
@@ -32,7 +33,7 @@ export default function RewardsSection() {
           </div>
         </div>
 
-        {/* RIGHT — reward card mock */}
+        {/* RIGHT — image */}
         <div className="relative">
           {/* soft decorative blob */}
           <div
@@ -40,51 +41,12 @@ export default function RewardsSection() {
             className="absolute -inset-6 rounded-[2.5rem] bg-terracotta/5 blur-2xl"
           />
 
-          <div className="relative rounded-3xl border border-roast/10 bg-cream-50 p-7 shadow-[0_20px_50px_-25px_rgba(44,30,20,0.25)] md:p-9">
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-roast/50">
-                  Your rewards
-                </p>
-                <p className="mt-1 font-serif text-2xl leading-tight">
-                  Welcome back
-                </p>
-              </div>
-              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
-                <Sparkles size={18} />
-              </div>
-            </div>
-
-            {/* Placeholder points block */}
-            <div className="mt-7 rounded-2xl border border-dashed border-roast/15 bg-cream-100 p-6 text-center">
-              <p className="font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-roast/45">
-                Loyalty activity
-              </p>
-              <p className="mt-2 font-sans text-sm leading-6 text-roast/55">
-                Your points, rewards and activity will appear here once
-                synced with Square.
-              </p>
-            </div>
-
-            {/* Progress-ish row (purely decorative placeholder) */}
-            <div className="mt-6">
-              <div className="flex items-center justify-between font-sans text-[11px] font-bold uppercase tracking-[0.18em] text-roast/45">
-                <span>Next reward</span>
-                <span>—</span>
-              </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-cream-200">
-                <div className="h-full w-0 rounded-full bg-terracotta" />
-              </div>
-              <p className="mt-2 font-sans text-xs text-roast/45">
-                Progress will show once activity is available.
-              </p>
-            </div>
-
-            <p className="mt-7 border-t border-roast/10 pt-5 font-sans text-[11px] leading-5 text-roast/45">
-              Points, rewards and customer activity are managed through
-              Square. Sign in to view your live balance.
-            </p>
+          <div className="relative overflow-hidden rounded-3xl border border-roast/10 bg-cream-50 shadow-[0_20px_50px_-25px_rgba(44,30,20,0.25)]">
+            <img
+              src={image}
+              alt="My Mickey's Rewards"
+              className="h-full w-full object-cover"
+            />
           </div>
         </div>
       </div>

@@ -1,16 +1,23 @@
-import { motion } from 'framer-motion';
-import { Camera, ArrowRight, Heart } from 'lucide-react';
-import { instagramImages, galleryImages } from '../data/gallery';
-import { site } from '../data/site';
 
-// Inline Instagram logo — always available, no dependency on lucide-react
-const InstagramIcon = ({ className = 'w-5 h-5', strokeWidth = 1.75 }) => (
+import { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
+import {
+    ArrowUpRight,
+    ChevronLeft,
+    ChevronRight,
+    Loader2
+} from 'lucide-react';
+
+import { site } from '../data/site';
+import { useInsta } from '../hooks/useWebsite';
+
+const InstagramIcon = ({ className = 'w-4 h-4' }) => (
     <svg
         xmlns="http://www.w3.org/2000/svg"
         viewBox="0 0 24 24"
         fill="none"
         stroke="currentColor"
-        strokeWidth={strokeWidth}
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
         className={className}
@@ -23,120 +30,288 @@ const InstagramIcon = ({ className = 'w-5 h-5', strokeWidth = 1.75 }) => (
 );
 
 export default function InstagramSection() {
-    const images = [...instagramImages, galleryImages[0].src];
 
-    const containerVariants = {
-        hidden: { opacity: 0 },
-        visible: {
-            opacity: 1,
-            transition: { staggerChildren: 0.08, delayChildren: 0.1 },
-        },
-    };
+    // Instagram API
+    const {
+        data: instaData = [],
+        isLoading: loading,
+        isError: error,
+    } = useInsta();
 
-    const itemVariants = {
-        hidden: { opacity: 0, y: 30, scale: 0.95 },
-        visible: {
-            opacity: 1,
-            y: 0,
-            scale: 1,
-            transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
-        },
-    };
+    console.log('Instagram API Data:', instaData);
+    console.log('Instagram Loading:', loading);
+    console.log('Instagram Error:', error);
+
+    // Convert Laravel API fields into the existing UI fields
+    const displayPosts = Array.isArray(instaData)
+        ? instaData
+            .filter((post) => post.image_url)
+            .map((post) => ({
+                ...post,
+                media_url: post.image_url,
+                permalink: post.link,
+            }))
+        : [];
+
+    const trackRef = useRef(null);
+
+    const [canPrev, setCanPrev] = useState(false);
+    const [canNext, setCanNext] = useState(true);
+
+    /* ------------------- Slider scroll management ------------------- */
+
+    function updateArrows() {
+        const el = trackRef.current;
+
+        if (!el) return;
+
+        const atStart = el.scrollLeft <= 4;
+        const atEnd =
+            el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
+
+        setCanPrev(!atStart);
+        setCanNext(!atEnd);
+    }
+
+    function scrollByCard(dir) {
+        const el = trackRef.current;
+
+        if (!el) return;
+
+        // Scroll by one card width (plus gap)
+        const firstChild = el.querySelector('[data-card]');
+
+        const cardWidth = firstChild
+            ? firstChild.getBoundingClientRect().width
+            : el.clientWidth / 4;
+
+        const gap = 16;
+
+        el.scrollBy({
+            left: dir * (cardWidth + gap),
+            behavior: 'smooth',
+        });
+    }
+
+    useEffect(() => {
+        const el = trackRef.current;
+
+        if (!el) return;
+
+        updateArrows();
+
+        el.addEventListener('scroll', updateArrows, {
+            passive: true,
+        });
+
+        window.addEventListener('resize', updateArrows);
+
+        return () => {
+            el.removeEventListener('scroll', updateArrows);
+            window.removeEventListener('resize', updateArrows);
+        };
+    }, [displayPosts.length]);
 
     return (
-        <section className="relative py-20 lg:py-28 bg-cream-50 overflow-hidden px-6">
-            {/* Decorative gradient blobs */}
-            <div className="absolute -top-32 -left-32 w-96 h-96 bg-copper-400/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-32 -right-32 w-96 h-96 bg-plum-500/10 rounded-full blur-3xl pointer-events-none" />
+        <section className="relative py-24 lg:py-32 bg-cream-50 overflow-hidden px-6">
 
-            <div className="container-mx relative">
+            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-px h-16 bg-copper-400/20" />
+
+            <div className="relative max-w-6xl mx-auto">
+
                 {/* Header */}
                 <motion.div
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, margin: '-80px' }}
-                    transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex flex-col items-center text-center mb-14"
+                    viewport={{ once: true, margin: '-100px' }}
+                    transition={{
+                        duration: 0.7,
+                        ease: [0.22, 1, 0.36, 1],
+                    }}
+                    className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12 lg:mb-16"
                 >
-                    {/* Eyebrow with lines */}
-                    <div className="flex items-center gap-3 mb-4">
-                        <span className="h-px w-8 bg-copper-400/60" />
-                        <p className="eyebrow text-copper-400">Follow Along</p>
-                        <span className="h-px w-8 bg-copper-400/60" />
-                    </div>
 
-                    {/* Instagram handle with icon badge */}
-                    <div className="relative inline-flex items-center gap-3 mb-3">
+                    <div>
+                        <div className="flex items-center gap-3 mb-4">
+                            <InstagramIcon className="w-4 h-4 text-copper-400" />
 
-                        <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-plum-500 tracking-tight">
+                            <span className="text-[10px] font-sans font-semibold uppercase tracking-[0.25em] text-copper-400">
+                                Instagram
+                            </span>
+                        </div>
+
+                        <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-plum-500 tracking-tight leading-[1.05]">
                             {site.instagram}
                         </h2>
+
+                        <p className="max-w-md text-plum-500/60 font-sans text-sm sm:text-base mt-3 leading-relaxed">
+                            Daily pours, warm plates, and quiet moments — captured at Mickey's.
+                        </p>
                     </div>
 
-                    <p className="max-w-xl text-plum-500/70 font-sans text-base sm:text-lg mt-2">
-                        Daily pours, warm plates, and quiet moments — captured at Mickey's.
-                    </p>
+                    {/* Desktop arrows + follow link */}
+                    <div className="flex items-center gap-4">
 
+                        <div className="hidden md:flex items-center gap-2">
 
-                </motion.div>
+                            <button
+                                type="button"
+                                onClick={() => scrollByCard(-1)}
+                                disabled={!canPrev}
+                                aria-label="Previous posts"
+                                className="w-10 h-10 rounded-full border border-plum-500/15 flex items-center justify-center text-plum-500/70 hover:text-copper-400 hover:border-copper-400/40 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                            >
+                                <ChevronLeft className="w-4 h-4" />
+                            </button>
 
-                {/* Image Grid */}
-                <motion.div
-                    variants={containerVariants}
-                    initial="hidden"
-                    whileInView="visible"
-                    viewport={{ once: true, margin: '-60px' }}
-                    className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3"
-                >
-                    {images.slice(0, 6).map((src, i) => (
-                        <motion.a
-                            key={i}
-                            variants={itemVariants}
+                            <button
+                                type="button"
+                                onClick={() => scrollByCard(1)}
+                                disabled={!canNext}
+                                aria-label="Next posts"
+                                className="w-10 h-10 rounded-full border border-plum-500/15 flex items-center justify-center text-plum-500/70 hover:text-copper-400 hover:border-copper-400/40 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                            >
+                                <ChevronRight className="w-4 h-4" />
+                            </button>
+
+                        </div>
+
+                        <a
                             href={site.instagramUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            whileHover={{ y: -6 }}
-                            transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-                            className="group relative aspect-square overflow-hidden rounded-xl shadow-sm hover:shadow-xl hover:shadow-plum-500/20 transition-shadow duration-500"
+                            className="inline-flex items-center gap-2 text-[11px] font-sans font-semibold uppercase tracking-[0.15em] text-plum-500/70 hover:text-copper-400 transition-colors duration-300 group whitespace-nowrap"
                         >
-                            <img
-                                src={src}
-                                alt={`Instagram post from Mickey's Café #${i + 1}`}
-                                loading="lazy"
-                                className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
-                            />
+                            Follow along
 
-                            {/* Gradient overlay */}
-                            <div className="absolute inset-0 bg-gradient-to-t from-plum-500/80 via-plum-500/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                            <ArrowUpRight className="w-3 h-3 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </a>
 
-                            {/* Hover content */}
-                            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-all duration-500 translate-y-3 group-hover:translate-y-0">
-                                <span className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-cream-50/95 backdrop-blur-sm text-plum-500 shadow-lg">
-                                    <InstagramIcon className="w-5 h-5" strokeWidth={1.75} />
-                                </span>
-                                <span className="flex items-center gap-1 text-cream-50 text-xs font-sans font-semibold uppercase tracking-wider">
-                                    <Heart className="w-3 h-3 fill-cream-50" strokeWidth={0} />
-                                    View Post
-                                </span>
-                            </div>
+                    </div>
 
-                            {/* Corner accent */}
-                            <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-cream-50/0 group-hover:bg-cream-50/20 backdrop-blur-sm border border-cream-50/0 group-hover:border-cream-50/40 transition-all duration-500" />
-                        </motion.a>
-                    ))}
                 </motion.div>
+
+                {/* Loading */}
+                {loading && (
+                    <div className="flex items-center justify-center py-20">
+                        <Loader2 className="w-6 h-6 text-copper-400 animate-spin" />
+                    </div>
+                )}
+
+                {/* Error / empty */}
+                {!loading && (error || displayPosts.length === 0) && (
+                    <div className="text-center py-16">
+
+                        <p className="text-sm text-plum-500/50 font-sans">
+                            Unable to load feed right now.
+                        </p>
+
+                        <a
+                            href={site.instagramUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-block mt-4 text-xs font-semibold uppercase tracking-widest text-copper-400 underline underline-offset-4"
+                        >
+                            Visit {site.instagram} on Instagram
+                        </a>
+
+                    </div>
+                )}
+
+                {/* Slider track */}
+                {!loading && !error && displayPosts.length > 0 && (
+                    <div className="relative">
+
+                        <div
+                            ref={trackRef}
+                            className="
+                                flex gap-3 md:gap-4
+                                overflow-x-auto snap-x snap-mandatory
+                                scroll-smooth
+                                pb-2
+                                [-ms-overflow-style:none] [scrollbar-width:none]
+                                [&::-webkit-scrollbar]:hidden
+                            "
+                        >
+
+                            {displayPosts.map((post, i) => (
+
+                                <motion.a
+                                    key={post.id || i}
+                                    data-card
+                                    initial={{ opacity: 0, y: 16 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{
+                                        once: true,
+                                        margin: '-40px',
+                                    }}
+                                    transition={{
+                                        duration: 0.5,
+                                        delay: Math.min(i * 0.05, 0.25),
+                                        ease: [0.22, 1, 0.36, 1],
+                                    }}
+                                    href={post.permalink}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="
+                                        group relative shrink-0 snap-start overflow-hidden
+                                        aspect-square bg-plum-500/5
+                                        basis-[calc(50%-6px)]
+                                        md:basis-[calc(33.333%-11px)]
+                                        lg:basis-[calc(20%-13px)]
+                                    "
+                                >
+
+                                    <img
+                                        src={post.media_url}
+                                        alt={
+                                            post.caption?.slice(0, 60) ||
+                                            `Instagram post ${i + 1}`
+                                        }
+                                        loading="lazy"
+                                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                                    />
+
+                                    <div className="absolute inset-0 bg-plum-500/0 group-hover:bg-plum-500/20 transition-colors duration-500" />
+
+                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+
+                                        <span className="w-8 h-8 rounded-full bg-cream-50/90 backdrop-blur-sm flex items-center justify-center shadow-sm">
+                                            <InstagramIcon className="w-3.5 h-3.5 text-plum-500" />
+                                        </span>
+
+                                    </div>
+
+                                </motion.a>
+
+                            ))}
+
+                        </div>
+
+                        {/* Mobile: subtle fade edge hint */}
+                        {canNext && (
+                            <div className="pointer-events-none absolute top-0 right-0 bottom-2 w-12 bg-gradient-to-l from-cream-50 to-transparent md:hidden" />
+                        )}
+
+                    </div>
+                )}
 
                 {/* Footer note */}
                 <motion.p
                     initial={{ opacity: 0 }}
                     whileInView={{ opacity: 1 }}
                     viewport={{ once: true }}
-                    transition={{ duration: 0.6, delay: 0.4 }}
-                    className="text-center text-xs sm:text-sm text-plum-500/50 font-sans mt-8 tracking-wide"
+                    transition={{
+                        duration: 0.6,
+                        delay: 0.3,
+                    }}
+                    className="text-center text-[11px] text-plum-500/40 font-sans mt-10 tracking-wide"
                 >
-                    Tag us <span className="text-copper-400 font-semibold">{site.instagram}</span> to be featured
+                    Tag <span className="text-copper-400/80">{site.instagram}</span> to be featured
                 </motion.p>
+
             </div>
+
         </section>
     );
 }

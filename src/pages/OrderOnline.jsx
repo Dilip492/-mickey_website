@@ -1,0 +1,1018 @@
+import { useState, useMemo, useEffect } from "react";
+import {
+    ShoppingBag,
+    Plus,
+    Minus,
+    X,
+    Search,
+    Coffee,
+    UtensilsCrossed,
+    Cake,
+    Wine,
+    ArrowRight,
+    Trash2,
+    Clock,
+    MapPin,
+    Utensils,
+    CakeSlice
+} from "lucide-react";
+import Header from "../components/Header";
+import Footer from "../components/footer";
+import { useCatalog, useCheckout, useCheckoutPay } from "../hooks/useSquare";
+import Checkout from "./Checkout";
+
+
+/* =========================================
+   MENU DATA
+========================================= */
+// const CATEGORIES = [
+//     { id: "all", label: "All", icon: UtensilsCrossed },
+//     { id: "coffee", label: "Coffee", icon: Coffee },
+//     { id: "food", label: "Food", icon: UtensilsCrossed },
+//     { id: "bakery", label: "Bakery", icon: Cake },
+//     { id: "drinks", label: "Drinks", icon: Wine },
+// ];
+
+// const MENU_ITEMS = [
+//     { id: "c1", category: "coffee", name: "Flat White", description: "Double shot espresso with silky steamed milk.", price: 4.5, image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80", tags: ["Bestseller"] },
+//     { id: "c2", category: "coffee", name: "Cappuccino", description: "Espresso, steamed milk and a thick layer of foam.", price: 4.2, image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80", tags: [] },
+//     { id: "c3", category: "coffee", name: "Cold Brew", description: "Slow-steeped for 18 hours. Smooth and refreshing.", price: 4.8, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80", tags: ["New"] },
+//     { id: "c4", category: "coffee", name: "Espresso", description: "A pure, rich shot of our house blend.", price: 3.2, image: "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=600&q=80", tags: [] },
+//     { id: "f1", category: "food", name: "Avocado Toast", description: "Sourdough, smashed avocado, chilli flakes, poached egg.", price: 11.5, image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80", tags: ["Popular"] },
+//     { id: "f2", category: "food", name: "Big Breakfast", description: "Eggs, bacon, sausage, beans, mushrooms, toast.", price: 14.0, image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=600&q=80", tags: [] },
+//     { id: "f3", category: "food", name: "Club Sandwich", description: "Chicken, bacon, lettuce, tomato on toasted sourdough.", price: 10.5, image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80", tags: [] },
+//     { id: "b1", category: "bakery", name: "Butter Croissant", description: "Flaky, golden, and baked fresh every morning.", price: 3.8, image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80", tags: ["Bestseller"] },
+//     { id: "b2", category: "bakery", name: "Cinnamon Roll", description: "Soft, spiced, and topped with cream cheese icing.", price: 4.5, image: "https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=600&q=80", tags: [] },
+//     { id: "b3", category: "bakery", name: "Chocolate Brownie", description: "Rich, fudgy, and served warm.", price: 4.0, image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80", tags: [] },
+//     { id: "d1", category: "drinks", name: "Fresh Orange Juice", description: "Freshly squeezed, no added sugar.", price: 4.5, image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=600&q=80", tags: [] },
+//     { id: "d2", category: "drinks", name: "Iced Matcha Latte", description: "Ceremonial matcha with oat milk and ice.", price: 5.2, image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80", tags: ["New"] },
+//     { id: "d3", category: "drinks", name: "Sparkling Lemonade", description: "House-made with fresh lemons and a hint of mint.", price: 3.9, image: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?auto=format&fit=crop&w=600&q=80", tags: [] },
+// ];
+
+/* =========================================
+   PAGE
+========================================= */
+
+const ProductSkeleton = () => (
+    <article className="flex animate-pulse flex-col overflow-hidden rounded-2xl border border-[#9B562E]/15 bg-[#FAEBDD]">
+
+        {/* Image skeleton */}
+        <div className="relative aspect-[16/10] overflow-hidden bg-[#E8CDB3] sm:aspect-[4/3]">
+            <div className="absolute left-2.5 top-2.5 h-5 w-16 rounded-full bg-[#D8B99D] sm:left-3 sm:top-3" />
+        </div>
+
+        {/* Content skeleton */}
+        <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+
+            <div className="flex items-start justify-between gap-2 sm:gap-3">
+                <div className="h-5 w-2/3 rounded bg-[#E8CDB3] sm:h-6" />
+                <div className="h-4 w-12 shrink-0 rounded bg-[#E8CDB3] sm:h-5" />
+            </div>
+
+            <div className="mt-3 flex-1 space-y-2">
+                <div className="h-3 w-full rounded bg-[#E8CDB3]" />
+                <div className="h-3 w-5/6 rounded bg-[#E8CDB3]" />
+            </div>
+
+            <div className="mt-3.5 h-10 w-full rounded-full bg-[#D8B99D] sm:mt-4" />
+        </div>
+    </article>
+);
+
+export default function OrderOnline() {
+    const [activeCategory, setActiveCategory] = useState("all");
+    const [searchQuery, setSearchQuery] = useState("");
+    const [cart, setCart] = useState([]);
+
+    const [checkoutOpen, setCheckoutOpen] = useState(false);
+
+    const { mutateAsync: checkoutAsync, isPending: isCheckoutPending, } = useCheckout();
+    const { mutateAsync: checkoutPayAsync, isPending: isPaymentPending, } = useCheckoutPay();
+
+    // Unique id for each cart line (item + modifiers combination)
+    const makeCartLineId = (item) => {
+        const modKey = (item.selectedModifiers || [])
+            .map((m) => m.id)
+            .sort()
+            .join("-");
+        return modKey ? `${item.id}::${modKey}` : item.id;
+    };
+
+    const handlePayment = async (paymentData) => {
+        try {
+            // Step 1: Create customer and Square order
+            const checkoutData = {
+                name: paymentData.name,
+                email: paymentData.email,
+                phone: paymentData.phone,
+
+                items: cart.map((item) => ({
+                    name: item.name,
+                    price: Number(item.price),
+                    quantity: Number(item.quantity),
+                })),
+            };
+
+            console.log("Initiate Checkout Payload:", checkoutData);
+
+            const response = await checkoutAsync(checkoutData);
+
+            const initiatedData = response?.data;
+
+            if (
+                !initiatedData?.user_id ||
+                !initiatedData?.order_id ||
+                !initiatedData?.customer_id
+            ) {
+                throw new Error("Unable to create your order.");
+            }
+
+            // Step 2: Process Square payment
+            const paymentPayload = {
+                source_id: paymentData.sourceId.token,
+                order_id: initiatedData.order_id,
+                customer_id: initiatedData.customer_id,
+                amount_in_cents: initiatedData.amount_in_smallest_unit,
+                currency: initiatedData.currency,
+                user_id: initiatedData.user_id,
+                items: checkoutData.items,
+            };
+
+            console.log("Payment Payload:", paymentPayload);
+
+            const paymentResponse = await checkoutPayAsync(paymentPayload);
+
+            console.log("Payment Response:", paymentResponse);
+
+            // Step 3: Return only after payment API succeeds
+            return paymentResponse;
+
+        } catch (error) {
+            console.error(
+                "Order/payment failed:",
+                error.response?.data || error.message
+            );
+
+            throw error;
+        }
+    };
+
+    const [cartOpen, setCartOpen] = useState(false);
+    const [orderType, setOrderType] = useState("pickup");
+
+    const [modifierItem, setModifierItem] = useState(null);
+    const [selectedModifiers, setSelectedModifiers] = useState({});
+
+    // Fetch Square catalog
+    const {
+        data: catalog,
+        isLoading,
+        isError,
+    } = useCatalog();
+
+    const squareCatalog = catalog?.data;
+
+    const squareCategories = squareCatalog?.categories || [];
+    const squareItems = squareCatalog?.items || [];
+    const squareModifiers = squareCatalog?.modifiers || [];
+
+    console.log("squareModifiers:", squareModifiers);
+    console.log(
+        "first item modifiers:",
+        squareItems[1]?.name,
+        squareItems[1]?.modifiers
+    );
+
+    // Category icons
+    const categoryIcons = {
+        food: Utensils,
+        beverage: Coffee,
+        dessert: CakeSlice,
+    };
+
+    // Dynamic categories from Square
+    const CATEGORIES = [
+        {
+            id: "all",
+            label: "All",
+            icon: Utensils,
+        },
+        ...squareCategories.map((category) => ({
+            id: category.id,
+            label: category.name,
+            icon:
+                categoryIcons[category.name.toLowerCase()] ||
+                Utensils,
+        })),
+    ];
+
+    // Match item category IDs with Square categories
+    const MENU_ITEMS = squareItems.map((item) => {
+        const categoryId = item.category_id;
+
+        const category = squareCategories.find(
+            (cat) => cat.id === categoryId
+        );
+
+        return {
+            id: item.id,
+            name: item.name,
+            description:
+                item.description || "Discover this menu favourite.",
+            price: Number(item.price) || 0,
+            currency: item.currency || "CAD",
+            categoryId: categoryId || null,
+            category: category?.name || "Other",
+            image:
+                item.image_url ||
+                item.image ||
+                item.imageUrl ||
+                menuImg,
+            tags: item.tags || [],
+            modifiers: item.modifiers || [],
+        };
+    });
+
+    // Filter Square items by category and search
+    const filteredItems = MENU_ITEMS.filter((item) => {
+        const matchesCategory =
+            activeCategory === "all" ||
+            item.categoryId === activeCategory;
+
+        const query = searchQuery.toLowerCase();
+
+        const matchesSearch =
+            item.name.toLowerCase().includes(query) ||
+            item.description.toLowerCase().includes(query);
+
+        return matchesCategory && matchesSearch;
+    });
+
+    // ---------------------------------------------------------------------
+    // Cart helpers (updated for modifier lines)
+    // ---------------------------------------------------------------------
+    const addToCart = (item, modifiers = []) => {
+        const lineId = makeCartLineId({ ...item, selectedModifiers: modifiers });
+
+        setCart((prev) => {
+            const existing = prev.find((c) => c.cartLineId === lineId);
+
+            if (existing) {
+                return prev.map((c) =>
+                    c.cartLineId === lineId
+                        ? { ...c, quantity: c.quantity + 1 }
+                        : c
+                );
+            }
+
+            return [
+                ...prev,
+                {
+                    ...item,
+                    selectedModifiers: modifiers,
+                    cartLineId: lineId,
+                    quantity: 1,
+                },
+            ];
+        });
+    };
+
+    const removeFromCart = (lineId) => {
+        setCart((prev) => prev.filter((c) => c.cartLineId !== lineId));
+    };
+
+    const updateQuantity = (lineId, delta) => {
+        setCart((prev) =>
+            prev
+                .map((c) =>
+                    c.cartLineId === lineId
+                        ? { ...c, quantity: Math.max(0, c.quantity + delta) }
+                        : c
+                )
+                .filter((c) => c.quantity > 0)
+        );
+    };
+
+    // Total quantity for a base menu item (sums all customized lines)
+    const getQuantity = (id) => {
+        return cart
+            .filter((c) => c.id === id)
+            .reduce((sum, c) => sum + c.quantity, 0);
+    };
+
+    const subtotal = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity,
+        0
+    );
+    const deliveryFee = orderType === "delivery" ? 3.5 : 0;
+    const total = subtotal + deliveryFee;
+    const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+    // ---------------------------------------------------------------------
+    // Modifier helpers
+    // ---------------------------------------------------------------------
+    // Find the modifier groups assigned to a particular item
+    const getItemModifierGroups = (item) => {
+        // 1) Prefer item-level modifiers if present
+        const raw = item?.modifiers ?? [];
+        if (raw.length) {
+            return raw
+                .map((entry) => {
+                    if (typeof entry === "object" && entry.modifiers) return entry;
+                    const id =
+                        typeof entry === "string"
+                            ? entry
+                            : entry.modifier_list_id ||
+                            entry.id ||
+                            entry.modifier_id;
+                    return squareModifiers.find((g) => g.id === id);
+                })
+                .filter(Boolean);
+        }
+
+        // 2) Fallback: show every catalog modifier group on every item
+        return squareModifiers;
+    };
+    // Open the modifier selection window
+    const openModifierSelection = (item) => {
+
+        console.log("openModifierSelection called with:", item);
+        const groups = getItemModifierGroups(item);
+        // const groups = getItemModifierGroups(item);
+        console.log("resolved groups:", groups);
+
+        if (groups.length === 0) {
+            addToCart(item);
+            return;
+        }
+
+        setModifierItem(item);
+        setSelectedModifiers({});
+    };
+
+    // Close modifier selection
+    const closeModifierSelection = () => {
+        setModifierItem(null);
+        setSelectedModifiers({});
+    };
+
+    const toggleModifier = (group, option) => {
+        setSelectedModifiers((prev) => {
+            const groupId = group.id;
+            const current = prev[groupId] || [];
+
+            if (group.selection_type === "SINGLE") {
+                return {
+                    ...prev,
+                    [groupId]: [option],
+                };
+            }
+
+            const alreadySelected = current.some(
+                (selected) => selected.id === option.id
+            );
+
+            return {
+                ...prev,
+                [groupId]: alreadySelected
+                    ? current.filter((selected) => selected.id !== option.id)
+                    : [...current, option],
+            };
+        });
+    };
+
+    const confirmModifierSelection = () => {
+        if (!modifierItem) return;
+
+        const groups = getItemModifierGroups(modifierItem);
+
+        const modifierSelections = groups.flatMap((group) =>
+            (selectedModifiers[group.id] || []).map((option) => ({
+                groupId: group.id,
+                groupName: group.name,
+                id: option.id,
+                name: option.name,
+                price: Number(
+                    option.price ??
+                    option.price_money?.amount ??
+                    option.amount ??
+                    0
+                ),
+            }))
+        );
+
+        const modifierPrice = modifierSelections.reduce(
+            (sum, modifier) => sum + modifier.price,
+            0
+        );
+
+        const customizedItem = {
+            ...modifierItem,
+            price: Number(modifierItem.price) + modifierPrice,
+            basePrice: Number(modifierItem.price),
+            selectedModifiers: modifierSelections,
+        };
+
+        // Add the customized item to your existing cart
+        addToCart(customizedItem, modifierSelections);
+
+        closeModifierSelection();
+
+        console.log("modifierSelections:", modifierSelections);
+        console.log("selectedModifiers state:", selectedModifiers);
+        console.log("groups:", groups);
+    };
+
+
+
+    return (
+        <main className="min-h-screen bg-[var(--color-theme-cream)] text-[var(--color-dusty-plumb)]">
+            <Header />
+
+            {/* ===== HERO ===== */}
+            <section className="border-b border-[var(--color-copper-cup)]/10 px-4 py-10 sm:px-6 sm:py-14 md:px-8 md:py-16 lg:px-12 lg:py-20">
+                <div className="mx-auto max-w-7xl">
+                    <p className="mb-3 font-sans text-[10px] font-bold uppercase tracking-[0.3em] text-[var(--color-copper-cup)]">
+                        Order online
+                    </p>
+                    <h1 className="max-w-3xl font-serif text-3xl leading-[1.05] tracking-tight sm:text-4xl md:text-5xl lg:text-6xl">
+                        Your favourites,
+                        <br />
+                        <span className="text-[var(--color-copper-cup)]">
+                            ready when you are.
+                        </span>
+                    </h1>
+                    <p className="mt-4 max-w-xl font-sans text-sm leading-6 text-[var(--color-dusty-plumb)]/65 sm:mt-5 sm:leading-7 md:text-base">
+                        Browse the menu, build your order, and pick it up — or have it
+                        delivered to your door.
+                    </p>
+                </div>
+            </section>
+
+            {/* ===== MAIN CONTENT ===== */}
+            <section className="px-4 py-8 sm:px-6 sm:py-10 md:px-8 md:py-12 lg:px-12 lg:py-14">
+                <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[1fr_360px] lg:gap-10 xl:grid-cols-[1fr_380px] xl:gap-12">
+
+                    {/* ===== LEFT: Menu ===== */}
+                    <div className="min-w-0">
+                        {/* Search + category filters — sticky on all sizes */}
+                        <div className="sticky top-0 z-20 -mx-4 mb-6 border-b border-[var(--color-copper-cup)]/10 bg-[var(--color-theme-cream)]/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 md:-mx-8 md:px-8 lg:-mx-0 lg:border-b-0 lg:px-0 lg:py-0 lg:backdrop-blur-0">
+                            {/* Search */}
+                            <div className="relative">
+                                <Search
+                                    size={16}
+                                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--color-dusty-plumb)]/40 sm:left-4"
+                                />
+                                <input
+                                    type="text"
+                                    placeholder="Search the menu…"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="w-full rounded-full border border-[var(--color-copper-cup)]/20 bg-[var(--color-theme-cream)]/40 py-2.5 pl-10 pr-4 font-sans text-sm text-[var(--color-dusty-plumb)] placeholder:text-[var(--color-dusty-plumb)]/35 transition-colors duration-200 focus:border-[var(--color-copper-cup)] focus:outline-none focus:ring-4 focus:ring-[var(--color-copper-cup)]/10 sm:py-3 sm:pl-11"
+                                />
+                            </div>
+
+                            {/* Categories — horizontal scroll */}
+                            <div className="-mx-1 mt-2.5 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide sm:mt-3">
+                                {CATEGORIES.map(({ id, label, icon: Icon }) => (
+                                    <button
+                                        key={id}
+                                        type="button"
+                                        onClick={() => setActiveCategory(id)}
+                                        aria-pressed={activeCategory === id}
+                                        className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[11px] font-bold uppercase tracking-wider transition-all duration-200 sm:gap-2 sm:px-4 sm:py-2 sm:text-xs ${activeCategory === id
+                                            ? "bg-[var(--color-copper-cup)] text-[var(--color-theme-cream)]"
+                                            : "border border-[var(--color-copper-cup)]/20 text-[var(--color-dusty-plumb)]/70 hover:border-[var(--color-copper-cup)]/50 hover:text-[var(--color-dusty-plumb)]"
+                                            }`}
+                                    >
+                                        <Icon size={12} />
+                                        {label}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Menu grid */}
+                        {isLoading ? (
+                            <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-3 xl:grid-cols-3">
+                                {Array.from({ length: 8 }).map((_, index) => (
+                                    <ProductSkeleton key={index} />
+                                ))}
+                            </div>
+                        ) : isError ? (
+                            <div className="py-16 text-center">
+                                <p className="font-serif text-lg text-red-700">
+                                    Unable to load the menu.
+                                </p>
+                                <p className="mt-2 text-sm text-[var(--color-dusty-plumb)]/60">
+                                    Please try again later.
+                                </p>
+                            </div>
+                        ) : filteredItems.length === 0 ? (
+                            <div className="rounded-2xl border border-dashed border-[var(--color-copper-cup)]/25 px-4 py-12 text-center sm:py-16">
+                                <Search
+                                    size={28}
+                                    className="mx-auto text-[var(--color-copper-cup)]/40"
+                                />
+                                <p className="mt-4 font-serif text-lg sm:text-xl">
+                                    Nothing matches that search.
+                                </p>
+                                <p className="mt-1 font-sans text-xs text-[var(--color-dusty-plumb)]/60 sm:text-sm">
+                                    Try a different keyword or browse another category.
+                                </p>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
+                                {filteredItems.map((item) => {
+                                    const qty = getQuantity(item.id);
+                                    return (
+                                        <article
+                                            key={item.id}
+                                            className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:hover:-translate-y-1"
+                                        >
+                                            {/* Image — smaller aspect on mobile */}
+                                            <div className="relative aspect-[16/10] overflow-hidden bg-[var(--color-copper-cup)]/10 sm:aspect-[4/3]">
+                                                <img
+                                                    src={item.image}
+                                                    alt={item.name}
+                                                    loading="lazy"
+                                                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                                                />
+                                                {item.tags.length > 0 && (
+                                                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--color-mellow-yellow)] px-2.5 py-0.5 font-sans text-[9px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] shadow-sm sm:left-3 sm:top-3 sm:px-3 sm:py-1">
+                                                        {item.tags[0]}
+                                                    </span>
+                                                )}
+                                            </div>
+
+                                            <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+                                                <div className="flex items-start justify-between gap-2 sm:gap-3">
+                                                    <h3 className="font-serif text-base font-medium leading-tight sm:text-lg">
+                                                        {item.name}
+                                                    </h3>
+                                                    <span className="shrink-0 font-serif text-sm font-medium text-[var(--color-copper-cup)] sm:text-base">
+                                                        ${item.price.toFixed(2)}
+                                                    </span>
+                                                </div>
+                                                <p className="mt-1.5 flex-1 font-sans text-xs leading-5 text-[var(--color-dusty-plumb)]/60">
+                                                    {item.description}
+                                                </p>
+
+                                                {/* Add / quantity controls */}
+                                                <div className="mt-3.5 sm:mt-4">
+                                                    {qty === 0 ? (
+                                                        <button
+                                                            onClick={() => openModifierSelection(item)}
+                                                            className="flex cursor-pointer w-full items-center justify-center gap-1.5 rounded-full border border-[var(--color-dusty-plumb)] bg-transparent py-2.5 font-sans text-[11px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] transition-all duration-200 hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-mellow-yellow)]/40 sm:gap-2 sm:text-xs"
+                                                        >
+                                                            <Plus size={13} />
+                                                            Add to order
+                                                        </button>
+                                                    ) : (
+                                                        <div className="flex items-center justify-between rounded-full border border-[var(--color-dusty-plumb)] px-1.5 py-0.5">
+                                                            <button
+                                                                onClick={() => openModifierSelection(item)}
+                                                                aria-label="Add another"
+                                                                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-dusty-plumb)] transition-colors hover:bg-[var(--color-dusty-plumb)]/10"
+                                                            >
+                                                                <Minus size={14} />
+                                                            </button>
+                                                            <span className="font-sans text-sm font-bold text-[var(--color-dusty-plumb)]">
+                                                                {qty}
+                                                            </span>
+                                                            <button
+                                                                onClick={() => openModifierSelection(item)}
+                                                                aria-label="Add another"
+                                                                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-dusty-plumb)] transition-colors hover:bg-[var(--color-dusty-plumb)]/10"
+                                                            >
+                                                                <Plus size={14} />
+                                                            </button>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </article>
+                                    );
+                                })}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* ===== RIGHT: Order summary (desktop only) ===== */}
+                    <aside className="hidden lg:block">
+                        <div className="sticky top-24 rounded-2xl border border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] p-5 xl:p-6">
+                            <div className="flex items-center justify-between">
+                                <h2 className="font-serif text-xl font-medium xl:text-2xl">
+                                    Your order
+                                </h2>
+                                {totalItems > 0 && (
+                                    <span className="rounded-full bg-[var(--color-mellow-yellow)] px-2.5 py-1 font-sans text-[10px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)]">
+                                        {totalItems} item{totalItems !== 1 ? "s" : ""}
+                                    </span>
+                                )}
+                            </div>
+
+                            {cart.length === 0 ? (
+                                <div className="py-8 text-center">
+                                    <ShoppingBag size={28} className="mx-auto text-[var(--color-copper-cup)]/40" />
+                                    <p className="mt-3 font-serif text-base text-[var(--color-dusty-plumb)]/70">
+                                        Your bag is empty
+                                    </p>
+                                    <p className="mt-1 font-sans text-xs text-[var(--color-dusty-plumb)]/50">
+                                        Add something from the menu to get started.
+                                    </p>
+                                </div>
+                            ) : (
+                                <>
+                                    <ul className="mt-4 max-h-[40vh] space-y-0 overflow-y-auto divide-y divide-[var(--color-copper-cup)]/15">
+                                        {cart.map((item) => (
+                                            <li key={item.cartLineId} className="flex items-start gap-3 py-3">
+                                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--color-copper-cup)]/10 text-[var(--color-copper-cup)]">
+                                                    <img
+                                                        src={item.image}
+                                                        alt={item.name}
+                                                        className="h-full w-full object-center rounded-xl"
+                                                    />
+                                                </div>
+                                                <div className="min-w-0 flex-1">
+                                                    <p className="truncate font-serif text-sm font-medium">
+                                                        {item.name}
+                                                    </p>
+                                                    {/* Modifiers */}
+                                                    {item.selectedModifiers?.length > 0 && (
+                                                        <ul className="mt-0.5 space-y-0.5">
+                                                            {item.selectedModifiers.map((mod) => (
+                                                                <li
+                                                                    key={`${item.cartLineId}-${mod.groupId}-${mod.id}`}
+                                                                    className="font-sans text-[10px] leading-4 text-[var(--color-dusty-plumb)]/55"
+                                                                >
+                                                                    + {mod.name}
+                                                                    {mod.price > 0 && (
+                                                                        <span className="ml-1 text-[var(--color-copper-cup)]">
+                                                                            (${mod.price.toFixed(2)})
+                                                                        </span>
+                                                                    )}
+                                                                </li>
+                                                            ))}
+                                                        </ul>
+                                                    )}
+                                                    <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
+                                                        ${(item.price * item.quantity).toFixed(2)}
+                                                    </p>
+                                                </div>
+                                                <div className="flex items-center gap-0.5">
+                                                    <button
+                                                        onClick={() => updateQuantity(item.cartLineId, -1)}
+                                                        aria-label="Decrease"
+                                                        className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10 hover:text-[var(--color-dusty-plumb)]"
+                                                    >
+                                                        <Minus size={11} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => updateQuantity(item.cartLineId, 1)}
+                                                        aria-label="Increase"
+                                                        className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10 hover:text-[var(--color-dusty-plumb)]"
+                                                    >
+                                                        <Plus size={11} />
+                                                    </button>
+                                                    <button
+                                                        onClick={() => removeFromCart(item.cartLineId)}
+                                                        aria-label="Remove"
+                                                        className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/40 transition-colors hover:bg-red-50 hover:text-red-600"
+                                                    >
+                                                        <Trash2 size={11} />
+                                                    </button>
+                                                </div>
+                                            </li>
+                                        ))}
+                                    </ul>
+
+                                    <div className="mt-4 space-y-2 border-t border-[var(--color-copper-cup)]/15 pt-4 font-sans text-sm">
+                                        <div className="flex justify-between text-[var(--color-dusty-plumb)]/70">
+                                            <span>Subtotal</span>
+                                            <span>${subtotal.toFixed(2)}</span>
+                                        </div>
+                                        {orderType === "delivery" && (
+                                            <div className="flex justify-between text-[var(--color-dusty-plumb)]/70">
+                                                <span>Delivery</span>
+                                                <span>${deliveryFee.toFixed(2)}</span>
+                                            </div>
+                                        )}
+                                        <div className="flex justify-between border-t border-[var(--color-copper-cup)]/15 pt-3 font-serif text-base font-medium xl:text-lg">
+                                            <span>Total</span>
+                                            <span className="text-[var(--color-copper-cup)]">
+                                                ${total.toFixed(2)}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        onClick={() => setCheckoutOpen(true)}
+                                        disabled={isCheckoutPending || isPaymentPending || cart.length === 0}
+                                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--color-dusty-plumb)] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-[var(--color-theme-cream)] transition-all duration-300 hover:bg-[var(--color-copper-cup)] disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+                                        Checkout
+                                        <ArrowRight size={15} />
+                                    </button>
+
+                                    <p className="mt-3 text-center font-sans text-[10px] uppercase tracking-wider text-[var(--color-dusty-plumb)]/45">
+                                        Secure payment · Confirmation by email
+                                    </p>
+                                </>
+                            )}
+                        </div>
+                    </aside>
+                </div>
+            </section >
+
+            {/* ===== MOBILE CART BAR ===== */}
+            {
+                totalItems > 0 && (
+                    <div className="fixed bottom-0 left-0 right-0 z-30 border-t border-[var(--color-copper-cup)]/20 bg-[var(--color-theme-cream)]/95 px-4 py-3 backdrop-blur-md sm:px-6 lg:hidden">
+                        <button
+                            onClick={() => setCartOpen(true)}
+                            className="flex w-full items-center justify-between gap-3 rounded-full bg-[var(--color-dusty-plumb)] px-4 py-3 text-[var(--color-theme-cream)] transition-all hover:bg-[var(--color-copper-cup)] sm:px-5 sm:py-3.5"
+                        >
+                            <span className="flex items-center gap-2 font-sans text-sm font-bold">
+                                <ShoppingBag size={16} />
+                                View order ({totalItems})
+                            </span>
+                            <span className="font-serif text-sm sm:text-base">
+                                ${total.toFixed(2)}
+                            </span>
+                        </button>
+                    </div>
+                )
+            }
+
+            {/* ===== MOBILE CART DRAWER ===== */}
+            {
+                cartOpen && (
+                    <div
+                        className="fixed inset-0 z-50 lg:hidden"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Your order"
+                    >
+                        {/* Backdrop */}
+                        <div
+                            className="absolute inset-0 bg-[var(--color-dusty-plumb)]/50 backdrop-blur-sm"
+                            onClick={() => setCartOpen(false)}
+                        />
+
+                        {/* Panel */}
+                        <div className="absolute bottom-0 left-0 right-0 flex max-h-[90vh] flex-col rounded-t-3xl bg-[var(--color-theme-cream)] shadow-2xl sm:max-h-[85vh]">
+                            {/* Header */}
+                            <div className="flex shrink-0 items-center justify-between border-b border-[var(--color-copper-cup)]/15 px-4 py-4 sm:px-6">
+                                <div>
+                                    <h2 className="font-serif text-xl font-medium sm:text-2xl">
+                                        Your order
+                                    </h2>
+                                    <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
+                                        {totalItems} item{totalItems !== 1 ? "s" : ""} ·{" "}
+                                        {orderType === "pickup" ? "Pickup" : "Delivery"}
+                                    </p>
+                                </div>
+                                <button
+                                    onClick={() => setCartOpen(false)}
+                                    aria-label="Close cart"
+                                    className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10 sm:h-10 sm:w-10"
+                                >
+                                    <X size={20} />
+                                </button>
+                            </div>
+
+                            {/* Scrollable content */}
+                            <div className="flex-1 overflow-y-auto px-4 py-2 sm:px-6">
+                                <ul className="divide-y divide-[var(--color-copper-cup)]/15">
+                                    {cart.map((item) => (
+                                        <li key={item.cartLineId} className="flex items-start gap-3 py-3.5">
+                                            <img
+                                                src={item.image}
+                                                alt={item.name}
+                                                className="h-14 w-14 shrink-0 rounded-lg object-cover sm:h-16 sm:w-16"
+                                            />
+                                            <div className="min-w-0 flex-1">
+                                                <p className="font-serif text-sm font-medium sm:text-base">
+                                                    {item.name}
+                                                </p>
+                                                {/* Modifiers */}
+                                                {item.selectedModifiers?.length > 0 && (
+                                                    <ul className="mt-0.5 space-y-0.5">
+                                                        {item.selectedModifiers.map((mod) => (
+                                                            <li
+                                                                key={`${item.cartLineId}-${mod.groupId}-${mod.id}`}
+                                                                className="font-sans text-[11px] leading-4 text-[var(--color-dusty-plumb)]/55"
+                                                            >
+                                                                + {mod.name}
+                                                                {mod.price > 0 && (
+                                                                    <span className="ml-1 text-[var(--color-copper-cup)]">
+                                                                        (${mod.price.toFixed(2)})
+                                                                    </span>
+                                                                )}
+                                                            </li>
+                                                        ))}
+                                                    </ul>
+                                                )}
+                                                <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
+                                                    ${item.price.toFixed(2)} each
+                                                </p>
+                                                <div className="mt-2 flex items-center gap-2">
+                                                    <button
+                                                        onClick={() => updateQuantity(item.cartLineId, -1)}
+                                                        aria-label="Decrease quantity"
+                                                        className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-dusty-plumb)]/20 text-[var(--color-dusty-plumb)] transition-colors hover:bg-[var(--color-dusty-plumb)]/10"
+                                                    >
+                                                        <Minus size={12} />
+                                                    </button>
+                                                    <span className="min-w-[1.5rem] text-center font-sans text-sm font-bold">
+                                                        {item.quantity}
+                                                    </span>
+                                                    <button
+                                                        onClick={() => updateQuantity(item.cartLineId, 1)}
+                                                        aria-label="Increase quantity"
+                                                        className="flex h-7 w-7 items-center justify-center rounded-full border border-[var(--color-dusty-plumb)]/20 text-[var(--color-dusty-plumb)] transition-colors hover:bg-[var(--color-dusty-plumb)]/10"
+                                                    >
+                                                        <Plus size={12} />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <div className="flex flex-col items-end gap-2">
+                                                <p className="font-serif text-sm font-medium text-[var(--color-copper-cup)] sm:text-base">
+                                                    ${(item.price * item.quantity).toFixed(2)}
+                                                </p>
+                                                <button
+                                                    onClick={() => removeFromCart(item.cartLineId)}
+                                                    aria-label="Remove item"
+                                                    className="text-[var(--color-dusty-plumb)]/40 transition-colors hover:text-red-600"
+                                                >
+                                                    <Trash2 size={14} />
+                                                </button>
+                                            </div>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+
+                            {/* Sticky footer with totals + CTA */}
+                            <div className="shrink-0 border-t border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] px-4 pb-5 pt-4 sm:px-6">
+                                <div className="space-y-1.5 font-sans text-sm">
+                                    <div className="flex justify-between text-[var(--color-dusty-plumb)]/70">
+                                        <span>Subtotal</span>
+                                        <span>${subtotal.toFixed(2)}</span>
+                                    </div>
+                                    {orderType === "delivery" && (
+                                        <div className="flex justify-between text-[var(--color-dusty-plumb)]/70">
+                                            <span>Delivery</span>
+                                            <span>${deliveryFee.toFixed(2)}</span>
+                                        </div>
+                                    )}
+                                    <div className="flex justify-between border-t border-[var(--color-copper-cup)]/15 pt-2.5 font-serif text-lg font-medium">
+                                        <span>Total</span>
+                                        <span className="text-[var(--color-copper-cup)]">
+                                            ${total.toFixed(2)}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <button
+                                    onClick={() => {
+                                        setCartOpen(false);
+                                        setCheckoutOpen(true);
+                                    }}
+                                    className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--color-dusty-plumb)] px-6 py-3.5 font-sans text-sm font-bold uppercase tracking-wider text-[var(--color-theme-cream)] transition-all duration-300 hover:bg-[var(--color-copper-cup)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-mellow-yellow)]/40"
+                                >
+                                    Checkout · ${total.toFixed(2)}
+                                    <ArrowRight size={16} />
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )
+            }
+
+            {/* ===== MODIFIER SELECTION MODAL ===== */}
+            {modifierItem && (
+                <div
+                    className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label={`Customize ${modifierItem.name}`}
+                >
+                    <div
+                        className="absolute inset-0 bg-[var(--color-dusty-plumb)]/50 backdrop-blur-sm"
+                        onClick={closeModifierSelection}
+                    />
+                    <div className="relative flex max-h-[90vh] w-full flex-col rounded-t-3xl bg-[var(--color-theme-cream)] shadow-2xl sm:max-w-lg sm:rounded-3xl">
+                        {/* Header */}
+                        <div className="flex shrink-0 items-center justify-between border-b border-[var(--color-copper-cup)]/15 px-4 py-4 sm:px-6">
+                            <div>
+                                <h2 className="font-serif text-xl font-medium">
+                                    Customize {modifierItem.name}
+                                </h2>
+                                <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
+                                    Base price ${Number(modifierItem.price).toFixed(2)}
+                                </p>
+                            </div>
+                            <button
+                                onClick={closeModifierSelection}
+                                aria-label="Close"
+                                className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10"
+                            >
+                                <X size={20} />
+                            </button>
+                        </div>
+
+                        {/* Groups */}
+                        <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-6">
+                            {getItemModifierGroups(modifierItem).map((group) => (
+                                <div key={group.id} className="mb-4">
+                                    <div className="mb-2 flex items-center justify-between">
+                                        <p className="font-sans text-xs font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)]/70">
+                                            {group.name}
+                                        </p>
+                                        <span className="font-sans text-[10px] uppercase tracking-wider text-[var(--color-dusty-plumb)]/45">
+                                            {group.selection_type === "SINGLE" ? "Choose 1" : "Choose any"}
+                                        </span>
+                                    </div>
+                                    <div className="space-y-1.5">
+                                        {(group.modifiers || []).map((option) => {
+                                            const selected = (selectedModifiers[group.id] || []).some(
+                                                (s) => s.id === option.id
+                                            );
+                                            const price = Number(
+                                                option.price ??
+                                                option.price_money?.amount ??
+                                                option.amount ??
+                                                0
+                                            );
+                                            return (
+                                                <button
+                                                    key={option.id}
+                                                    type="button"
+                                                    onClick={() => toggleModifier(group, option)}
+                                                    className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors ${selected
+                                                        ? "border-[var(--color-copper-cup)] bg-[var(--color-copper-cup)]/10"
+                                                        : "border-[var(--color-copper-cup)]/20 hover:border-[var(--color-copper-cup)]/50"
+                                                        }`}
+                                                >
+                                                    <span className="font-sans text-sm text-[var(--color-dusty-plumb)]">
+                                                        {option.name}
+                                                    </span>
+                                                    {price > 0 && (
+                                                        <span className="font-serif text-sm text-[var(--color-copper-cup)]">
+                                                            +${price.toFixed(2)}
+                                                        </span>
+                                                    )}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+
+                        {/* Footer */}
+                        <div className="shrink-0 border-t border-[var(--color-copper-cup)]/15 px-4 pb-5 pt-4 sm:px-6">
+                            <button
+                                onClick={confirmModifierSelection}
+                                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--color-dusty-plumb)] px-6 py-3 font-sans text-sm font-bold uppercase tracking-wider text-[var(--color-theme-cream)] transition-all duration-300 hover:bg-[var(--color-copper-cup)]"
+                            >
+                                Add to order
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* Spacer for mobile cart bar so footer isn't covered */}
+            {totalItems > 0 && <div className="h-20 lg:hidden" />}
+
+            {checkoutOpen && (
+                <div className="fixed inset-0 z-[100] overflow-y-auto scrollbar-hide bg-[#F1DBC2]">
+                    <Header />
+                    <div className="mx-auto max-w-7xl px-5 py-8">
+                        <button
+                            onClick={() => setCheckoutOpen(false)}
+                            className="mb-8 font-semibold text-[#441D28]"
+                        >
+                            ← Back to Order
+                        </button>
+
+                        <Checkout
+                            cart={cart}
+                            onPaymentTokenized={handlePayment}
+                            onPaymentComplete={() => {
+                                setCart([]);
+                                setCheckoutOpen(false);
+                                setCartOpen(false);
+                            }}
+                        />
+                    </div>
+                </div>
+            )}
+
+            <Footer />
+        </main >
+    );
+}

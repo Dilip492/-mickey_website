@@ -13,3 +13,9 @@ export const RegisterApi = async (data) => {
 
     return response.data;
 }
+
+
+export const ProfileApi = async () => {
+    const response = await api.get("/api/user/profile");
+    return response.data;
+}

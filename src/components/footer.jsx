@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Mail, MapPin, ArrowUpRight } from 'lucide-react';
 import { site, navLinks } from '../data/site';
 import logo from "../assets/Mickey's_PrimaryLogo_White.svg";
+// import logo_word from "../assets/Mickey's_Icon.svg";
 
 // Inline brand icons
 function InstagramIcon({ className = 'w-4 h-4' }) {

@@ -23,7 +23,13 @@ const useAuth = () => {
         mutationFn: loginApi,
         onSuccess: (data) => {
 
+            // if (data?.success && data?.user) {
+            //     setUser(data.user);
+            // }
+
+
             if (data?.success && data?.user) {
+                localStorage.setItem("token", data.token);
                 setUser(data.user);
             }
             // console.log("Login Success", data);

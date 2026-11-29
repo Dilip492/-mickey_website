@@ -13,6 +13,8 @@ import {
   mockRewards, mockEvents, mockOffers,
 } from "../../data/mockdata.js";
 import { greetingForHour } from "../../lib/utils.js";
+import { useAuthContext } from "../../context/AuthContext.jsx";
+import { useOrders } from "../../hooks/useOrders.js";
 
 function ViewAll({ to }) {
   return (
@@ -29,6 +31,18 @@ function ViewAll({ to }) {
 export default function Dashboard() {
   const greet = greetingForHour();
 
+  const { user } = useAuthContext();
+
+  const id = user.id;
+
+  console.log("id", id)
+
+  const { data: Getorder, isLoading } = useOrders(id);
+
+  const order = Getorder?.data
+  console.log("checking user", user);
+
+
   return (
     <div className="space-y-12">
       {/* Hero header */}
@@ -39,7 +53,7 @@ export default function Dashboard() {
         </p>
         <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-roast sm:text-5xl lg:text-[56px]">
           Welcome back,{" "}
-          <span className="italic text-terracotta">{mockCustomer.firstName}</span>
+          <span className=" text-terracotta">{user.name}</span>
         </h1>
         <p className="mt-3 max-w-lg text-base leading-relaxed text-roast/60">
           Your next coffee is a little closer.
@@ -53,10 +67,10 @@ export default function Dashboard() {
       <section>
         <SectionHeading eyebrow="Quick Actions" title="What would you like today?" />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <QuickAction icon={Coffee}     title="Order Again" text="Your favourites, ready in a tap."  cta="Order Now"      to="/my-mickeys/orders" />
-          <QuickAction icon={Gift}       title="Rewards"     text="You have 2 rewards available."    cta="View Rewards"   to="/my-mickeys/rewards" />
-          <QuickAction icon={Heart}      title="Favorites"   text="Your favourite Mickey's picks."   cta="View Favorites" to="/my-mickeys/favorites" />
-          <QuickAction icon={CreditCard} title="Gift Cards"  text="Check your gift card balances."   cta="View Cards"     to="/my-mickeys/gift-cards" />
+          <QuickAction icon={Coffee} title="Order Again" text="Your favourites, ready in a tap." cta="Order Now" to="/my-mickeys/orders" />
+          <QuickAction icon={Gift} title="Rewards" text="You have 2 rewards available." cta="View Rewards" to="/my-mickeys/rewards" />
+          {/* <QuickAction icon={Heart}      title="Favorites"   text="Your favourite Mickey's picks."   cta="View Favorites" to="/my-mickeys/favorites" /> */}
+          {/* <QuickAction icon={CreditCard} title="Gift Cards"  text="Check your gift card balances."   cta="View Cards"     to="/my-mickeys/gift-cards" /> */}
         </div>
       </section>
 
@@ -67,7 +81,8 @@ export default function Dashboard() {
           title="Last time at Mickey's"
           action={<ViewAll to="/my-mickeys/orders" />}
         />
-        <OrderCard order={mockOrders[0]} />
+        {/* <OrderCard order={order[0]} /> */}
+        {order && order.length > 0 && <OrderCard order={order[0]} />}
       </section>
 
       {/* Favorites */}

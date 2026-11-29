@@ -6,7 +6,7 @@ function Newsletter() {
         <section className="relative overflow-hidden bg-cream-100 px-6 py-20 md:px-12 md:py-28">
             <div className="mx-auto max-w-7xl">
 
-                <div className="relative overflow-hidden rounded-[2rem] bg-roast px-6 py-14 md:px-14 md:py-20">
+                <div className="relative overflow-hidden rounded-[2rem] bg-dusty-plumb px-6 py-14 md:px-14 md:py-20">
 
                     {/* Decorative circles */}
                     <div className="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-terracotta/30" />

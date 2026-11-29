@@ -26,6 +26,11 @@ import GalleryPage from './pages/Gallery'
 import { Toaster } from "react-hot-toast";
 import ProtectedRoute from './components/ProtectedRoute'
 import Contact from './pages/Contact'
+import Catering from './pages/Catering'
+import OrderOnline from './pages/OrderOnline'
+import Careers from './pages/Careers'
+import FinalPage from './components/finalPage'
+import FinalPage2 from './components/finalPage2'
 
 
 
@@ -54,6 +59,9 @@ function App() {
       />
       <Routes>
         <Route path="/" element={<Hero />} />
+        <Route path="/finalpage" element={<FinalPage/>} />
+        {/* <Route path="/" element={<FinalPage />} /> */}
+
         <Route path="/menu" element={<Menu />} />
         <Route path="/ourstory" element={<OurStory />} />
         <Route path="/login" element={<Login />} />
@@ -61,6 +69,11 @@ function App() {
         <Route path="/eventspage" element={<EventsPage />} />
         <Route path="/gallerypage" element={<GalleryPage />} />
         <Route path="/contact" element={<Contact/>} />
+        <Route path="/catering" element={<Catering/>} />
+        <Route path="/order-online" element={<OrderOnline/>} />
+        <Route path="/careers" element={<Careers/>} />
+
+
 
         <Route element={<ProtectedRoute />}>
           <Route path="/my-mickeys" element={<MyMickeysLayout />}>

@@ -9,7 +9,7 @@ export default function MyMickeysLayout() {
   const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-cream-50">
+    <div className="min-h-screen bg-theme-cream">
       {/* <AccountHeader /> */}
 
       <Header/>

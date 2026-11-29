@@ -7,14 +7,14 @@ import {
 export const NAV_ITEMS = [
   { to: "/my-mickeys",            label: "Dashboard",  icon: Home,        end: true },
   { to: "/my-mickeys/orders",     label: "Orders",     icon: ShoppingBag },
-  { to: "/my-mickeys/favorites",  label: "Favorites",  icon: Heart },
+  // { to: "/my-mickeys/favorites",  label: "Favorites",  icon: Heart },
   { to: "/my-mickeys/loyalty",    label: "Loyalty",    icon: Star },
-  { to: "/my-mickeys/rewards",    label: "Rewards",    icon: Gift },
+  // { to: "/my-mickeys/rewards",    label: "Rewards",    icon: Gift },
   { to: "/my-mickeys/gift-cards", label: "Gift Cards", icon: CreditCard },
   { to: "/my-mickeys/events",     label: "Events",     icon: Calendar },
   { to: "/my-mickeys/offers",     label: "Offers",     icon: Tag },
   { to: "/my-mickeys/profile",    label: "Profile",    icon: User },
-  { to: "/my-mickeys/settings",   label: "Settings",   icon: Cog },
+  // { to: "/my-mickeys/settings",   label: "Settings",   icon: Cog },
 ];
 
 export default function AccountSidebar() {

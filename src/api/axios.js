@@ -1,12 +1,7 @@
+
 import axios from "axios";
 
-// const API_URL = import.meta.env.VITE_API_URL;
-const API_URL = "https://mickey.dawebsolutions.com"
-// https://mickey.dawebsolutions.com/public/api/user/login
-
-console.log(API_URL);
-
-
+const API_URL = "https://mickey.dawebsolutions.com";
 
 const api = axios.create({
     baseURL: API_URL,
@@ -14,14 +9,25 @@ const api = axios.create({
     withCredentials: true,
     headers: {
         "Content-Type": "application/json",
+        "Accept": "application/json",
     },
-})
-
-
+});
 
 // Request Interceptor
 api.interceptors.request.use(
     (config) => {
+
+        // Get token from localStorage
+        const token = localStorage.getItem("token");
+
+        // Attach Bearer Token
+        if (token) {
+            config.headers.set(
+                "Authorization",
+                `Bearer ${token}`
+            );
+        }
+
         console.log(
             "➡️",
             config.method?.toUpperCase(),

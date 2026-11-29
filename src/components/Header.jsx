@@ -3,10 +3,14 @@ import { useState } from "react";
 import logo from "../assets/Mickey's_PrimaryLogo.svg";
 
 import { Link } from "react-router-dom";
-import { Menu, X , ArrowRight, UserRound } from "lucide-react";
+import { Menu, X, ArrowRight, UserRound } from "lucide-react";
+import { useAuthContext } from "../context/AuthContext";
 
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+    const { isAuthenticated, loading } = useAuthContext();
+    //    const { } = useAuthContext();
 
     const closeMenu = () => {
         setIsMenuOpen(false);
@@ -16,7 +20,7 @@ const Header = () => {
         <div>
             {/* Top Navigation Bar */}
             <header
-                className="relative z-30 header-responsive"
+                className="relative z-30 header-responsive bg-theme-cream"
                 data-purpose="site-navigation"
             >
                 {/* Logo */}
@@ -44,12 +48,25 @@ const Header = () => {
                         >
                             Menu
                         </Link>
+                        <Link
+                            className="text-[15px] font-semibold text-roast/90 hover:text-terracotta transition-colors tracking-normal"
+                            to="/order-online"
+                        >
+                            Order Online
+                        </Link>
 
                         <Link
                             className="text-[15px] font-semibold text-roast/90 hover:text-terracotta transition-colors tracking-normal"
                             to="/eventspage"
                         >
                             Events
+                        </Link>
+
+                        <Link
+                            className="text-[15px] font-semibold text-roast/90 hover:text-terracotta transition-colors tracking-normal"
+                            to="/catering"
+                        >
+                            Catering
                         </Link>
 
                         <Link
@@ -67,9 +84,23 @@ const Header = () => {
                         </Link>
                     </div>
 
-                    <Link className="shop-btn" to="/login">
+                    {
+                        isAuthenticated ? (
+                            <>
+                                <Link className="shop-btn" to="/my-mickeys">
+                                    My Mickey's
+                                </Link>
+                            </>
+                        ) : (<>
+                            <Link className="shop-btn" to="/login">
+                                Sign in
+                            </Link>
+                        </>)
+                    }
+
+                    {/* <Link className="shop-btn" to="/login">
                         Sign in
-                    </Link>
+                    </Link> */}
                 </nav>
 
                 {/* Mobile Menu Button */}
@@ -87,8 +118,8 @@ const Header = () => {
             <div
                 onClick={closeMenu}
                 className={`fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] transition-opacity duration-300 md:hidden ${isMenuOpen
-                        ? "opacity-100 visible"
-                        : "opacity-0 invisible"
+                    ? "opacity-100 visible"
+                    : "opacity-0 invisible"
                     }`}
             />
 
@@ -97,8 +128,8 @@ const Header = () => {
             {/* Mobile Sidebar Backdrop */}
             <div
                 className={`fixed inset-0 z-40 bg-roast/40 backdrop-blur-[3px] transition-opacity duration-300 md:hidden ${isMenuOpen
-                        ? "opacity-100 pointer-events-auto"
-                        : "opacity-0 pointer-events-none"
+                    ? "opacity-100 pointer-events-auto"
+                    : "opacity-0 pointer-events-none"
                     }`}
                 onClick={closeMenu}
                 aria-hidden="true"
@@ -109,7 +140,7 @@ const Header = () => {
                 id="mobile-sidebar"
                 aria-label="Mobile navigation menu"
                 aria-hidden={!isMenuOpen}
-                className={`fixed top-0 right-0 z-50 flex h-dvh w-[86%] max-w-[360px] flex-col overflow-y-auto bg-cream-50 shadow-2xl transition-transform duration-300 ease-out md:hidden ${isMenuOpen ? "translate-x-0" : "translate-x-full"
+                className={`fixed top-0 right-0 z-50 flex h-dvh w-[86%] max-w-[360px] flex-col overflow-y-auto bg-theme-cream shadow-2xl transition-transform duration-300 ease-out md:hidden ${isMenuOpen ? "translate-x-0" : "translate-x-full"
                     }`}
             >
                 {/* Sidebar Header */}
@@ -194,20 +225,52 @@ const Header = () => {
                                 <p className="text-sm font-semibold text-roast">
                                     Your Mickey's account
                                 </p>
-                                <p className="mt-1 text-xs leading-5 text-roast/60">
+                                {
+                                    isAuthenticated ? (
+                                        <p className="mt-1 text-xs leading-5 text-roast/60">
+                                            Welcome back ! Manage your profile, orders, and rewards.
+
+                                        </p>
+
+                                    ) : (
+                                        <p className="mt-1 text-xs leading-5 text-roast/60">
+                                            Sign in to explore your account and rewards.
+                                        </p>
+                                    )
+                                }
+                                {/* <p className="mt-1 text-xs leading-5 text-roast/60">
                                     Sign in to explore your account and rewards.
-                                </p>
+                                </p> */}
                             </div>
                         </div>
 
-                        <Link
+                        {
+                            isAuthenticated ? (
+                                <>
+                                    <Link className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-terracotta-dark" to="/my-mickeys">
+                                        My Mickey's
+                                    </Link>
+                                </>
+                            ) : (<>
+                                <Link
+                                    to="/login"
+                                    onClick={closeMenu}
+                                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-terracotta-dark"
+                                >
+                                    Sign in
+                                    <ArrowRight size={16} />
+                                </Link>
+                            </>)
+                        }
+
+                        {/* <Link
                             to="/login"
                             onClick={closeMenu}
                             className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-terracotta-dark"
                         >
                             Sign in
                             <ArrowRight size={16} />
-                        </Link>
+                        </Link> */}
                     </div>
 
                     {/* <p className="mt-5 text-center text-[10px] tracking-[0.12em] text-roast/45">

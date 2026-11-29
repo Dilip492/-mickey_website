@@ -4,72 +4,42 @@ import {
     Coffee,
     Heart,
     Users,
-    Music,
     Sparkles,
     MapPin,
-    Star,
     Quote,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/footer";
+import { useGallery } from "../hooks/useWebsite";
+import ourstoryImg from "../assets/img6.jpg"
+import ourstoryImg1 from "../assets/img25.jpg"
+
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 
 /* ─────────────────────────────────────────────
-   DATA
+   DATA — aligned with approved brand copy
 ───────────────────────────────────────────── */
-const values = [
+const pillars = [
     {
         icon: Coffee,
-        title: "Locally Roasted",
-        desc: "We partner with Ontario roasters to source beans with character and conscience.",
+        title: "Coffee & Café Dining",
+        desc: "A beautifully made coffee, a relaxed lunch, or a dessert worth lingering over — all under one roof.",
     },
     {
-        icon: Heart,
-        title: "Made With Care",
-        desc: "Every plate, every cup, every cocktail is made to order. No shortcuts.",
+        icon: Sparkles,
+        title: "Cocktail-Hour Hospitality",
+        desc: "As the day winds down, Mickey's takes on a different energy — with drinks, bites and good company.",
     },
     {
         icon: Users,
-        title: "Community First",
-        desc: "We host local musicians, showcase regional artists, and support our neighbourhood.",
+        title: "Designed for Gathering",
+        desc: "Thoughtfully designed and welcoming, with room for quick catch-ups and celebrations alike.",
     },
     {
-        icon: Music,
-        title: "Always Something",
-        desc: "Live music, workshops, and seasonal events keep the room alive all year.",
-    },
-];
-
-const timeline = [
-    {
-        year: "2019",
-        title: "The first pour",
-        desc: "Mickey's opens its doors on King Street East with a second-hand espresso machine and a hand-written menu.",
-    },
-    {
-        year: "2020",
-        title: "Through the quiet",
-        desc: "We pivoted to takeaway, built a patio out of pallets, and learned that community shows up when it matters.",
-    },
-    {
-        year: "2021",
-        title: "The lounge opens",
-        desc: "A back room becomes an intimate lounge — velvet booths, low light, and a cocktail list worth staying for.",
-    },
-    {
-        year: "2022",
-        title: "Live music nights",
-        desc: "Local musicians take the corner stage every Friday. The room has never been the same since.",
-    },
-    {
-        year: "2024",
-        title: "Brunch & beyond",
-        desc: "Our Sunday brunch becomes a neighbourhood ritual — lineups, laughter, and the smell of fresh sourdough.",
-    },
-    {
-        year: "Today",
-        title: "Still pouring",
-        desc: "A café, a lounge, a gathering place. Still small, still handcrafted, still grateful you're here.",
+        icon: Heart,
+        title: "Made for Kitchener",
+        desc: "A social destination created for this city — with space for different people and different occasions.",
     },
 ];
 
@@ -77,15 +47,23 @@ const timeline = [
    MAIN
 ───────────────────────────────────────────── */
 export default function OurStory() {
+
+    const { data } = useGallery();
+
+    const galleryItems = Array.isArray(data?.data)
+        ? data.data.slice(0, 4)
+        : [];
+    console.log("dalfsdl", galleryItems);
+
     return (
         <>
             <Header />
 
-            <main className="bg-cream-50 text-roast">
+            <main className="bg-theme-cream text-roast">
                 {/* ═══════════════════════════════════════
-            HERO — split editorial
-        ═══════════════════════════════════════ */}
-                <section className="relative overflow-hidden bg-roast px-6 pt-24 pb-28 md:px-12 md:pt-32 md:pb-36">
+                    HERO
+                ═══════════════════════════════════════ */}
+                <section className="relative overflow-hidden bg-dusty-plumb px-6 pt-24 pb-28 md:px-12 md:pt-32 md:pb-36">
                     {/* Curved SVG motif */}
                     <svg
                         className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.10]"
@@ -126,32 +104,31 @@ export default function OurStory() {
                                 transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                             >
                                 <div className="mb-5 flex items-center gap-3">
-                                    <span className="h-px w-10 bg-terracotta-light" />
-                                    <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-terracotta-light">
-                                        Our Story · Est. 2019
+                                    <span className="h-px w-10 bg-mellow-yellow" />
+                                    <p className="font-sans text-xs font-semibold uppercase tracking-[0.3em] text-mellow-yellow">
+                                        Our Story
                                     </p>
                                 </div>
 
-                                <h1 className="font-serif text-5xl leading-[0.95] text-cream-50 md:text-7xl lg:text-8xl">
-                                    A little café
+                                <h1 className="font-serif text-4xl leading-[1.02] text-cream-50 sm:text-5xl md:text-6xl lg:text-7xl">
+                                    More Than a Café.
                                     <br />
-                                    <span className="italic text-terracotta-light">
-                                        with a big dream.
+                                    <span className=" text-mellow-yellow">
+                                        More Than a Lounge.
                                     </span>
                                 </h1>
 
                                 <p className="mt-8 max-w-xl font-sans text-base leading-7 text-cream-200/80 md:text-lg">
-                                    From a corner coffee shop to Kitchener's favourite lounge —
-                                    this is the story of how a second-hand espresso machine
-                                    turned into a second home.
+                                    Mickey's began with a simple idea: people deserve more
+                                    from the places where they spend time together.
                                 </p>
 
                                 <div className="mt-10 flex flex-wrap items-center gap-4">
                                     <a
-                                        href="#journey"
+                                        href="#story"
                                         className="group inline-flex items-center gap-2 rounded-full bg-terracotta px-7 py-3.5 font-sans text-sm font-semibold text-white transition hover:bg-terracotta-light"
                                     >
-                                        Read the journey
+                                        Read Our Story
                                         <ArrowRight
                                             size={16}
                                             className="transition-transform group-hover:translate-x-1"
@@ -161,26 +138,8 @@ export default function OurStory() {
                                         to="/menu"
                                         className="inline-flex items-center gap-2 rounded-full border border-cream-200/30 px-7 py-3.5 font-sans text-sm font-semibold text-cream-50 transition hover:bg-cream-50 hover:text-roast"
                                     >
-                                        View the Menu
+                                        Discover the Menu
                                     </Link>
-                                </div>
-
-                                {/* Stats */}
-                                <div className="mt-12 flex flex-wrap items-center gap-8">
-                                    {[
-                                        { k: "5+", v: "Years brewing" },
-                                        { k: "40k+", v: "Cups poured" },
-                                        { k: "100%", v: "Made fresh" },
-                                    ].map((s) => (
-                                        <div key={s.v} className="flex items-baseline gap-2">
-                                            <span className="font-display text-3xl text-terracotta-light">
-                                                {s.k}
-                                            </span>
-                                            <span className="font-sans text-xs uppercase tracking-widest text-cream-200/60">
-                                                {s.v}
-                                            </span>
-                                        </div>
-                                    ))}
                                 </div>
                             </motion.div>
                         </div>
@@ -199,8 +158,8 @@ export default function OurStory() {
                             >
                                 <div className="relative overflow-hidden rounded-[2rem] border border-cream-200/10 shadow-2xl">
                                     <img
-                                        src="https://images.pexels.com/photos/39047893/pexels-photo-39047893.jpeg?auto=compress&cs=tinysrgb&h=800&w=800"
-                                        alt="Mickey's Café interior"
+                                        src={ourstoryImg}
+                                        alt="Mickey's Café & Lounge interior"
                                         loading="eager"
                                         className="h-[420px] w-full object-cover md:h-[520px]"
                                     />
@@ -210,129 +169,123 @@ export default function OurStory() {
                                 {/* Floating badge */}
                                 <div className="absolute -bottom-5 -left-5 hidden rotate-[-6deg] rounded-2xl bg-terracotta px-5 py-3 shadow-xl md:block">
                                     <span className="font-curved text-lg text-cream-50">
-                                        Since 2019
+                                        Coffee · Dining · Cocktails
                                     </span>
                                 </div>
 
-                                {/* Floating coffee icon */}
-                                <div className="absolute -right-4 -top-4 hidden h-16 w-16 items-center justify-center rounded-full bg-cream-50 shadow-xl md:flex">
-                                    <Coffee className="h-7 w-7 text-terracotta" strokeWidth={1.5} />
-                                </div>
                             </motion.div>
                         </div>
                     </div>
                 </section>
 
                 {/* ═══════════════════════════════════════
-            OPENING NARRATIVE — split with quote
-        ═══════════════════════════════════════ */}
-                <section className="bg-cream-100 px-6 py-20 md:px-12 md:py-28">
-                    <div className="mx-auto max-w-7xl">
-                        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-                            {/* Image */}
-                            <motion.div
-                                initial={{ opacity: 0, x: -30 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true, margin: "-80px" }}
-                                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                                className="relative"
-                            >
-                                <img
-                                    src="https://images.pexels.com/photos/33454120/pexels-photo-33454120.jpeg?auto=compress&cs=tinysrgb&h=900&w=800"
-                                    alt="Mickey's Café rustic interior"
-                                    loading="lazy"
-                                    className="h-[500px] w-full rounded-3xl object-cover"
-                                />
-                                {/* Decorative frame */}
-                                <div className="absolute -bottom-4 -right-4 hidden h-40 w-40 rounded-3xl border-2 border-terracotta/30 lg:block" />
-                                {/* Small accent image */}
-                                <div className="absolute -left-6 top-8 hidden h-32 w-32 overflow-hidden rounded-2xl border-4 border-cream-100 shadow-xl lg:block">
-                                    <img
-                                        src="https://images.pexels.com/photos/1002740/pexels-photo-1002740.jpeg?auto=compress&cs=tinysrgb&h=400&w=400"
-                                        alt="Coffee being poured"
-                                        className="h-full w-full object-cover"
-                                    />
-                                </div>
-                            </motion.div>
+                    OPENING NARRATIVE
+                ═══════════════════════════════════════ */}
+                <section
+                    id="story"
+                    className="scroll-mt-24 bg-theme-cream"
+                >
+                    <div className="grid min-h-[650px] lg:grid-cols-2">
 
-                            {/* Text */}
-                            <motion.div
-                                initial={{ opacity: 0, x: 30 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true, margin: "-80px" }}
-                                transition={{
-                                    duration: 0.7,
-                                    delay: 0.1,
-                                    ease: [0.22, 1, 0.36, 1],
-                                }}
-                            >
-                                <span className="font-curved text-2xl text-terracotta">
-                                    How it began
+                        {/* LEFT - FULL HEIGHT & WIDTH IMAGE */}
+                        <motion.div
+                            initial={{ opacity: 0, x: -30 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, margin: "-80px" }}
+                            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                            className="relative min-h-[400px] w-full lg:min-h-[650px]"
+                        >
+                            <img
+                                src={ourstoryImg1}
+                                alt="Mickey's Café & Lounge seating"
+                                loading="lazy"
+                                className="absolute inset-0 h-full w-full object-cover"
+                            />
+                        </motion.div>
+
+                        {/* RIGHT - STORY CONTENT */}
+                        <motion.div
+                            initial={{ opacity: 0, x: 30 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            viewport={{ once: true, margin: "-80px" }}
+                            transition={{
+                                duration: 0.7,
+                                delay: 0.1,
+                                ease: [0.22, 1, 0.36, 1],
+                            }}
+                            className="flex flex-col justify-center px-6 py-12 sm:px-10 lg:px-14 xl:px-20 lg:py-16"
+                        >
+                            <span className="font-curved text-2xl text-terracotta">
+                                Where it started
+                            </span>
+
+                            <h2 className="mt-3 font-serif text-4xl leading-[1.05] md:text-5xl">
+                                One roof.
+                                <br />
+                                <span className="text-terracotta">
+                                    More ways to enjoy the day.
                                 </span>
+                            </h2>
 
-                                <h2 className="mt-3 font-serif text-4xl leading-[1.05] md:text-5xl">
-                                    It started with a coffee machine
-                                    <br />
-                                    <span className="italic">and a dream.</span>
-                                </h2>
+                            <div className="mt-6 space-y-4 font-sans leading-7 text-roast/70">
+                                <p>
+                                    We imagined a space that brings the best of coffee
+                                    culture, casual café dining and cocktail-hour
+                                    hospitality under one roof.
+                                </p>
 
-                                <div className="mt-6 space-y-4 font-sans leading-7 text-roast/70">
-                                    <p>
-                                        In 2019, Mickey's opened its doors on King Street East with
-                                        a simple idea: serve great coffee, make people feel at home,
-                                        and let the rest take care of itself. The first few months
-                                        were quiet — just a handful of regulars, a playlist, and a
-                                        lot of hope.
-                                    </p>
-                                    <p>
-                                        Word spread. The pastries sold out. The cocktails became
-                                        the talk of the neighbourhood. By year two, we'd added a
-                                        lounge, a live music night, and a brunch menu that draws
-                                        lineups on Sunday mornings.
-                                    </p>
-                                    <p>
-                                        Today, Mickey's is more than a café — it's a gathering
-                                        place. A spot where first dates become anniversaries, where
-                                        freelancers find their corner, and where the community
-                                        comes together over something warm.
-                                    </p>
-                                </div>
+                                <p>
+                                    Somewhere you could stop in for a beautifully made
+                                    coffee, meet someone for lunch, discover a favourite
+                                    dessert or make an evening of it over drinks.
+                                </p>
 
-                                {/* Inline quote */}
-                                <div className="mt-8 border-l-2 border-terracotta pl-5">
-                                    <Quote
-                                        className="mb-2 h-5 w-5 text-terracotta/60"
-                                        strokeWidth={1.5}
-                                    />
-                                    <p className="font-serif text-lg italic text-roast/80">
-                                        "We never set out to build a brand — we set out to build a
-                                        room people didn't want to leave."
-                                    </p>
-                                    <p className="mt-2 font-sans text-xs uppercase tracking-widest text-roast/50">
-                                        — Mickey, Founder
-                                    </p>
-                                </div>
-                            </motion.div>
-                        </div>
+                                <p>
+                                    What makes a place memorable, though, goes beyond the
+                                    menu. It's the atmosphere, the conversations and the
+                                    moments that unfold naturally — from quick catch-ups to
+                                    celebrations worth remembering.
+                                </p>
+
+                                <p>
+                                    Created for Kitchener, Mickey's is a welcoming,
+                                    thoughtfully designed social destination with room for
+                                    different people, different occasions and different ways
+                                    to enjoy the day.
+                                </p>
+                            </div>
+
+                            <div className="mt-8 border-l-2 border-terracotta pl-5">
+                                <Quote
+                                    className="mb-2 h-5 w-5 text-terracotta/60"
+                                    strokeWidth={1.5}
+                                />
+                                <p className="font-serif text-lg italic text-roast/80">
+                                    "Whatever the occasion, we'll see you at Mickey's."
+                                </p>
+                            </div>
+                        </motion.div>
                     </div>
                 </section>
 
-        
+                {/* ═══════════════════════════════════════
+                    PILLARS (was "Values")
+                ═══════════════════════════════════════ */}
                 <section className="bg-cream-50 px-6 py-20 md:px-12 md:py-28">
                     <div className="mx-auto max-w-7xl">
                         <div className="mb-14 text-center">
                             <span className="font-curved text-2xl text-terracotta">
-                                What we believe
+                                What we're made for
                             </span>
                             <h2 className="mt-3 font-serif text-4xl leading-[1.05] md:text-5xl">
-                                The things that
+                                More than one
                                 <br />
-                                <span className="italic">matter to us.</span>
+                                <span className="text-terracotta">way to enjoy.</span>
                             </h2>
                         </div>
 
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                            {values.map((v, i) => (
+                            {pillars.map((v, i) => (
                                 <motion.div
                                     key={v.title}
                                     initial={{ opacity: 0, y: 30 }}
@@ -360,9 +313,9 @@ export default function OurStory() {
                 </section>
 
                 {/* ═══════════════════════════════════════
-            GALLERY STRIP
-        ═══════════════════════════════════════ */}
-                <section className="bg-cream-100 px-6 py-20 md:px-12 md:py-24">
+                    GALLERY STRIP
+                ═══════════════════════════════════════ */}
+                <section className="bg-theme-cream px-6 py-20 md:px-12 md:py-24">
                     <div className="mx-auto max-w-7xl">
                         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
                             <div>
@@ -374,7 +327,7 @@ export default function OurStory() {
                                 </h2>
                             </div>
                             <Link
-                                to="/gallery"
+                                to="/gallerypage"
                                 className="group inline-flex items-center gap-2 font-sans text-sm font-bold uppercase tracking-wider text-terracotta"
                             >
                                 See full gallery
@@ -386,24 +339,18 @@ export default function OurStory() {
                         </div>
 
                         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                            {[
-                                "https://images.pexels.com/photos/1002740/pexels-photo-1002740.jpeg?auto=compress&cs=tinysrgb&h=500&w=500",
-                                "https://images.pexels.com/photos/851555/pexels-photo-851555.jpeg?auto=compress&cs=tinysrgb&h=500&w=500",
-                                "https://images.pexels.com/photos/302899/pexels-photo-302899.jpeg?auto=compress&cs=tinysrgb&h=500&w=500",
-                                "https://images.pexels.com/photos/2788792/pexels-photo-2788792.jpeg?auto=compress&cs=tinysrgb&h=500&w=500",
-                            ].map((src, i) => (
+                            {galleryItems.map((item, i) => (
                                 <motion.div
-                                    key={src}
+                                    key={item.id}
                                     initial={{ opacity: 0, y: 20 }}
                                     whileInView={{ opacity: 1, y: 0 }}
                                     viewport={{ once: true, margin: "-40px" }}
                                     transition={{ duration: 0.5, delay: i * 0.08 }}
-                                    className={`group relative overflow-hidden rounded-2xl ${i === 0 || i === 3 ? "aspect-square" : "aspect-square md:aspect-[4/5]"
-                                        }`}
+                                    className="group relative aspect-square overflow-hidden rounded-2xl"
                                 >
                                     <img
-                                        src={src}
-                                        alt={`Café moment ${i + 1}`}
+                                        src={`${API_URL}/${item.image}`}
+                                        alt={`Mickey's café moment ${i + 1}`}
                                         loading="lazy"
                                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
                                     />
@@ -415,9 +362,9 @@ export default function OurStory() {
                 </section>
 
                 {/* ═══════════════════════════════════════
-            CTA
-        ═══════════════════════════════════════ */}
-                <section className="relative overflow-hidden bg-roast px-6 py-24 text-center md:px-12 md:py-32">
+                    CTA
+                ═══════════════════════════════════════ */}
+                {/* <section className="relative overflow-hidden bg-roast px-6 py-24 text-center md:px-12 md:py-32">
                     <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-terracotta/20 blur-3xl" />
                     <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-terracotta/10 blur-3xl" />
 
@@ -426,32 +373,33 @@ export default function OurStory() {
                             Come be part of the story
                         </span>
                         <h2 className="mx-auto mt-4 font-serif text-4xl leading-[1.05] text-cream-50 md:text-6xl">
-                            Pull up a chair.
+                            Whatever the occasion,
                             <br />
                             <span className="italic text-terracotta-light">
-                                We saved you a spot.
+                                we'll see you at Mickey's.
                             </span>
                         </h2>
                         <p className="mx-auto mt-6 max-w-xl font-sans leading-7 text-cream-200/70">
-                            Whether it's your first visit or your five hundredth, there's
-                            always a warm seat and a fresh cup with your name on it.
+                            Whether you're stopping in for coffee, meeting someone for
+                            lunch, or making an evening of it — there's always a reason
+                            to meet at Mickey's.
                         </p>
                         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
                             <Link
-                                to="/reservations"
+                                to="/contact"
                                 className="rounded-full bg-terracotta px-8 py-4 font-sans text-sm font-bold text-white transition hover:bg-terracotta-light"
                             >
-                                Make a Reservation
+                                Plan a Visit
                             </Link>
                             <Link
                                 to="/menu"
                                 className="rounded-full border border-cream-200/30 px-8 py-4 font-sans text-sm font-bold text-cream-50 transition hover:bg-cream-50 hover:text-roast"
                             >
-                                View Menu
+                                Discover the Menu
                             </Link>
                         </div>
                     </div>
-                </section>
+                </section> */}
             </main>
 
             <Footer />

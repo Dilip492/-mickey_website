@@ -46,7 +46,7 @@ export default function EventHero({ featured }) {
           <h1 className="mt-5 font-serif text-5xl font-semibold leading-[1.02] tracking-tight text-cream-50 sm:text-6xl lg:text-7xl">
             Evenings worth
             <br />
-            <span className="italic text-mellow">showing up for.</span>
+            <span className="text-mellow-yellow">showing up for.</span>
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-cream-100/80">

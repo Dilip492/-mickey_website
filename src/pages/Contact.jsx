@@ -18,17 +18,17 @@ import toast from "react-hot-toast";
 ========================================= */
 function ContactHero() {
     return (
-        <section className="border-b border-roast/5 bg-cream-100 px-6 py-20 md:px-12 md:py-28">
+        <section className="border-b border-[var(--color-copper-cup)]/10 bg-[var(--color-theme-cream)] px-6 py-20 md:px-12 md:py-28">
             <div className="mx-auto max-w-7xl">
-                <p className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.3em] text-terracotta">
+                <p className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.3em] text-[var(--color-copper-cup)]">
                     Mickey's Café &amp; Lounge
                 </p>
-                <h1 className="max-w-3xl font-serif text-5xl leading-[0.95] tracking-tight md:text-7xl">
+                <h1 className="max-w-3xl font-serif text-5xl leading-[0.95] tracking-tight text-[var(--color-dusty-plumb)] md:text-7xl">
                     Let's talk over
                     <br />
-                    <span className="italic text-terracotta">a good cup.</span>
+                    <span className="italic text-[var(--color-copper-cup)]">a good cup.</span>
                 </h1>
-                <p className="mt-6 max-w-xl font-sans text-base leading-7 text-roast/60 md:text-lg">
+                <p className="mt-6 max-w-xl font-sans text-base leading-7 text-[var(--color-dusty-plumb)]/65 md:text-lg">
                     Questions, or just want to say hello — we'd love to
                     hear from you.
                 </p>
@@ -59,7 +59,7 @@ function ContactDetails() {
             value: (
                 <a
                     href="tel:+442071234567"
-                    className="transition hover:text-terracotta"
+                    className="transition-colors duration-200 hover:text-[var(--color-copper-cup)]"
                 >
                     +44 20 7123 4567
                 </a>
@@ -71,7 +71,7 @@ function ContactDetails() {
             value: (
                 <a
                     href="mailto:hello@mickeyscafe.com"
-                    className="transition hover:text-terracotta"
+                    className="transition-colors duration-200 hover:text-[var(--color-copper-cup)]"
                 >
                     hello@mickeyscafe.com
                 </a>
@@ -84,15 +84,15 @@ function ContactDetails() {
                 <ul className="space-y-1">
                     <li className="flex justify-between gap-8">
                         <span>Mon – Thu</span>
-                        <span className="text-roast/50">7:00 – 22:00</span>
+                        <span className="text-[var(--color-dusty-plumb)]/55">7:00 – 22:00</span>
                     </li>
                     <li className="flex justify-between gap-8">
                         <span>Fri – Sat</span>
-                        <span className="text-roast/50">7:00 – 00:00</span>
+                        <span className="text-[var(--color-dusty-plumb)]/55">7:00 – 00:00</span>
                     </li>
                     <li className="flex justify-between gap-8">
                         <span>Sunday</span>
-                        <span className="text-roast/50">8:00 – 20:00</span>
+                        <span className="text-[var(--color-dusty-plumb)]/55">8:00 – 20:00</span>
                     </li>
                 </ul>
             ),
@@ -100,17 +100,17 @@ function ContactDetails() {
     ];
 
     return (
-        <ul className="divide-y divide-roast/10 border-y border-roast/10">
+        <ul className="divide-y divide-[var(--color-copper-cup)]/15 border-y border-[var(--color-copper-cup)]/15">
             {details.map(({ icon: Icon, label, value }) => (
                 <li key={label} className="flex items-start gap-5 py-6">
-                    <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-terracotta/10 text-terracotta">
+                    <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--color-mellow-yellow)]/25 text-[var(--color-copper-cup)]">
                         <Icon size={17} strokeWidth={2} />
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="mb-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-terracotta">
+                        <p className="mb-1.5 font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--color-copper-cup)]">
                             {label}
                         </p>
-                        <div className="font-sans text-[15px] leading-6 text-roast/75">
+                        <div className="font-sans text-[15px] leading-6 text-[var(--color-dusty-plumb)]/80">
                             {value}
                         </div>
                     </div>
@@ -120,9 +120,6 @@ function ContactDetails() {
     );
 }
 
-/* =========================================
-   CONTACT FORM
-========================================= */
 /* =========================================
    CONTACT FORM
 ========================================= */
@@ -183,24 +180,24 @@ function ContactForm() {
     };
 
     const inputClasses = `
-    w-full rounded-xl border border-roast/12 bg-cream-50 px-4 py-3
-    font-sans text-sm text-roast placeholder:text-roast/30
-    transition focus:border-terracotta focus:outline-none
-    focus:ring-4 focus:ring-terracotta/10
+    w-full rounded-xl border border-[var(--color-copper-cup)]/20 bg-[var(--color-theme-cream)]/40 px-4 py-3
+    font-sans text-sm text-[var(--color-dusty-plumb)] placeholder:text-[var(--color-dusty-plumb)]/35
+    transition-colors duration-200 focus:border-[var(--color-copper-cup)] focus:outline-none
+    focus:ring-4 focus:ring-[var(--color-copper-cup)]/10
   `;
 
     const labelClasses =
-        "mb-2 block font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-roast/50";
+        "mb-2 block font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--color-dusty-plumb)]/55";
 
     return (
-        <div className="rounded-3xl border border-roast/10 bg-cream-100 p-7 md:p-10">
-            <span className="font-curved text-2xl text-terracotta">
+        <div className="rounded-3xl border border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] p-7 md:p-10">
+            <span className="font-serif text-2xl italic text-[var(--color-copper-cup)]">
                 Send a note
             </span>
-            <h2 className="mt-2 font-serif text-3xl leading-tight md:text-4xl">
+            <h2 className="mt-2 font-serif text-3xl leading-tight text-[var(--color-dusty-plumb)] md:text-4xl">
                 Drop us a message
             </h2>
-            <p className="mt-3 max-w-lg font-sans text-sm leading-6 text-roast/55">
+            <p className="mt-3 max-w-lg font-sans text-sm leading-6 text-[var(--color-dusty-plumb)]/60">
                 We usually reply within a few hours during opening times.
             </p>
 
@@ -244,7 +241,7 @@ function ContactForm() {
                     <div>
                         <label htmlFor="phone" className={labelClasses}>
                             Phone
-                            <span className="ml-1 normal-case tracking-normal text-roast/35">
+                            <span className="ml-1 normal-case tracking-normal text-[var(--color-dusty-plumb)]/40">
                                 (optional)
                             </span>
                         </label>
@@ -272,10 +269,9 @@ function ContactForm() {
                             name="subject"
                             value={form.subject}
                             onChange={handleChange}
-                            className={`${inputClasses} cursor-pointer appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%232c1e14%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polyline points=%226 9 12 15 18 9%22/></svg>')] bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10`}
+                            className={`${inputClasses} cursor-pointer appearance-none bg-[url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23441d28%22 stroke-width=%222%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22><polyline points=%226 9 12 15 18 9%22/></svg>')] bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10`}
                         >
                             <option>General enquiry</option>
-                           
                             <option>Private event</option>
                             <option>Catering</option>
                             <option>Feedback</option>
@@ -306,15 +302,16 @@ function ContactForm() {
                     disabled={status !== "idle"}
                     className={`
             mt-2 flex items-center justify-center gap-2 self-start rounded-full
-            px-7 py-3.5 font-sans text-sm font-bold text-white
-            transition focus:outline-none focus-visible:ring-4
-            focus-visible:ring-terracotta/25
-            ${status === "sent"
-                            ? "bg-emerald-600"
-                            : status === "sending"
-                                ? "cursor-wait bg-terracotta-light"
-                                : "bg-terracotta hover:bg-terracotta-light"
-                        }
+            px-7 py-3.5 font-sans text-sm font-bold
+            transition-all duration-300 focus:outline-none focus-visible:ring-4
+            focus-visible:ring-[var(--color-mellow-yellow)]/40
+            ${
+                status === "sent"
+                    ? "bg-[var(--color-copper-cup)] text-[var(--color-theme-cream)]"
+                    : status === "sending"
+                    ? "cursor-wait bg-[var(--color-copper-cup)]/70 text-[var(--color-theme-cream)]"
+                    : "bg-[var(--color-dusty-plumb)] text-[var(--color-theme-cream)] hover:bg-[var(--color-copper-cup)] hover:shadow-lg"
+            }
           `}
                 >
                     {status === "sent" ? (
@@ -343,7 +340,7 @@ function MapSection() {
     return (
         <section className="px-6 pb-20 md:px-12 md:pb-24">
             <div className="mx-auto max-w-7xl">
-                <div className="relative overflow-hidden rounded-3xl border border-roast/10">
+                <div className="relative overflow-hidden rounded-3xl border border-[var(--color-copper-cup)]/15">
                     <iframe
                         title="Mickey's Café & Lounge location"
                         src="https://www.openstreetmap.org/export/embed.html?bbox=-0.1276%2C51.5033%2C-0.1176%2C51.5083&layer=mapnik"
@@ -352,21 +349,21 @@ function MapSection() {
                         loading="lazy"
                     />
                     <div className="pointer-events-none absolute bottom-5 left-5 right-5 md:left-auto md:right-6 md:w-80">
-                        <div className="pointer-events-auto rounded-2xl bg-cream-50/95 p-5 shadow-lg backdrop-blur">
-                            <p className="font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-terracotta">
+                        <div className="pointer-events-auto rounded-2xl bg-[var(--color-theme-cream)]/95 p-5 shadow-lg backdrop-blur">
+                            <p className="font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-[var(--color-copper-cup)]">
                                 Find us
                             </p>
-                            <p className="mt-1.5 font-serif text-xl leading-tight">
+                            <p className="mt-1.5 font-serif text-xl leading-tight text-[var(--color-dusty-plumb)]">
                                 42 Lantern Lane
                             </p>
-                            <p className="font-sans text-sm text-roast/55">
+                            <p className="font-sans text-sm text-[var(--color-dusty-plumb)]/60">
                                 Shoreditch, London EC2A 4NE
                             </p>
                             <a
                                 href="https://maps.google.com/?q=Shoreditch+London"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="mt-3 inline-flex items-center gap-1.5 font-sans text-xs font-bold text-terracotta transition hover:text-terracotta-light"
+                                className="mt-3 inline-flex items-center gap-1.5 font-sans text-xs font-bold text-[var(--color-copper-cup)] transition-colors hover:text-[var(--color-dusty-plumb)]"
                             >
                                 Get directions <ArrowRight size={13} />
                             </a>
@@ -383,20 +380,17 @@ function MapSection() {
 ========================================= */
 function BottomCTA() {
     return (
-        <section className="bg-roast px-6 py-20 text-center md:px-12 md:py-28">
-            <span className="font-curved text-2xl text-terracotta-light">
+        <section className="bg-[var(--color-dusty-plumb)] px-6 py-20 text-center md:px-12 md:py-28">
+            <span className="font-serif text-2xl italic text-[var(--color-mellow-yellow)]">
                 More than just coffee
             </span>
-            <h2 className="mx-auto mt-4 max-w-3xl font-serif text-4xl leading-tight text-cream-50 md:text-6xl">
+            <h2 className="mx-auto mt-4 max-w-3xl font-serif text-4xl leading-tight text-[var(--color-theme-cream)] md:text-6xl">
                 Bring a friend.
                 <br />
-                <span className="italic text-terracotta-light">
+                <span className="italic text-[var(--color-mellow-yellow)]">
                     Stay for the moment.
                 </span>
             </h2>
-            {/* <button className="mt-8 rounded-full bg-terracotta px-8 py-4 font-sans text-sm font-bold text-white transition hover:bg-terracotta-light focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-roast">
-                Reserve a Table
-            </button> */}
         </section>
     );
 }
@@ -406,26 +400,21 @@ function BottomCTA() {
 ========================================= */
 export default function Contact() {
     return (
-
-        <main className="min-h-screen bg-cream-50 text-roast">
-            {/* <Hero /> */}
+        <main className="min-h-screen bg-theme-cream text-[var(--color-dusty-plumb)]">
             <Header />
 
-            {/* <ContactHero /> */}
-
-            <section className="px-6 py-20 md:px-12 md:py-24 border-">
+            <section className="border-b border-[var(--color-copper-cup)]/10 px-6 py-20 md:px-12 md:py-24">
                 <div className="mx-auto grid max-w-7xl gap-14 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
                     {/* LEFT: heading + details */}
                     <div>
-                        <span className="font-curved text-2xl text-terracotta">
+                        {/* <span className="font-serif text-2xl italic text-[var(--color-copper-cup)]">
                             Come say hi
-                        </span>
-                        <h2 className="mt-2 font-serif text-3xl leading-tight md:text-4xl">
-                            We're always happy to chat
+                        </span> */}
+                        <h2 className="mt-2 font-serif text-3xl leading-tight text-[var(--color-dusty-plumb)] md:text-4xl">
+                            See You at Mickey’s
                         </h2>
-                        <p className="mt-4 max-w-md font-sans text-sm leading-7 text-roast/55">
-                            Whether you're booking a table, planning a private event, or
-                            just curious about our beans — drop by, call, or send us a note.
+                        <p className="mt-4 max-w-md font-sans text-sm leading-7 text-[var(--color-dusty-plumb)]/65">
+                            Whether it’s a coffee catch-up, a bite to eat or an evening with friends, we look forward to welcoming you.
                         </p>
 
                         <div className="mt-10">
@@ -438,8 +427,6 @@ export default function Contact() {
                 </div>
             </section>
 
-            {/* <MapSection /> */}
-            {/* <BottomCTA /> */}
             <Footer />
         </main>
     );

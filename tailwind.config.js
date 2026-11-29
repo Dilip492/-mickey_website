@@ -24,10 +24,9 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-        display: ['"Fredoka"', '"Plus Jakarta Sans"', 'sans-serif'],
-        serif: ['"Fraunces"', 'serif'],
-        curved: ['"Shrikhand"', 'serif'],
+        larosa: ["Larosa Black", "serif"],
+        aurora: ["Aurora Regular", "serif"],
+        gotham: ["Gotham Book", "sans-serif"],
       },
     },
   },

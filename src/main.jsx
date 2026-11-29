@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from 'react-router-dom'
 
 import { AuthProvider } from "./context/AuthContext.jsx"
+import ScrollToTop from './components/ScrolltoTop.jsx';
 
 const queryclient = new QueryClient();
 
@@ -14,6 +15,7 @@ createRoot(document.getElementById('root')).render(
     <AuthProvider>
       <QueryClientProvider client={queryclient} >
         <BrowserRouter>
+        <ScrollToTop/>
           <App />
         </BrowserRouter>
       </QueryClientProvider>

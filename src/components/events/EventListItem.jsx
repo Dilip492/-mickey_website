@@ -2,6 +2,8 @@ import { motion } from "framer-motion";
 import { Calendar, Clock, MapPin, Users, ArrowRight } from "lucide-react";
 import { formatDate } from "../../lib/utils.js";
 
+const API_URL = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
 export default function EventListItem({ event, index }) {
   const reverse = index % 2 === 1;
 
@@ -20,8 +22,8 @@ export default function EventListItem({ event, index }) {
       <div className="group relative overflow-hidden rounded-[28px] shadow-[0_24px_60px_-24px_rgba(42,20,13,0.4)]">
         <div className="aspect-[4/3] overflow-hidden bg-cream-100">
           <img
-            src={event.image}
-            alt={event.name}
+            src={`${API_URL}/${event.image}`}
+            alt={event.title}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
           />
@@ -51,7 +53,7 @@ export default function EventListItem({ event, index }) {
           {formatDate(event.date)}
         </p>
         <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight tracking-tight text-roast sm:text-4xl">
-          {event.name}
+          {event.title}
         </h2>
         <p className="mt-3 text-base italic leading-relaxed text-terracotta">
           {event.tagline}

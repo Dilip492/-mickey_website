@@ -8,38 +8,57 @@ import GalleryGrid from "../components/events/GalleryGrid.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import { galleryData, GALLERY_CATEGORIES } from "../data/eventsGallery.js";
 import Header from "../components/Header.jsx";
+import Footer from "../components/footer.jsx";
+import { useGallery, useGalleryCategory,  } from "../hooks/useWebsite.js";
 
 export default function Gallery() {
+  
   const [category, setCategory] = useState("All");
 
-  const filtered = useMemo(
-    () =>
-      category === "All"
-        ? galleryData
-        : galleryData.filter((g) => g.category === category),
-    [category]
-  );
+
+  const { data: galleryCategory } = useGalleryCategory();
+  const { data } = useGallery();
+
+
+  // const filtered = useMemo(
+  //   () =>
+  //     category === "All"
+  //       ? galleryData
+  //       : galleryData.filter((g) => g.category === category),
+  //   [category]
+  // );
+
+  const galleryItems = Array.isArray(data?.data) ? data.data : [];
+
+  const categories = Array.isArray(galleryCategory?.data)
+    ? galleryCategory.data
+    : [];
+
+  const filtered = useMemo(() => {
+    if (category === "All") {
+      return galleryItems;
+    }
+
+    const selectedCategory = categories.find(
+      (item) => item.name === category
+    );
+
+    if (!selectedCategory) return [];
+
+    return galleryItems.filter(
+      (item) =>
+        Number(item.gallery_category_id) === Number(selectedCategory.id)
+    );
+  }, [category, galleryItems, categories]);
+
+
 
   return (
-    <div className="min-h-screen bg-cream-50">
-      {/* Mini header */}
-          {/* <Link to="/my-mickeys"><Logo /></Link> */}
-      {/* <header className="sticky top-0 z-30 border-b border-cream-200/60 bg-cream-50/85 backdrop-blur-lg">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-3.5">
-          <Link to="/events" className="text-sm font-medium text-roast/70 transition hover:text-terracotta">
-            ← Events
-          </Link>
-          <Link
-            to="/my-mickeys"
-            className="hidden rounded-full border border-roast/15 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-roast transition hover:border-terracotta/40 hover:bg-terracotta/5 sm:inline-flex"
-          >
-            My Mickey's
-          </Link>
-        </div>
-      </header> */}
-      <Header/>
+    <div className="min-h-screen bg-theme-cream">
+      <Header />
 
       {/* Editorial hero */}
+
       <section className="mx-auto max-w-7xl px-6 pt-16 pb-12 sm:pt-24 sm:pb-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -51,17 +70,21 @@ export default function Gallery() {
             <Camera className="h-3.5 w-3.5" />
             The Gallery
           </p>
+          {/* The Mickey’s Experience */}
           <h1 className="mt-5 font-serif text-5xl font-semibold leading-[1.02] tracking-tight text-roast sm:text-6xl lg:text-7xl">
-            Small moments,
+            The Mickey’s
             <br />
-            <span className="italic text-terracotta">warmly kept.</span>
+            <span className="text-terracotta">
+              Experience
+            </span>
           </h1>
+
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-roast/65">
-            A room, a cup, a record spinning. The little details that make
-            an afternoon at Mickey's feel like it belongs to you.
+            A glimpse of the food, drinks, spaces and moments that bring Mickey’s to life.
           </p>
         </motion.div>
       </section>
+
 
       {/* Filters */}
       <section className="mx-auto max-w-7xl px-6 pb-8">
@@ -70,7 +93,7 @@ export default function Gallery() {
             {filtered.length} {filtered.length === 1 ? "image" : "images"}
           </p>
           <EventFilter
-            categories={GALLERY_CATEGORIES}
+            categories={["All", ...categories.map((item) => item.name)]}
             active={category}
             onChange={setCategory}
           />
@@ -86,6 +109,7 @@ export default function Gallery() {
             description="Try another category — new moments land here often."
           />
         ) : (
+          // <>hello</>
           <GalleryGrid items={filtered} />
         )}
       </section>
@@ -114,7 +138,7 @@ export default function Gallery() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to="/events"
+                to="/eventspage"
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-mellow px-6 text-sm font-semibold text-cream-50 shadow-[0_12px_28px_-10px_rgba(244,176,78,0.7)] transition hover:bg-mellow-dark hover:gap-3"
               >
                 See Upcoming Events
@@ -136,18 +160,20 @@ export default function Gallery() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
           {/* <Logo /> */}
           <div className="flex flex-wrap items-center gap-6 text-sm text-roast/60">
-            <Link to="/events" className="transition hover:text-terracotta">
+            <Link to="/eventspage" className="transition hover:text-terracotta">
               Events
             </Link>
             <Link to="/my-mickeys" className="transition hover:text-terracotta">
               My Mickey's
             </Link>
-            <a href="mailto:hello@mickeys.ca" className="transition hover:text-terracotta">
-              hello@mickeys.ca
+            <a href="mailto:info@themickeyscafe.ca" className="transition hover:text-terracotta">
+              info@themickeyscafe.ca
             </a>
           </div>
         </div>
       </footer>
+
+      <Footer />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Camera, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { galleryImages } from '../data/gallery';
+import { useGallery } from '../hooks/useWebsite';
 
 const container = {
   hidden: {},
@@ -22,8 +23,11 @@ const item = {
 
 export default function Gallery() {
   // Grab first 7 images for an asymmetric editorial layout
-  const images = galleryImages.slice(0,4);
+  const images = galleryImages.slice(0, 4);
   const [hero, ...rest] = images;
+
+
+
 
   return (
     <section className="relative py-24 lg:py-32 bg-cream-50 overflow-hidden">
@@ -171,9 +175,8 @@ export default function Gallery() {
               <motion.div
                 key={i}
                 variants={item}
-                className={`group relative overflow-hidden rounded-2xl ${
-                  tall ? 'md:row-span-2' : ''
-                } aspect-square md:aspect-auto md:min-h-[240px]`}
+                className={`group relative overflow-hidden rounded-2xl ${tall ? 'md:row-span-2' : ''
+                  } aspect-square md:aspect-auto md:min-h-[240px]`}
               >
                 <img
                   src={img.src}

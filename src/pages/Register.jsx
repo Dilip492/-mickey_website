@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { Eye, EyeOff, ArrowRight, Coffee } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
-import logoWhite from "../assets/Mickey's_PrimaryLogo_White.svg"
+import logoWhite from "../assets/Mickey's_PrimaryLogo.svg"
 import logo from "../assets/Mickey's_PrimaryLogo.svg"
 import useAuth from "../hooks/useAuth";
 import toast from "react-hot-toast";
@@ -112,7 +112,7 @@ function Register() {
       <div className="grid min-h-screen lg:grid-cols-2">
 
         {/* LEFT BRAND PANEL */}
-        <div className="relative hidden overflow-hidden bg-terracotta lg:flex">
+        <div className="relative hidden overflow-hidden bg-mellow-yellow lg:flex">
 
           <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full border border-white/20" />
           <div className="absolute -bottom-40 -left-32 h-[28rem] w-[28rem] rounded-full border border-white/15" />
@@ -121,7 +121,7 @@ function Register() {
 
             <Link
               to="/"
-              className="font-serif text-3xl text-white"
+              className="font-serif text-3xl text-dusty-plumb"
             >
               {/* Mickey's */}
               <img className="w-[110px]" src={logoWhite} alt="" />
@@ -133,27 +133,27 @@ function Register() {
               {/* <Coffee
                 size={42}
                 strokeWidth={1.2}
-                className="mb-7 text-white"
+                className="mb-7 text-dusty-plumb"
               /> */}
 
-              <p className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.3em] text-white/70">
+              <p className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.3em] text-dusty-plumb/70">
                 Join the family
               </p>
 
-              <h1 className="font-serif text-5xl leading-[1.05] text-white xl:text-6xl">
+              <h1 className="font-serif text-5xl leading-[1.05] text-dusty-plumb xl:text-6xl">
                 More good
                 <br />
-                <span className="italic text-cream-100">
+                <span className=" text-cream-100">
                   moments await.
                 </span>
               </h1>
 
-              <p className="mt-6 font-sans text-sm leading-7 text-white/75">
+              <p className="mt-6 font-sans text-sm leading-7 text-dusty-plumb/75">
                 Create your Mickey's account and make your café experience
                 even more personal.
               </p>
 
-              <div className="mt-8 space-y-3 font-sans text-sm text-white/80">
+              <div className="mt-8 space-y-3 font-sans text-sm text-dusty-plumb/80">
                 <p>✓ Save your favourite menu items</p>
                 <p>✓ Manage your reservations</p>
                 <p>✓ Stay updated with special events</p>
@@ -163,7 +163,7 @@ function Register() {
             </div>
 
 
-            <p className="font-sans text-xs text-white/50">
+            <p className="font-sans text-xs text-dusty-plumb/50">
               © {new Date().getFullYear()} Mickey's Café & Lounge
             </p>
 

@@ -1,146 +1,221 @@
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
-  Plus,
   ArrowRight,
+  ArrowUpRight,
+  ChevronRight,
+  Coffee,
+  Croissant,
+  Sandwich,
+  CakeSlice,
+  Martini,
+  Wine,
+  Leaf,
+  Utensils,
   CalendarDays,
   Gift,
   MapPin,
   ShoppingBag,
 } from "lucide-react";
 
-import espresso from "../assets/espresso.webp";
-import latte from "../assets/espresso.webp";
-import croissant from "../assets/espresso.webp";
-import avocadoToast from "../assets/espresso.webp";
-import cheesecake from "../assets/espresso.webp";
-import martini from "../assets/espresso.webp";
-
 import Header from "../components/Header";
+import Footer from "../components/footer";
+
+import menuImg from "../assets/img12.jpg";
+import menuImg1 from "../assets/img18.jpg";
+import { useCatalog } from "../hooks/useSquare";
+
+const ALL = "all";
+const FEATURED_COUNT = 4;
+
+/* -------------------- Static Categories -------------------- */
 
 const categories = [
-  "All",
-  "Breakfast",
-  "Sandwiches",
-  "Bakery",
-  "Coffee",
-  "Mains",
-  "Desserts",
-  "Cocktails",
-  "Beer & Wine",
+  { name: "All", slug: "all", Icon: Utensils },
+  { name: "Coffee & Espresso", slug: "coffee-espresso", Icon: Coffee },
+  { name: "Tea & Matcha", slug: "tea-matcha", Icon: Leaf },
+  { name: "Bakery & Pastries", slug: "bakery-pastries", Icon: Croissant },
+  { name: "Sandwiches & Lunch", slug: "sandwiches-lunch", Icon: Sandwich },
+  { name: "Desserts & Ice Cream", slug: "desserts-ice-cream", Icon: CakeSlice },
+  { name: "Cocktails", slug: "cocktails", Icon: Martini },
+  { name: "Beer & Wine", slug: "beer-wine", Icon: Wine },
 ];
+
+/* -------------------- Static Menu Items -------------------- */
 
 const menuItems = [
   {
     id: 1,
-    name: "Avocado Toast",
-    category: "Breakfast",
-    description: "Sourdough, avocado, fresh herbs and chilli oil.",
-    price: "$14",
-    image: avocadoToast,
+    name: "Espresso",
+    category: "coffee-espresso",
+    price: "3.50",
+    description: "A rich and smooth espresso, freshly prepared.",
+    image: menuImg,
   },
   {
     id: 2,
-    name: "Honey Cinnamon Latte",
-    category: "Coffee",
-    description: "Espresso, steamed milk, honey and cinnamon.",
-    price: "$6",
-    image: latte,
+    name: "Cappuccino",
+    category: "coffee-espresso",
+    price: "4.50",
+    description: "Classic espresso with steamed milk and silky foam.",
+    image: menuImg,
   },
   {
     id: 3,
-    name: "Almond Croissant",
-    category: "Bakery",
-    description: "Flaky pastry filled with almond cream.",
-    price: "$5",
-    image: croissant,
+    name: "Latte",
+    category: "coffee-espresso",
+    price: "4.75",
+    description: "Smooth espresso blended with perfectly steamed milk.",
+    image: menuImg,
   },
   {
     id: 4,
-    name: "Espresso Martini",
-    category: "Cocktails",
-    description: "A smooth evening classic with coffee liqueur.",
-    price: "$14",
-    image: martini,
+    name: "Americano",
+    category: "coffee-espresso",
+    price: "3.75",
+    description: "A beautifully balanced espresso with hot water.",
+    image: menuImg,
   },
   {
     id: 5,
-    name: "Signature Espresso",
-    category: "Coffee",
-    description: "Rich espresso with chocolate and caramel notes.",
-    price: "$4.50",
-    image: espresso,
+    name: "English Breakfast Tea",
+    category: "tea-matcha",
+    price: "3.50",
+    description: "A comforting classic, freshly brewed.",
+    image: menuImg,
   },
   {
     id: 6,
-    name: "Summer Berry Cheesecake",
-    category: "Desserts",
-    description: "Creamy cheesecake with fresh seasonal berries.",
-    price: "$9",
-    image: cheesecake,
+    name: "Matcha Latte",
+    category: "tea-matcha",
+    price: "5.25",
+    description: "Smooth matcha blended with creamy steamed milk.",
+    image: menuImg,
   },
   {
     id: 7,
-    name: "Signature Sandwich",
-    category: "Sandwiches",
-    description: "A freshly prepared sandwich with delicious fillings.",
-    price: "$15",
-    image: avocadoToast,
+    name: "Butter Croissant",
+    category: "bakery-pastries",
+    price: "3.95",
+    description: "A golden, flaky croissant with buttery layers.",
+    image: menuImg1,
   },
   {
     id: 8,
-    name: "Chef's Special",
-    category: "Mains",
-    description: "A satisfying dish made for a relaxed meal.",
-    price: "$21",
-    image: cheesecake,
+    name: "Chocolate Croissant",
+    category: "bakery-pastries",
+    price: "4.50",
+    description: "A flaky pastry filled with rich chocolate.",
+    image: menuImg1,
   },
   {
     id: 9,
-    name: "Beer & Wine Selection",
-    category: "Beer & Wine",
-    description: "Explore our selection of beers and wines.",
-    price: "View menu",
-    image: martini,
+    name: "Classic Sandwich",
+    category: "sandwiches-lunch",
+    price: "12.95",
+    description: "A freshly prepared sandwich for a satisfying lunch.",
+    image: menuImg1,
+  },
+  {
+    id: 10,
+    name: "Chicken Sandwich",
+    category: "sandwiches-lunch",
+    price: "14.95",
+    description: "A delicious sandwich made for lunchtime.",
+    image: menuImg1,
+  },
+  {
+    id: 11,
+    name: "Classic Cheesecake",
+    category: "desserts-ice-cream",
+    price: "6.95",
+    description: "Creamy cheesecake with a delicate biscuit base.",
+    image: menuImg1,
+  },
+  {
+    id: 12,
+    name: "Chocolate Cake",
+    category: "desserts-ice-cream",
+    price: "6.50",
+    description: "A rich and indulgent chocolate dessert.",
+    image: menuImg1,
+  },
+  {
+    id: 13,
+    name: "Classic Martini",
+    category: "cocktails",
+    price: "12.00",
+    description: "A timeless cocktail, elegantly prepared.",
+    image: menuImg1,
+  },
+  {
+    id: 14,
+    name: "House Wine",
+    category: "beer-wine",
+    price: "10.00",
+    description: "A carefully selected glass of house wine.",
+    image: menuImg1,
   },
 ];
 
-function ProductCard({ item, onAdd }) {
+/* -------------------- Product Card -------------------- */
+
+const MenuCardSkeleton = () => (
+  <article className="group min-w-0 animate-pulse">
+    {/* Image skeleton */}
+    <div className="relative overflow-hidden bg-[#E7B25A]/10">
+      <div className="aspect-[4/3] w-full bg-[#E8CDB3]" />
+
+      {/* Arrow skeleton */}
+      <div className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#D8B99D]" />
+    </div>
+
+    {/* Content skeleton */}
+    <div className="pt-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="h-5 w-2/3 rounded bg-[#E8CDB3] sm:h-6" />
+        <div className="h-4 w-12 shrink-0 rounded bg-[#E8CDB3]" />
+      </div>
+
+      <div className="mt-3 space-y-2">
+        <div className="h-3 w-full rounded bg-[#E8CDB3]" />
+        <div className="h-3 w-5/6 rounded bg-[#E8CDB3]" />
+      </div>
+    </div>
+  </article>
+);
+
+function ProductCard({ item }) {
   return (
     <article className="group min-w-0">
-      <div className="relative overflow-hidden rounded-xl bg-cream-200">
+      <div className="relative overflow-hidden bg-[#E7B25A]/10">
         <img
           src={item.image}
           alt={item.name}
           loading="lazy"
-          className="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
-        <button
-          type="button"
-          onClick={() => onAdd(item)}
-          aria-label={`Select ${item.name}`}
-          className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-cream-50 text-roast transition hover:bg-terracotta hover:text-white"
+        <span
+          aria-hidden="true"
+          className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#E7B25A] text-[#441D28] transition-transform duration-300 group-hover:translate-x-0.5"
         >
-          <Plus size={17} />
-        </button>
+          <ChevronRight size={16} strokeWidth={2} />
+        </span>
       </div>
 
       <div className="pt-4">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-terracotta">
-          {item.category}
-        </p>
-
-        <div className="mt-1 flex items-start justify-between gap-3">
-          <h3 className="font-serif text-xl text-roast">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-serif text-base leading-snug text-[#441D28] sm:text-lg">
             {item.name}
           </h3>
-          <span className="pt-1 text-sm font-semibold text-roast">
-            {item.price}
+
+          <span className="shrink-0 pt-0.5 text-sm font-semibold text-[#441D28]/70">
+            ${item.price}
           </span>
         </div>
 
-        <p className="mt-2 text-sm leading-6 text-roast/60">
+        <p className="mt-2 text-xs leading-6 text-[#441D28]/60 sm:text-sm">
           {item.description}
         </p>
       </div>
@@ -148,283 +223,399 @@ function ProductCard({ item, onAdd }) {
   );
 }
 
+/* -------------------- Quick Links -------------------- */
+
+function QuickLinks() {
+  const links = [
+    {
+      title: "Order Online",
+      description: "Your favourites, made easy.",
+      href: "/order-online",
+      label: "Order now",
+      Icon: ShoppingBag,
+    },
+    {
+      title: "Events & Catering",
+      description: "Gather for something special.",
+      href: "/private-events-catering",
+      label: "Learn more",
+      Icon: CalendarDays,
+    },
+    {
+      title: "My Mickey’s",
+      description: "Discover your rewards.",
+      href: "/my-mickeys",
+      label: "Explore rewards",
+      Icon: Gift,
+    },
+    {
+      title: "Find Us",
+      description: "Plan your next visit.",
+      href: "/contact",
+      label: "Get directions",
+      Icon: MapPin,
+    },
+  ];
+
+  return (
+    <section className="border-y border-[#441D28]/10 bg-[#F1DBC2] px-5 py-12 sm:px-8 md:px-12">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-9 md:grid-cols-4">
+        {links.map(({ title, description, href, label, Icon }, index) => (
+          <a
+            key={title}
+            href={href}
+            className={`group px-3 text-center transition-colors sm:px-6 ${index % 2 === 1 ? "border-l border-[#441D28]/10" : ""
+              } md:border-l md:border-[#441D28]/10 md:first:border-l-0`}
+          >
+            <Icon
+              size={22}
+              strokeWidth={1.4}
+              className="mx-auto text-[#9B562E] transition group-hover:text-[#441D28]"
+            />
+
+            <h3 className="mt-3 font-serif text-lg text-[#441D28] sm:text-xl">
+              {title}
+            </h3>
+
+            <p className="mt-2 text-xs leading-5 text-[#441D28]/60">
+              {description}
+            </p>
+
+            <span className="mt-4 inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-[#9B562E] group-hover:text-[#441D28]">
+              {label}
+              <ArrowRight size={13} />
+            </span>
+          </a>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* -------------------- Page -------------------- */
+
 export default function Menu() {
-  const [activeCategory, setActiveCategory] = useState("All");
+  const [activeCategory, setActiveCategory] = useState(ALL);
   const [showAll, setShowAll] = useState(false);
-  const [selectedItem, setSelectedItem] = useState(null);
 
-  const filteredItems = useMemo(() => {
-    if (activeCategory === "All") return menuItems;
+  const { data: catalog, isLoading, isError } = useCatalog();
 
-    return menuItems.filter(
-      (item) => item.category === activeCategory
-    );
-  }, [activeCategory]);
+  const squareCatalog = catalog?.data;
 
+  const squareCategories = squareCatalog?.categories || [];
+  const squareItems = squareCatalog?.items || [];
+  const squareModifiers = squareCatalog?.modifiers || [];
+
+  //   console.log(
+  //   "FULL SQUARE ITEMS:",
+  //   JSON.stringify(squareCategories, null, 2)
+  // );
+
+  // Category icons
+  const categoryIcons = {
+    food: Utensils,
+    beverage: Coffee,
+    dessert: CakeSlice,
+  };
+
+  // Create dynamic categories from Square
+  const categories = [
+    {
+      id: ALL,
+      name: "All",
+      slug: ALL,
+      Icon: Utensils,
+    },
+    ...squareCategories.map((category) => {
+      const slug = category.name.toLowerCase().replace(/\s+/g, "-");
+
+      return {
+        id: category.id,
+        name: category.name,
+        slug,
+        Icon: categoryIcons[category.name.toLowerCase()] || Utensils,
+      };
+    }),
+  ];
+
+  // Match Square items with their categories
+  const categoryMap = Object.fromEntries(
+    squareCategories.map((category) => [category.id, category])
+  );
+
+  const menuItems = squareItems.map((item) => {
+    const categoryId =
+      item.category_id ||
+      item.category?.id ||
+      item.category_ids?.[0] ||
+      null;
+
+    const category = categoryMap[categoryId];
+
+    return {
+      id: item.id,
+      name: item.name,
+      description: item.description || "Discover this menu favourite.",
+      price: item.price,
+      currency: item.currency || "CAD",
+      category: category
+        ? category.name.toLowerCase().replace(/\s+/g, "-")
+        : ALL,
+      categoryName: category?.name || "Other",
+      image:
+        item.image_url ||
+        item.image ||
+        item.imageUrl ||
+        menuImg,
+      modifiers: item.modifiers || [],
+    };
+  });
+
+  // Filter products by selected category
+  const filteredItems =
+    activeCategory === ALL
+      ? menuItems
+      : menuItems.filter((item) => item.category === activeCategory);
+
+  // Show only four items initially in All category
   const visibleItems =
-    activeCategory === "All" && !showAll
-      ? menuItems.slice(0, 4)
+    activeCategory === ALL && !showAll
+      ? filteredItems.slice(0, FEATURED_COUNT)
       : filteredItems;
 
-  const handleCategoryChange = (category) => {
-    setActiveCategory(category);
+
+  const activeCategoryName =
+    categories.find((category) => category.slug === activeCategory)?.name ||
+    "Whatever the moment calls for.";
+
+  const canToggleShowAll =
+    activeCategory === ALL && filteredItems.length > FEATURED_COUNT;
+
+  function changeCategory(slug) {
+    setActiveCategory(slug);
     setShowAll(false);
-  };
+  }
+
+  function jumpToMenu() {
+    document.getElementById("menu")?.scrollIntoView({
+      behavior: "smooth",
+    });
+  }
+
+  function discoverDesserts() {
+    const dessertCategory = categories.find(
+      (category) => category.name.toLowerCase() === "dessert"
+    );
+
+    if (!dessertCategory) return;
+
+    setActiveCategory(dessertCategory.slug);
+    setShowAll(true);
+    jumpToMenu();
+  }
 
   return (
     <>
       <Header />
 
-      <main className="main-container bg-cream-50 text-roast">
-        {/* HERO */}
-        <section className="px-5 py-12 sm:px-8 md:px-12 md:py-20">
-          <div className="mx-auto grid max-w-7xl items-center gap-9 md:grid-cols-2 md:gap-14">
+      <main className="bg-[#F1DBC2] text-[#441D28]">
+        {/* ===== HERO ===== */}
+        <section className="overflow-hidden bg-[#441D28] text-[#F1DBC2]">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 md:grid-cols-2 md:gap-14 md:px-12 md:py-16 lg:py-24">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-terracotta">
-                All day café & lounge
+              <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.24em] text-[#E7B25A] sm:text-xs">
+                <span className="h-px w-8 bg-[#E7B25A]" />
+                Our Menu
               </p>
 
-              <h1 className="mt-5 font-serif text-5xl leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-                Great food.
-                <br />
-                Good company.
+              <h1 className="mt-5 max-w-xl font-serif text-5xl leading-[1.04] tracking-tight sm:text-6xl lg:text-7xl">
+                Something for
+                <span className="mt-1 block text-[#E7B25A]">
+                  Every Occasion
+                </span>
               </h1>
 
-              <p className="mt-5 max-w-md text-sm leading-7 text-roast/65 sm:text-base">
-                From fresh coffee and breakfast to delicious bites
-                and evening cocktails, find your favourite at Mickey's.
+              <p className="mt-6 max-w-md text-sm leading-7 text-[#F1DBC2]/80 sm:text-base">
+                Explore carefully crafted coffee and espresso, tea and matcha,
+                fresh bakery favourites, satisfying food, desserts and drinks.
               </p>
 
-              <a
-                href="#menu"
-                className="mt-7 inline-flex items-center gap-2 text-sm font-semibold text-terracotta transition hover:text-roast"
-              >
-                Explore our menu
-                <ArrowRight size={16} />
-              </a>
+              <p className="mt-3 max-w-md text-sm leading-7 text-[#F1DBC2]/70 sm:text-base">
+                Find something for a quick stop, a leisurely catch-up or an
+                evening out.
+              </p>
+
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+                <a
+                  href="#menu"
+                  className="inline-flex items-center gap-3 border-b border-[#E7B25A] pb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#F1DBC2] transition hover:gap-5 hover:text-[#E7B25A]"
+                >
+                  Browse the Menu
+                  <ArrowRight size={16} />
+                </a>
+
+                <a
+                  href="/order-online"
+                  className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#F1DBC2]/70 transition hover:text-[#E7B25A]"
+                >
+                  Order online
+                  <ArrowUpRight size={14} />
+                </a>
+              </div>
             </div>
 
-            <div className="overflow-hidden rounded-2xl">
+            <div className="relative">
+              <span className="absolute -right-3 -top-3 z-10 hidden h-20 w-20 flex-col items-center justify-center rounded-full bg-[#E7B25A] text-center text-[9px] font-bold uppercase leading-4 tracking-wider text-[#441D28] sm:flex">
+                Made for
+                <br />
+                your moments
+              </span>
+
               <img
-                src={latte}
-                alt="A favourite from Mickey's Café & Lounge"
+                src={menuImg}
+                alt="Coffee at Mickey’s Café & Lounge"
                 className="aspect-[5/4] w-full object-cover"
               />
+
+              <p className="mt-3 text-right text-[9px] uppercase tracking-[0.18em] text-[#F1DBC2]/60">
+                Coffee · Food · Good company
+              </p>
             </div>
           </div>
         </section>
 
-        {/* CATEGORY FILTERS */}
+        {/* ===== CATEGORY FILTERS ===== */}
         <section
           id="menu"
-          className="scroll-mt-24 border-y border-roast/10"
+          className="scroll-mt-24 border-b border-[#441D28]/10 bg-[#F1DBC2]"
         >
-          <div className="mx-auto max-w-7xl px-5 py-5 sm:px-8 md:px-12">
-            <div className="scrollbar-hide flex gap-2 overflow-x-auto pb-1">
-              {categories.map((category) => (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => handleCategoryChange(category)}
-                  aria-pressed={activeCategory === category}
-                  className={`shrink-0 rounded-full px-4 py-2.5 text-xs font-medium transition ${
-                    activeCategory === category
-                      ? "bg-terracotta text-white"
-                      : "text-roast/65 hover:bg-cream-200 hover:text-roast"
-                  }`}
-                >
-                  {category}
-                </button>
-              ))}
+          <div className="mx-auto max-w-7xl px-5 py-5 sm:px-8 md:px-12 md:py-7">
+            <div className="flex gap-3 overflow-x-auto pb-2">
+              {categories.map(({ name, slug, Icon }) => {
+                const isActive = activeCategory === slug;
+
+                return (
+                  <button
+                    key={slug}
+                    type="button"
+                    onClick={() => changeCategory(slug)}
+                    aria-pressed={isActive}
+                    className={`flex min-w-[105px] shrink-0 flex-col items-center gap-2 border-b-2 px-3 py-2 text-center transition ${isActive
+                      ? "border-[#E7B25A] text-[#441D28]"
+                      : "border-transparent text-[#441D28]/60 hover:text-[#9B562E]"
+                      }`}
+                  >
+                    <Icon
+                      size={20}
+                      strokeWidth={1.35}
+                      className="text-[#9B562E]"
+                    />
+
+                    <span className="max-w-[125px] text-[10px] leading-4 sm:text-xs">
+                      {name}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         </section>
 
-        {/* MENU ITEMS */}
+        {/* ===== MENU GRID ===== */}
         <section className="px-5 py-12 sm:px-8 md:px-12 md:py-16">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-8 flex items-end justify-between gap-4">
+            <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9B562E] sm:text-xs">
                   Made with love
                 </p>
 
-                <h2 className="mt-2 font-serif text-3xl sm:text-4xl">
-                  {activeCategory === "All"
-                    ? "Featured favourites"
-                    : activeCategory}
+                <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl md:text-5xl">
+                  {activeCategory === ALL
+                    ? "Whatever the moment calls for."
+                    : activeCategoryName}
                 </h2>
               </div>
 
-              {activeCategory === "All" && (
-                <button
-                  type="button"
-                  onClick={() => setShowAll((value) => !value)}
-                  className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold text-terracotta sm:text-sm"
-                >
-                  {showAll ? "Show less" : "View full menu"}
-                  <ArrowRight size={15} />
-                </button>
-              )}
+              <p className="max-w-xs text-xs leading-6 text-[#441D28]/65 sm:text-sm">
+                A little something for your morning, afternoon or evening.
+              </p>
             </div>
 
-            {visibleItems.length > 0 ? (
-              <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-7 sm:gap-y-10 lg:grid-cols-4">
+            {isLoading ? (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-7 sm:gap-y-11 lg:grid-cols-4">
+                {Array.from({ length: 8 }).map((_, index) => (
+                  <MenuCardSkeleton key={index} />
+                ))}
+              </div>
+            ) : visibleItems.length ? (
+              <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-7 sm:gap-y-11 lg:grid-cols-4">
                 {visibleItems.map((item) => (
-                  <ProductCard
-                    key={item.id}
-                    item={item}
-                    onAdd={setSelectedItem}
-                  />
+                  <ProductCard key={item.id} item={item} />
                 ))}
               </div>
             ) : (
-              <p className="py-12 text-center text-sm text-roast/60">
-                No items available in this category yet.
+              <p className="py-12 text-center text-sm text-[#441D28]/60">
+                Nothing listed in this category yet. Check back soon.
               </p>
+            )}
+
+            {canToggleShowAll && (
+              <div className="mt-12 flex justify-center border-t border-[#441D28]/10 pt-7">
+                <button
+                  type="button"
+                  onClick={() => setShowAll((value) => !value)}
+                  className="inline-flex min-h-12 items-center gap-3 bg-[#9B562E] px-6 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#F1DBC2] transition hover:bg-[#441D28]"
+                >
+                  {showAll ? "Show featured favourites" : "Browse the Menu"}
+                  <ArrowUpRight size={15} />
+                </button>
+              </div>
             )}
           </div>
         </section>
 
-        {/* SEASONAL FEATURE */}
-        <section className="bg-cream-100 px-5 py-10 sm:px-8 md:px-12 md:py-14">
-          <div className="mx-auto grid max-w-7xl items-center gap-7 md:grid-cols-2 md:gap-12">
+        {/* ===== SEASONAL FEATURE ===== */}
+        <section className="bg-[#FBF6EF] px-5 py-12 sm:px-8 md:px-12 md:py-16">
+          <div className="mx-auto grid max-w-7xl items-center gap-8 md:grid-cols-2 md:gap-14">
             <div className="order-2 md:order-1">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
-                Seasonal special
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#9B562E] sm:text-xs">
+                Seasonal Special
               </p>
 
-              <h2 className="mt-3 max-w-sm font-serif text-3xl leading-tight sm:text-4xl">
+              <h2 className="mt-4 max-w-lg font-serif text-4xl leading-tight sm:text-5xl">
                 A little sweetness in every season.
               </h2>
 
-              <p className="mt-3 max-w-sm text-sm leading-6 text-roast/65">
-                Discover fresh seasonal flavours and special treats
-                selected for your next visit.
+              <p className="mt-4 max-w-md text-sm leading-7 text-[#441D28]/70">
+                Discover fresh seasonal flavours and special treats selected
+                for your next visit.
               </p>
 
               <button
                 type="button"
-                onClick={() => {
-                  setActiveCategory("Desserts");
-                  setShowAll(true);
-                  document.getElementById("menu")?.scrollIntoView({
-                    behavior: "smooth",
-                  });
-                }}
-                className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-terracotta hover:text-roast"
+                onClick={discoverDesserts}
+                className="mt-6 inline-flex items-center gap-3 border-b border-[#9B562E] pb-2 text-xs font-semibold uppercase tracking-[0.12em] text-[#9B562E] transition hover:gap-5 hover:text-[#441D28]"
               >
                 Discover desserts
-                <ArrowRight size={16} />
+                <ArrowRight size={15} />
               </button>
             </div>
 
-            <div className="order-1 overflow-hidden rounded-2xl md:order-2">
-              <img
-                src={cheesecake}
-                alt="Seasonal dessert selection"
-                loading="lazy"
-                className="aspect-[5/3] w-full object-cover"
-              />
-            </div>
+            <img
+              src={menuImg1}
+              alt="Seasonal dessert selection"
+              loading="lazy"
+              className="order-1 aspect-[5/3] w-full object-cover md:order-2"
+            />
           </div>
         </section>
 
-        {/* QUICK LINKS */}
-        <section className="px-5 py-10 sm:px-8 md:px-12 md:py-14 bg-white">
-          <div className="mx-auto grid max-w-7xl grid-cols-2 gap-y-8 md:grid-cols-4">
-            {[
-              {
-                title: "Order Online",
-                text: "Your favourites, made easy.",
-                link: "/order-online",
-                label: "Order now",
-                icon: ShoppingBag,
-              },
-              {
-                title: "Private Events",
-                text: "Gather for something special.",
-                link: "/private-events-catering",
-                label: "Learn more",
-                icon: CalendarDays,
-              },
-              {
-                title: "My Mickey's",
-                text: "Discover your rewards.",
-                link: "/my-mickeys",
-                label: "Explore rewards",
-                icon: Gift,
-              },
-              {
-                title: "Find Us",
-                text: "Plan your next visit.",
-                link: "/contact",
-                label: "Get directions",
-                icon: MapPin,
-              },
-            ].map((item, index) => {
-              const Icon = item.icon;
-
-              return (
-                <a
-                  key={item.title}
-                  href={item.link}
-                  className={`group px-4 text-center sm:px-6 ${
-                    index % 2 === 1 ? "border-l border-roast/10" : ""
-                  } md:border-l md:border-roast/10 md:first:border-l-0`}
-                >
-                  <Icon
-                    size={21}
-                    strokeWidth={1.5}
-                    className="mx-auto text-roast transition-colors group-hover:text-terracotta"
-                  />
-
-                  <h3 className="mt-3 font-serif text-xl">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-1 text-xs leading-5 text-roast/55">
-                    {item.text}
-                  </p>
-
-                  <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-terracotta">
-                    {item.label}
-                    <ArrowRight size={13} />
-                  </span>
-                </a>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* MINIMAL FOOTER */}
-        <footer className="border-t border-roast/10 px-5 py-6 text-center">
-          <p className="font-serif text-lg">Mickey's Café & Lounge</p>
-          <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-roast/50">
-            Good food. Good company.
-          </p>
-        </footer>
+        {/* ===== QUICK LINKS ===== */}
+        <QuickLinks />
       </main>
 
-      {/* DEMO SELECTION NOTICE */}
-      {selectedItem && (
-        <div
-          role="status"
-          className="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-sm rounded-xl bg-roast p-4 text-sm text-white shadow-xl"
-        >
-          <p className="font-semibold">{selectedItem.name}</p>
-          <p className="mt-1 text-xs text-white/70">
-            Connect your ordering system to add this item to the cart.
-          </p>
-          <button
-            type="button"
-            onClick={() => setSelectedItem(null)}
-            className="mt-3 text-xs font-semibold text-terracotta-light"
-          >
-            Dismiss
-          </button>
-        </div>
-      )}
+      <Footer />
     </>
   );
 }

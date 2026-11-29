@@ -7,6 +7,7 @@ import ProfileAvatar from "../../components/ui/ProfileAvatar.jsx";
 import Input from "../../components/ui/Input.jsx";
 import Button from "../../components/ui/Button.jsx";
 import { mockCustomer } from "../../data/mockdata.js";
+import { useAuthContext } from "../../context/AuthContext.jsx";
 
 const schema = z.object({
   firstName: z.string().min(1, "First name is required"),
@@ -20,10 +21,13 @@ const schema = z.object({
 
 export default function Profile() {
   const [saved, setSaved] = useState(false);
+  const { user } = useAuthContext();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: mockCustomer,
   });
+
+
 
   const onSubmit = async (data) => {
     // await api.put("/my-mickeys/profile", data);
@@ -40,21 +44,21 @@ export default function Profile() {
       </header>
 
       <form onSubmit={handleSubmit(onSubmit)} className="card-warm space-y-6 p-6">
-        <div className="flex items-center gap-4">
+        {/* <div className="flex items-center gap-4">
           <ProfileAvatar
-            firstName={mockCustomer.firstName}
-            lastName={mockCustomer.lastName}
+            firstName={user.name}
+            // lastName={mockCustomer.lastName}
             size="xl"
           />
           <div>
             <Button type="button" variant="outline" size="sm">Change Photo</Button>
             <p className="mt-2 text-xs text-plum/50">JPG or PNG. Max 2 MB.</p>
           </div>
-        </div>
+        </div> */}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="First Name" {...register("firstName")} error={errors.firstName?.message} />
-          <Input label="Last Name"  {...register("lastName")}  error={errors.lastName?.message} />
+          <Input label="First Name" {...register("firstName")} error={errors.name?.message} />
+          <Input label="Last Name"  {...register("lastName")} error={errors.lastName?.message} />
           <Input label="Email" type="email" {...register("email")} error={errors.email?.message} />
           <Input label="Phone" type="tel"   {...register("phone")} error={errors.phone?.message} />
           <Input label="Birthday" type="date" {...register("birthday")} />

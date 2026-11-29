@@ -122,7 +122,7 @@ function Login() {
       <div className="grid min-h-screen lg:grid-cols-2">
 
         {/* LEFT - BRAND PANEL */}
-        <div className="relative hidden overflow-hidden bg-roast lg:flex">
+        <div className="relative hidden overflow-hidden bg-mellow-yellow lg:flex">
 
           {/* Decorative circles */}
           <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full border border-terracotta/30" />
@@ -136,7 +136,7 @@ function Login() {
               className="font-serif text-3xl text-cream-50"
             >
               {/* Mickey's */}
-              <img className="w-[110px]" src={logoWhite} alt="logo" />
+              <img className="w-[110px]" src={logo} alt="logo" />
             </Link>
 
             {/* Center */}
@@ -148,19 +148,19 @@ function Login() {
                 className="mb-7 text-terracotta-light"
               /> */}
 
-              <p className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.3em] text-terracotta-light">
+              <p className="mb-4 font-sans text-xs font-bold uppercase tracking-[0.3em] text-dusty-plumb">
                 Welcome back
               </p>
 
               <h1 className="font-serif text-5xl leading-[1.05] text-cream-50 xl:text-6xl">
                 Good to see
                 <br />
-                <span className="italic text-terracotta-light">
+                <span className="text-dusty-plumb">
                   you again.
                 </span>
               </h1>
 
-              <p className="mt-6 font-sans text-sm leading-7 text-cream-200/70">
+              <p className="mt-6 font-sans text-sm leading-7 text-dusty-plumb/70">
                 Sign in to keep track of your favourites, reservations,
                 rewards and everything happening at Mickey's.
               </p>
@@ -168,7 +168,7 @@ function Login() {
             </div>
 
             {/* Bottom */}
-            <p className="font-sans text-xs text-cream-200/40">
+            <p className="font-sans text-xs text-dusty-plumb/90">
               © {new Date().getFullYear()} Mickey's Café & Lounge
             </p>
 

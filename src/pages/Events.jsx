@@ -10,23 +10,34 @@ import SectionHeading from "../components/ui/SectionHeading.jsx";
 import EmptyState from "../components/ui/EmptyState.jsx";
 import { eventsData, EVENT_CATEGORIES } from "../data/eventsGallery.js";
 import Header from "../components/Header.jsx"
+import Footer from '../components/footer';
+import { useEvents } from "../hooks/useWebsite.js";
 
 export default function Events() {
   const [category, setCategory] = useState("All");
 
-  const filtered = useMemo(
-    () =>
-      category === "All"
-        ? eventsData
-        : eventsData.filter((e) => e.category === category),
-    [category]
-  );
+
+  const { data } = useEvents();
+  // console.log("cheking events", data?.data);
+
+  const Events = data?.data;
+
+  console.log("dflkdlfj", Events);
+
+
+  // const filtered = useMemo(
+  //   () =>
+  //     category === "All"
+  //       ? eventsData
+  //       : eventsData.filter((e) => e.category === category),
+  //   [category]
+  // );
 
   const featured = eventsData[0];
 
   return (
-    <div className="min-h-screen bg-cream-50">
-      <Header/>
+    <div className="min-h-screen bg-theme-cream">
+      <Header />
       {/* Header bar (below hero, sticky) */}
       <EventHero featured={featured} />
 
@@ -52,7 +63,7 @@ export default function Events() {
             </p>
           </div>
 
-          <div className="lg:shrink-0">
+          {/* <div className="lg:shrink-0">
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-roast/50">
               Browse by
             </p>
@@ -61,20 +72,20 @@ export default function Events() {
               active={category}
               onChange={setCategory}
             />
-          </div>
+          </div> */}
         </div>
       </section>
 
       {/* Events list */}
       <section className="mx-auto max-w-7xl space-y-20 px-6 pb-24 sm:space-y-28">
-        {filtered.length === 0 ? (
+        {Events && Events.length === 0 ? (
           <EmptyState
             icon={ArrowRight}
             title="Nothing in this category yet"
             description="Try another category — or check back soon for new evenings."
           />
         ) : (
-          filtered.map((event, i) => (
+          Events && Events.map((event, i) => (
             <EventListItem key={event.id} event={event} index={i} />
           ))
         )}
@@ -103,11 +114,11 @@ export default function Events() {
               yours for the night. Tell us the feeling and we'll build the evening.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <button className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-mellow px-6 text-sm font-semibold text-roast shadow-[0_12px_28px_-10px_rgba(244,176,78,0.7)] transition hover:bg-mellow-dark hover:gap-3">
+              <button className="inline-flex cursor-pointer min-h-[48px] items-center gap-2 rounded-full bg-mellow px-6 text-sm font-semibold text-white border-cream-100/25 shadow-[0_12px_28px_-10px_rgba(244,176,78,0.7)] transition hover:bg-mellow-yellow hover:gap-3">
                 Enquire About a Booking
                 <ArrowRight className="h-4 w-4" />
               </button>
-              <button className="inline-flex min-h-[48px] items-center gap-2 rounded-full border border-cream-100/25 bg-cream-100/10 px-6 text-sm font-medium text-cream-50 backdrop-blur-md transition hover:bg-cream-100/20">
+              <button className="inline-flex cursor-pointer min-h-[48px] items-center gap-2 rounded-full border border-cream-100/25 bg-cream-100/10 px-6 text-sm font-medium text-cream-50 backdrop-blur-md transition hover:bg-cream-100/20">
                 Email Us
               </button>
             </div>
@@ -118,20 +129,24 @@ export default function Events() {
       {/* Footer */}
       <footer className="border-t border-cream-200/60 bg-cream-100/40">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
-       
+
           <div className="flex flex-wrap items-center gap-6 text-sm text-roast/60">
             <Link to="/my-mickeys" className="transition hover:text-terracotta">
               My Mickey's
             </Link>
-            <Link to="/gallery" className="transition hover:text-terracotta">
+            <Link to="/gallerypage" className="transition hover:text-terracotta">
               Gallery
             </Link>
-            <a href="mailto:hello@mickeys.ca" className="transition hover:text-terracotta">
-              hello@mickeys.ca
+            <a href="mailto:info@themickeyscafe.ca" className="transition hover:text-terracotta">
+              info@themickeyscafe.ca
             </a>
           </div>
         </div>
       </footer>
+
+      <Footer />
+
+
     </div>
   );
 }
