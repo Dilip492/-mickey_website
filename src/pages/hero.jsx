@@ -12,7 +12,7 @@ import Signature from '../components/Signature';
 import HeroSections from '../components/HeroSections';
 import NewHeroSections from '../components/NewHeroSections';
 import FinalPage from '../components/finalPage';
-import FinalPage2 from '../components/FinalPage2';
+import FinalPagefinal from '../components/FinalPagefinal';
 import LocationMap from '../components/LocationMap';
 // import Testing from '../components/testing';
 // import Testing from '../components/testing';
@@ -29,7 +29,7 @@ const Hero = () => {
         
         {/* <HeroSections/> */}
         <NewHeroSections/>
-        <FinalPage2/>
+        <FinalPagefinal/>
         {/* <FinalPage/> */}
         
         

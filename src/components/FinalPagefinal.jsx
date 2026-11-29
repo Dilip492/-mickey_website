@@ -142,7 +142,7 @@ function Eyebrow({ children, light = false, centered = false }) {
 // ============================================================
 // PAGE
 // ============================================================
-const FinalPage2 = () => {
+const FinalPagefinal = () => {
     const marqueeWords = ['Coffee', 'Bakery', 'Cocktails', 'Good company', 'Brunch', 'Desserts', 'Long evenings', 'Kitchener']
     const items = [...marqueeWords, ...marqueeWords]
 
@@ -854,4 +854,4 @@ function MenuCard({ item, index }) {
     )
 }
 
-export default FinalPage2
+export default FinalPagefinal;
