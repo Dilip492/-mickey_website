@@ -29,7 +29,7 @@ import Contact from './pages/Contact'
 import Catering from './pages/Catering'
 import OrderOnline from './pages/OrderOnline'
 import Careers from './pages/Careers'
-import FinalPage from './components/finalPage'
+// import FinalPage from './components/finalPage'
 import FinalPage2 from './components/FinalPagefinal'
 
 

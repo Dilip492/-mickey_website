@@ -11,7 +11,7 @@ import EventsSection from '../components/EventsSection';
 import Signature from '../components/Signature';
 import HeroSections from '../components/HeroSections';
 import NewHeroSections from '../components/NewHeroSections';
-import FinalPage from '../components/finalPage';
+// import FinalPage from '../components/finalPage';
 import FinalPagefinal from '../components/FinalPagefinal';
 import LocationMap from '../components/LocationMap';
 // import Testing from '../components/testing';
