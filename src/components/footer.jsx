@@ -2,8 +2,8 @@
 import { Link } from 'react-router-dom';
 import { Mail, MapPin, ArrowUpRight } from 'lucide-react';
 import { site, navLinks } from '../data/site';
-import logo from "../assets/Mickey's_PrimaryLogo_White.svg";
-// import logo_word from "../assets/Mickey's_Icon.svg";
+
+import logo_word from "../assets/Mickey's_Icon.svg";
 
 // Inline brand icons
 function InstagramIcon({ className = 'w-4 h-4' }) {
@@ -75,9 +75,16 @@ function TikTokIcon({ className = 'w-4 h-4' }) {
 
 const customerLinks = [
   { label: "My Mickey's", path: '/my-mickeys' },
-  { label: 'Gift Cards', path: '/gift-cards' },
-  { label: 'Order Online', path: '/menu' },
-  { label: 'Reservations', path: '/reservations' },
+  { label: 'Gift Cards', path: '/gift' },
+  { label: 'Order Online', path: '/order-online' },
+  // { label: 'Reservations', path: '/reservations' },
+];
+const serviceLinks = [
+  { label: "Catering", path: '/catering' },
+  { label: 'Careers', path: '/careers' },
+  { label: 'Events', path: '/events' },
+  { label: 'Contact Us', path: '/contact' },
+  // { label: 'Reservations', path: '/reservations' },
 ];
 
 const socials = [
@@ -88,6 +95,9 @@ const socials = [
 ];
 
 export default function Footer() {
+
+  console.log('site', site);
+
   return (
     <footer className="bg-dusty-plumb text-cream-200">
       <div className="container-mx px-5 py-12 sm:px-8 sm:py-14 md:px-12 md:py-16">
@@ -96,26 +106,25 @@ export default function Footer() {
         <div className="grid grid-cols-1 gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-x-10 lg:gap-y-12">
 
           {/* BRAND */}
-          <div className="text-center sm:col-span-2 lg:col-span-1 lg:text-left">
+          <div className="text-center sm:col-span-2 lg:col-span-1 lg:text-center">
             <Link
               to="/"
               aria-label="Mickey's Café & Lounge home"
               className="mb-5 inline-flex"
             >
               <img
-                src={logo}
+                src={logo_word}
                 alt="Mickey's Café & Lounge"
-                className="h-16 w-auto max-w-[210px] object-contain sm:h-[72px] md:max-w-[230px] lg:mx-0"
+                className="logo-img"
               />
             </Link>
 
             <p className="mx-auto max-w-sm text-sm leading-7 text-cream-100/65 lg:mx-0">
-              Good Coffee, Great Food, Better Together. A warm place to relax,
-              connect, and enjoy the little things — in the heart of Kitchener.
+              Coffee, food, cocktails and good company. Your neighbourhood gathering place in Kitchener.
             </p>
 
             {/* SOCIAL ICONS */}
-            <div className="mt-6 flex items-center justify-center gap-3 lg:justify-start">
+            <div className="mt-6 flex items-center justify-center gap-3 lg:justify-center">
               {socials.map(({ label, href, Icon }) => (
                 <a
                   key={label}
@@ -132,11 +141,11 @@ export default function Footer() {
           </div>
 
           {/* EXPLORE + CUSTOMER: SIDE BY SIDE ON MOBILE */}
-          <div className="grid grid-cols-2 gap-6 sm:col-span-2 sm:gap-10 lg:col-span-2 lg:gap-8">
+          <div className="grid grid-cols-3 gap-6 sm:col-span-2 sm:gap-10 lg:col-span-2 lg:gap-8">
 
             {/* EXPLORE */}
             <div className="min-w-0">
-              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-honey-300">
+              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-mellow-yellow">
                 Explore
               </p>
 
@@ -157,7 +166,7 @@ export default function Footer() {
 
             {/* CUSTOMER */}
             <div className="min-w-0">
-              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-honey-300">
+              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-mellow-yellow">
                 Customer
               </p>
 
@@ -175,16 +184,36 @@ export default function Footer() {
                 ))}
               </ul>
             </div>
+             {/* SERVICES  */}
+            <div className="min-w-0">
+              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-mellow-yellow">
+                 Services
+              </p>
+
+              <ul className="space-y-4">
+                {serviceLinks.map((link) => (
+                  <li key={link.path}>
+                    <Link
+                      to={link.path}
+                      className="group inline-flex items-center gap-1.5 text-sm leading-5 text-cream-100/70 transition-colors duration-200 hover:text-honey-300"
+                    >
+                      <span>{link.label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-0 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:opacity-100" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
 
           {/* CONTACT */}
           <div className="sm:col-span-2 lg:col-span-1">
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-honey-300">
+            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-mellow-yellow">
               Visit Us
             </p>
 
             <div className="space-y-5">
-              <div className="flex items-start gap-3">
+              <div className="flex items-start  gap-3">
                 <MapPin
                   className="mt-1 h-[18px] w-[18px] shrink-0 text-copper-300"
                   strokeWidth={1.5}
@@ -196,7 +225,8 @@ export default function Footer() {
                 </div>
               </div>
 
-              <a
+             
+               <a
                 href={`mailto:${site.email}`}
                 className="flex items-start gap-3 text-sm text-cream-100/70 transition-colors hover:text-honey-300"
               >
@@ -210,7 +240,7 @@ export default function Footer() {
           </div>
         </div>
 
-       
+
 
         {/* BOTTOM BAR */}
         <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-cream-100/10 pt-6 md:mt-10 md:flex-row md:pt-7">

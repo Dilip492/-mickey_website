@@ -33,7 +33,7 @@ export const getCareer = async () => {
 }
 
 export const SendJob = async (data) => {
-    const response = await api.get("/api/v1/job-applications", data);
+    const response = await api.post("/api/v1/job-applications", data);
     return response.data;
 }
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 // import Logo from "../components/brand/Logo.jsx";
 import EventHero from "../components/events/EventHero.jsx";
@@ -12,6 +12,7 @@ import { eventsData, EVENT_CATEGORIES } from "../data/eventsGallery.js";
 import Header from "../components/Header.jsx"
 import Footer from '../components/footer';
 import { useEvents } from "../hooks/useWebsite.js";
+import EventPhoto from "../assets/img8.jpg"
 
 export default function Events() {
   const [category, setCategory] = useState("All");
@@ -22,7 +23,9 @@ export default function Events() {
 
   const Events = data?.data;
 
-  console.log("dflkdlfj", Events);
+  const navigate = useNavigate();
+
+  // console.log("dflkdlfj", Events);
 
 
   // const filtered = useMemo(
@@ -33,7 +36,7 @@ export default function Events() {
   //   [category]
   // );
 
-  const featured = eventsData[0];
+  const featured = Events?.[0];
 
   return (
     <div className="min-h-screen bg-theme-cream">
@@ -49,7 +52,17 @@ export default function Events() {
       {/* Filter + intro */}
       <section className="mx-auto max-w-7xl px-6 py-14 sm:py-20">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-2xl">
+
+          <div>
+            <h2 className="font-montserrat text-4xl md:text-5xl text-[#441D28] mb-4">
+              Upcoming Events
+            </h2>
+
+            <p className="font-gotham text-sm md:text-base text-[#441D28]/70 leading-7 max-w-2xl">
+              Explore upcoming gatherings, live music, and special experiences at Mickey's.
+            </p>
+          </div>
+          {/* <div className="max-w-2xl">
             <p className="eyebrow flex items-center gap-2">
               <span className="inline-block h-px w-6 bg-terracotta/50" />
               The Calendar
@@ -61,7 +74,7 @@ export default function Events() {
               Small rooms, real conversation, and events that fill up fast.
               Pick an evening and we'll save your seat.
             </p>
-          </div>
+          </div> */}
 
           {/* <div className="lg:shrink-0">
             <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.22em] text-roast/50">
@@ -114,7 +127,7 @@ export default function Events() {
               yours for the night. Tell us the feeling and we'll build the evening.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <button className="inline-flex cursor-pointer min-h-[48px] items-center gap-2 rounded-full bg-mellow px-6 text-sm font-semibold text-white border-cream-100/25 shadow-[0_12px_28px_-10px_rgba(244,176,78,0.7)] transition hover:bg-mellow-yellow hover:gap-3">
+              <button onClick={() => navigate("/contact")} className="inline-flex cursor-pointer min-h-[48px] items-center gap-2 rounded-full bg-mellow px-6 text-sm font-semibold text-white border-cream-100/25 shadow-[0_12px_28px_-10px_rgba(244,176,78,0.7)] transition hover:bg-mellow-yellow hover:gap-3">
                 Enquire About a Booking
                 <ArrowRight className="h-4 w-4" />
               </button>
@@ -134,7 +147,7 @@ export default function Events() {
             <Link to="/my-mickeys" className="transition hover:text-terracotta">
               My Mickey's
             </Link>
-            <Link to="/gallerypage" className="transition hover:text-terracotta">
+            <Link to="/gallery" className="transition hover:text-terracotta">
               Gallery
             </Link>
             <a href="mailto:info@themickeyscafe.ca" className="transition hover:text-terracotta">

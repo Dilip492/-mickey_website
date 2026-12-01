@@ -57,7 +57,7 @@ const Header = () => {
 
                         <Link
                             className="text-[15px] font-semibold text-roast/90 hover:text-terracotta transition-colors tracking-normal"
-                            to="/eventspage"
+                            to="/events"
                         >
                             Events
                         </Link>
@@ -71,7 +71,7 @@ const Header = () => {
 
                         <Link
                             className="text-[15px] font-semibold text-roast/90 hover:text-terracotta transition-colors tracking-normal"
-                            to="/gallerypage"
+                            to="/gallery"
                         >
                             Gallery
                         </Link>
@@ -191,8 +191,10 @@ const Header = () => {
                     <div className="flex flex-col">
                         {[
                             { label: "Menu", path: "/menu" },
-                            { label: "Events", path: "/eventspage" },
-                            { label: "Gallery", path: "/gallerypage" },
+                            { label: "Order Online", path: "/order-online" },
+                            { label: "Events", path: "/events" },
+                            { label: "Catering", path: "/catering" },
+                            { label: "Gallery", path: "/gallery" },
                             { label: "Our Story", path: "/ourstory" },
                         ].map((item, index) => (
                             <Link

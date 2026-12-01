@@ -327,7 +327,7 @@ export default function OurStory() {
                                 </h2>
                             </div>
                             <Link
-                                to="/gallerypage"
+                                to="/gallery"
                                 className="group inline-flex items-center gap-2 font-sans text-sm font-bold uppercase tracking-wider text-terracotta"
                             >
                                 See full gallery

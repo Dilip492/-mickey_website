@@ -138,7 +138,7 @@ export default function Gallery() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                to="/eventspage"
+                to="/events"
                 className="inline-flex min-h-[48px] items-center gap-2 rounded-full bg-mellow px-6 text-sm font-semibold text-cream-50 shadow-[0_12px_28px_-10px_rgba(244,176,78,0.7)] transition hover:bg-mellow-dark hover:gap-3"
               >
                 See Upcoming Events
@@ -160,7 +160,7 @@ export default function Gallery() {
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 px-6 py-10 sm:flex-row sm:items-center">
           {/* <Logo /> */}
           <div className="flex flex-wrap items-center gap-6 text-sm text-roast/60">
-            <Link to="/eventspage" className="transition hover:text-terracotta">
+            <Link to="/events" className="transition hover:text-terracotta">
               Events
             </Link>
             <Link to="/my-mickeys" className="transition hover:text-terracotta">

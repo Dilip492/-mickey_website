@@ -177,7 +177,7 @@ function Login() {
 
 
         {/* RIGHT - LOGIN */}
-        <div className="flex items-center justify-center px-6 py-12 sm:px-10 lg:px-16">
+        <div className="flex bg-theme-cream items-center justify-center px-6 py-12 sm:px-10 lg:px-16">
 
           <div className="w-full max-w-md">
 

@@ -37,9 +37,7 @@ function ContactHero() {
     );
 }
 
-/* =========================================
-   CONTACT DETAILS (clean, minimal list)
-========================================= */
+
 function ContactDetails() {
     const details = [
         {
@@ -47,9 +45,9 @@ function ContactDetails() {
             label: "Visit",
             value: (
                 <>
-                    42 Lantern Lane
+                    495 King St E, Unit 30
                     <br />
-                    Shoreditch, London EC2A 4NE
+                    Kitchener, ON N2G 0E6, Canada
                 </>
             ),
         },
@@ -58,10 +56,10 @@ function ContactDetails() {
             label: "Call",
             value: (
                 <a
-                    href="tel:+442071234567"
+                    href="tel:+12263364488"
                     className="transition-colors duration-200 hover:text-[var(--color-copper-cup)]"
                 >
-                    +44 20 7123 4567
+                    +1 226 336 4488
                 </a>
             ),
         },
@@ -70,10 +68,10 @@ function ContactDetails() {
             label: "Email",
             value: (
                 <a
-                    href="mailto:hello@mickeyscafe.com"
+                    href="mailto:info@themickeyscafe.ca"
                     className="transition-colors duration-200 hover:text-[var(--color-copper-cup)]"
                 >
-                    hello@mickeyscafe.com
+                   info@themickeyscafe.ca
                 </a>
             ),
         },
@@ -84,15 +82,15 @@ function ContactDetails() {
                 <ul className="space-y-1">
                     <li className="flex justify-between gap-8">
                         <span>Mon – Thu</span>
-                        <span className="text-[var(--color-dusty-plumb)]/55">7:00 – 22:00</span>
+                        <span className="text-[var(--color-dusty-plumb)]/55">8:00 A.M – 9:00 P.M</span>
                     </li>
                     <li className="flex justify-between gap-8">
                         <span>Fri – Sat</span>
-                        <span className="text-[var(--color-dusty-plumb)]/55">7:00 – 00:00</span>
+                        <span className="text-[var(--color-dusty-plumb)]/55">8:00 A.M – 10:00 P.M</span>
                     </li>
                     <li className="flex justify-between gap-8">
                         <span>Sunday</span>
-                        <span className="text-[var(--color-dusty-plumb)]/55">8:00 – 20:00</span>
+                        <span className="text-[var(--color-dusty-plumb)]/55">8:00 A.M – 8:00 P.M</span>
                     </li>
                 </ul>
             ),
@@ -190,11 +188,11 @@ function ContactForm() {
         "mb-2 block font-sans text-[10px] font-bold uppercase tracking-[0.2em] text-[var(--color-dusty-plumb)]/55";
 
     return (
-        <div className="rounded-3xl border border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] p-7 md:p-10">
-            <span className="font-serif text-2xl italic text-[var(--color-copper-cup)]">
+        <div className="rounded-3xl border border-dusty-plumb bg-cream-50 p-7 md:p-10">
+            <span className="font-serif text-2xl italic text-copper-cup">
                 Send a note
             </span>
-            <h2 className="mt-2 font-serif text-3xl leading-tight text-[var(--color-dusty-plumb)] md:text-4xl">
+            <h2 className="mt-2 font-serif text-3xl leading-tight text-dusty-plumb md:text-4xl">
                 Drop us a message
             </h2>
             <p className="mt-3 max-w-lg font-sans text-sm leading-6 text-[var(--color-dusty-plumb)]/60">
@@ -338,12 +336,12 @@ function ContactForm() {
 ========================================= */
 function MapSection() {
     return (
-        <section className="px-6 pb-20 md:px-12 md:pb-24">
-            <div className="mx-auto max-w-7xl">
-                <div className="relative overflow-hidden rounded-3xl border border-[var(--color-copper-cup)]/15">
+        <section className="">
+            <div className="mx-auto">
+                <div className="relative overflow-hidden border border-[var(--color-copper-cup)]/15">
                     <iframe
                         title="Mickey's Café & Lounge location"
-                        src="https://www.openstreetmap.org/export/embed.html?bbox=-0.1276%2C51.5033%2C-0.1176%2C51.5083&layer=mapnik"
+                        src="https://maps.google.com/maps?q=495%20King%20St.%20E%2C%20Unit%2030%2C%20Kitchener%2C%20Ontario%20N2G%200E6%2C%20Canada&output=embed"
                         className="h-[400px] w-full grayscale-[40%] md:h-[480px]"
                         style={{ border: 0 }}
                         loading="lazy"
@@ -354,13 +352,13 @@ function MapSection() {
                                 Find us
                             </p>
                             <p className="mt-1.5 font-serif text-xl leading-tight text-[var(--color-dusty-plumb)]">
-                                42 Lantern Lane
+                                495 King St. E, Unit 30
                             </p>
                             <p className="font-sans text-sm text-[var(--color-dusty-plumb)]/60">
-                                Shoreditch, London EC2A 4NE
+                                Kitchener, Ontario N2G 0E6
                             </p>
                             <a
-                                href="https://maps.google.com/?q=Shoreditch+London"
+                                href="https://www.google.com/maps/search/?api=1&query=495+King+St+E+Unit+30+Kitchener+Ontario+N2G+0E6+Canada"
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 className="mt-3 inline-flex items-center gap-1.5 font-sans text-xs font-bold text-[var(--color-copper-cup)] transition-colors hover:text-[var(--color-dusty-plumb)]"
@@ -426,6 +424,8 @@ export default function Contact() {
                     <ContactForm />
                 </div>
             </section>
+
+            <MapSection/>
 
             <Footer />
         </main>

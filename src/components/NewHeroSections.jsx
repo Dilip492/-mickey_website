@@ -177,7 +177,7 @@ const NewHeroSections = () => {
 
               <a
                 href="/order-online"
-                className="group inline-flex min-h-[54px] items-center justify-between gap-5 border-b border-[#F1DBC2]/60 px-1 py-3 font-gotham text-xs font-medium text-[#F1DBC2] transition-colors duration-300 hover:border-[#E7B25A] hover:text-[#E7B25A] sm:justify-center"
+                className="group inline-flex min-h-[54px]  items-center justify-between gap-5 border-b border-[#F1DBC2]/60 px-1 py-3 font-gotham text-xs font-medium text-[#F1DBC2] transition-colors duration-300 hover:border-[#E7B25A] hover:text-[#E7B25A]  sm:justify-center"
               >
                 Order Online
                 <ArrowRight
@@ -267,7 +267,8 @@ const NewHeroSections = () => {
 
             <a
               href="/order-online"
-              className="group inline-flex min-h-[54px] items-center justify-between gap-5 border-b border-[#F1DBC2]/60 px-1 py-3 font-gotham text-xs font-medium text-[#F1DBC2] transition-colors duration-300 hover:border-[#E7B25A] hover:text-[#E7B25A] sm:justify-center"
+              className="group inline-flex m-auto w-[90%] min-h-[54px] text-center items-center justify-between gap-5 border-b border-[#F1DBC2]/60 px-1 py-3 font-gotham text-xs font-medium text-[#F1DBC2] transition-colors duration-300 hover:border-[#E7B25A] hover:text-[#E7B25A] sm:w-auto sm:justify-center"
+
             >
               Order Online
               <ArrowRight

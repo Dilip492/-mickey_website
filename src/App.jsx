@@ -13,7 +13,7 @@ import OrderDetail from './pages/account/OrderDetail'
 import Favorites from './pages/account/Favorites'
 import Loyalty from './pages/account/Loyalty'
 import Rewards from './pages/account/Rewards'
-import GiftCards from './pages/account/GiftCards'
+// import GiftCards from './pages/account/GiftCards'
 import Events from './pages/account/Events'
 import Offers from './pages/account/Offers'
 import Settings from './pages/account/Settings'
@@ -29,8 +29,9 @@ import Contact from './pages/Contact'
 import Catering from './pages/Catering'
 import OrderOnline from './pages/OrderOnline'
 import Careers from './pages/Careers'
-// import FinalPage from './components/finalPage'
-import FinalPage2 from './components/FinalPagefinal'
+import Gift from './pages/Giftpage'
+import GiftCard from './components/account/GiftCard'
+
 
 
 
@@ -66,12 +67,13 @@ function App() {
         <Route path="/ourstory" element={<OurStory />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        <Route path="/eventspage" element={<EventsPage />} />
-        <Route path="/gallerypage" element={<GalleryPage />} />
+        <Route path="/events" element={<EventsPage />} />
+        <Route path="/gallery" element={<GalleryPage />} />
         <Route path="/contact" element={<Contact/>} />
         <Route path="/catering" element={<Catering/>} />
         <Route path="/order-online" element={<OrderOnline/>} />
         <Route path="/careers" element={<Careers/>} />
+        <Route path="/gift" element={<Gift/>}/>
 
 
 
@@ -84,7 +86,7 @@ function App() {
             <Route path="favorites" element={<Favorites />} />
             <Route path="loyalty" element={<Loyalty />} />
             <Route path="rewards" element={<Rewards />} />
-            <Route path="gift-cards" element={<GiftCards />} />
+            <Route path="gift-cards" element={<GiftCard/>} />
             <Route path="events" element={<Events />} />
             <Route path="offers" element={<Offers />} />
             <Route path="settings" element={<Settings />} />

@@ -173,7 +173,7 @@ function Register() {
 
 
         {/* REGISTER FORM */}
-        <div className="flex items-center justify-center px-6 py-12 sm:px-10 lg:px-16">
+        <div className="flex items-center bg-theme-cream justify-center px-6 py-12 sm:px-10 lg:px-16">
 
           <div className="w-full max-w-md">
 

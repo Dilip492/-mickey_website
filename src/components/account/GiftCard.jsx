@@ -31,20 +31,20 @@ export default function GiftCard({ card }) {
         </div>
 
         <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.24em] text-cream-100/70">
-          {card.name}
+          {card?.name}
         </p>
 
         <p className="mt-4 text-[10px] uppercase tracking-[0.22em] text-cream-100/55">
           Balance
         </p>
         <p className="mt-1 font-serif text-4xl font-semibold tracking-tight">
-          {formatCurrency(card.balance)}
+          {formatCurrency(card?.balance)}
         </p>
 
         <div className="mt-6 flex items-end justify-between">
           <div>
             <p className="font-mono text-base tracking-wider text-cream-100/80">
-              •••• •••• •••• {card.last4}
+              •••• •••• •••• {card?.last4}
             </p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.22em] text-cream-100/50">
               Member Gift Card

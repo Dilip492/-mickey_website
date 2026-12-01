@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getCareer, getEvents, getGallery, getGalleryCategory, getInsta, SendCateringEnquiry } from "../api/websiteApi";
+import { getCareer, getEvents, getGallery, getGalleryCategory, getInsta, SendCateringEnquiry, SendJob } from "../api/websiteApi";
 
 
 export const useEvents = () => {
@@ -58,5 +58,26 @@ export const useCareer = () => {
     return useQuery({
         queryKey: ["careers"],
         queryFn: getCareer
+    })
+}
+
+export const useCareerSend = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: SendJob,
+
+        onSuccess: (data) => {
+            console.log("job enquiry submitted successfully:", data)
+
+            // Refresh admin catering enquiries
+            queryClient.invalidateQueries({
+                queryKey: ['career'],
+            })
+        },
+
+        onError: (error) => {
+            console.error("Failed to submit job enquiry:", error)
+        },
     })
 }

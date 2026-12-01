@@ -487,10 +487,10 @@ export default function Menu() {
         {/* ===== CATEGORY FILTERS ===== */}
         <section
           id="menu"
-          className="scroll-mt-24 border-b border-[#441D28]/10 bg-[#F1DBC2]"
+          className="scroll-mt-24  border-b border-[#441D28]/10 bg-[#F1DBC2]"
         >
           <div className="mx-auto max-w-7xl px-5 py-5 sm:px-8 md:px-12 md:py-7">
-            <div className="flex gap-3 overflow-x-auto pb-2">
+            <div className="flex gap-3 scrollbar-hide overflow-x-auto pb-2">
               {categories.map(({ name, slug, Icon }) => {
                 const isActive = activeCategory === slug;
 

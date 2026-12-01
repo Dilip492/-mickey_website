@@ -15,7 +15,8 @@ import {
 import { Link } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/footer";
-import { useCareer } from "../hooks/useWebsite";
+import { useCareer, useCareerSend } from "../hooks/useWebsite";
+import { toast } from "react-hot-toast"
 
 
 /* ---------------- DEMO DATA (remove when backend is live) ---------------- */
@@ -74,7 +75,13 @@ export default function Careers() {
 
     const { data } = useCareer();
 
-    console.log("career", data.data);
+    console.log("career", data?.data);
+
+    const { mutateAsync: sendjob } = useCareerSend();
+
+
+
+    const careers = data?.data;
 
 
     /* ----------------------------- Form state ----------------------------- */
@@ -82,6 +89,7 @@ export default function Careers() {
     const [submitting, setSubmitting] = useState(false);
     const [submitStatus, setSubmitStatus] = useState(null); // 'success' | 'error' | null
     const [submitMessage, setSubmitMessage] = useState("");
+    const [selectedCareerId, setSelectedCareerId] = useState(null);
 
     /* ----------------------------- Fetch jobs ----------------------------- */
     useEffect(() => {
@@ -122,35 +130,62 @@ export default function Careers() {
 
         const formEl = e.currentTarget;
         const formData = new FormData(formEl);
-        if (file) formData.set("resume", file);
 
+        if (file) {
+            formData.set("resume", file);
+        }
+
+        if (selectedCareerId !== null) {
+            formData.set("career_id", selectedCareerId);
+        }
         try {
             setSubmitting(true);
             setSubmitStatus(null);
             setSubmitMessage("");
 
-            if (USE_MOCK_JOBS) {
-                await new Promise((r) => setTimeout(r, 1200)); // fake upload
-                console.log("Demo submission:", Object.fromEntries(formData.entries()));
-                setSubmitStatus("success");
-                setSubmitMessage("Application received! We'll be in touch soon. (demo)");
-                formEl.reset();
-                setFile(null);
-                return;
+            const res = await sendjob(formData);
+
+            console.log("Application response:", res);
+
+            // Check if backend explicitly returned a failure
+            if (res?.success === false) {
+                throw new Error(res?.message || "Application submission failed.");
             }
 
-            const res = await fetch(`${API_BASE}/applications`, {
-                method: "POST",
-                body: formData,
-            });
-            if (!res.ok) throw new Error(`Submission failed (${res.status})`);
+            // Success
+            toast.success(res?.message || "Application submitted successfully!");
+
+
+            // if (USE_MOCK_JOBS) {
+            //     await new Promise((r) => setTimeout(r, 1200)); // fake upload
+            //     console.log("Demo submission:", Object.fromEntries(formData.entries()));
+            //     setSubmitStatus("success");
+            //     setSubmitMessage("Application received! We'll be in touch soon. (demo)");
+            //     formEl.reset();
+            //     setFile(null);
+            //     return;
+            // }
+
+            // const res = await fetch(`${API_BASE}/applications`, {
+            //     method: "POST",
+            //     body: formData,
+            // });
+            // if (!res.ok) throw new Error(`Submission failed (${res.status})`);
             setSubmitStatus("success");
             setSubmitMessage("Application received! We'll be in touch soon.");
             formEl.reset();
             setFile(null);
         } catch (err) {
+
+            const errorMessage =
+                err?.response?.data?.message ||
+                err?.message ||
+                "Something went wrong. Please try again.";
+
+            toast.error(errorMessage);
+
             setSubmitStatus("error");
-            setSubmitMessage(err.message || "Something went wrong.");
+            setSubmitMessage(errorMessage);
         } finally {
             setSubmitting(false);
         }
@@ -160,7 +195,7 @@ export default function Careers() {
         <>
             <Header />
 
-            <main className="bg-[#F1DBC2] text-[#441D28]">
+            <main className="bg-theme-cream text-[#441D28]">
                 {/* ═══════════════════ HERO ═══════════════════ */}
                 <section className="relative overflow-hidden bg-[#441D28] text-[#F1DBC2]">
                     <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full border border-[#E7B25A]/15" />
@@ -268,58 +303,83 @@ export default function Careers() {
 
                         {!jobsLoading && !jobsError && jobs.length > 0 && (
                             <ul className="space-y-4">
-                                {jobs.map((job) => (
-                                    <li key={job.id}>
-                                        <a
-                                            href="#apply"
-                                            onClick={() => {
-                                                // Optionally prefill position field
-                                                const input =
-                                                    document.querySelector(
+                                {careers.map((job) => {
+                                    const isClosed = Number(job.status) === 0;
+
+                                    return (
+                                        <li key={job.id}>
+                                            <a
+                                                href={isClosed ? undefined : "#apply"}
+                                                onClick={(e) => {
+                                                    if (isClosed) {
+                                                        e.preventDefault();
+                                                        return;
+                                                    }
+
+                                                    setSelectedCareerId(job.career_id ?? job.id);
+
+                                                    const input = document.querySelector(
                                                         'input[name="position"]'
                                                     );
-                                                if (input) input.value = job.title;
-                                            }}
-                                            className="group flex flex-col gap-3 border border-[#441D28]/10 bg-[#F1DBC2] p-5 transition hover:border-[#9B562E] sm:flex-row sm:items-center sm:justify-between"
-                                        >
-                                            <div className="flex items-start gap-3">
-                                                <Briefcase
-                                                    size={18}
-                                                    className="mt-0.5 shrink-0 text-[#9B562E]"
-                                                />
-                                                <div>
-                                                    <h3 className="font-serif text-lg leading-tight text-[#441D28]">
-                                                        {job.title}
-                                                    </h3>
-                                                    {job.description && (
-                                                        <p className="mt-1 text-xs leading-5 text-[#441D28]/70">
-                                                            {job.description}
-                                                        </p>
-                                                    )}
-                                                    <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B562E]">
-                                                        {job.type && (
-                                                            <span>{job.type}</span>
+
+                                                    if (input) {
+                                                        input.value = job.title;
+                                                    }
+                                                }}
+                                                className={`group flex flex-col gap-3 border border-[#441D28]/10 bg-[#F1DBC2] p-5 transition sm:flex-row sm:items-center sm:justify-between ${isClosed
+                                                    ? "cursor-not-allowed opacity-60"
+                                                    : "hover:border-[#9B562E]"
+                                                    }`}
+                                            >
+                                                <div className="flex items-start gap-3">
+                                                    <Briefcase
+                                                        size={18}
+                                                        className="mt-0.5 shrink-0 text-[#9B562E]"
+                                                    />
+
+                                                    <div>
+                                                        <h3 className="font-serif text-lg leading-tight text-[#441D28]">
+                                                            {job.title}
+                                                        </h3>
+
+                                                        {job.description && (
+                                                            <p className="mt-1 text-xs leading-5 text-[#441D28]/70">
+                                                                {job.description}
+                                                            </p>
                                                         )}
-                                                        {job.location && (
-                                                            <span className="inline-flex items-center gap-1">
-                                                                <MapPin size={11} />
-                                                                {job.location}
-                                                            </span>
-                                                        )}
+
+                                                        <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#9B562E]">
+                                                            {job.type && <span>{job.type}</span>}
+
+                                                            {job.location && (
+                                                                <span className="inline-flex items-center gap-1">
+                                                                    <MapPin size={11} />
+                                                                    {job.location}
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
 
-                                            <span className="inline-flex shrink-0 items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#441D28] group-hover:text-[#9B562E]">
-                                                Apply
-                                                <ArrowRight
-                                                    size={14}
-                                                    className="transition-transform duration-300 group-hover:translate-x-1"
-                                                />
-                                            </span>
-                                        </a>
-                                    </li>
-                                ))}
+                                                <span
+                                                    className={`inline-flex shrink-0 items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] ${isClosed
+                                                        ? "text-red-700"
+                                                        : "text-[#441D28] group-hover:text-[#9B562E]"
+                                                        }`}
+                                                >
+                                                    {isClosed ? "Closed" : "Apply"}
+
+                                                    {!isClosed && (
+                                                        <ArrowRight
+                                                            size={14}
+                                                            className="transition-transform duration-300 group-hover:translate-x-1"
+                                                        />
+                                                    )}
+                                                </span>
+                                            </a>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         )}
                     </div>
@@ -418,7 +478,7 @@ export default function Careers() {
                                     <input
                                         type="file"
                                         name="resume"
-                                        accept=".pdf,.doc,.docx"    
+                                        accept=".pdf,.doc,.docx"
                                         onChange={(e) => setFile(e.target.files?.[0] ?? null)}
                                         className="sr-only"
                                     />

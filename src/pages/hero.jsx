@@ -32,23 +32,7 @@ const Hero = () => {
         <FinalPagefinal/>
         {/* <FinalPage/> */}
         
-        
-
-            {/* <Testing/> */}
-        {/* <Testing/> */}
-
-
-        {/* <OurStory /> */}
-
-        {/* Signature Items Section */}
-        {/* <Signature/> */}
-
-        {/* <Gallery /> */}
-
-        {/* <RewardsSection /> */}
-
-        {/* <EventsSection /> */}
-
+      
 
         {/* <InstagramSection /> */}
 

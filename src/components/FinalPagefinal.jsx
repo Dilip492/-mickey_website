@@ -22,6 +22,7 @@ import photo5 from "../assets/img2.jpg"
 import photo6 from "../assets/img20.jpg"
 import photo7 from "../assets/img27.jpg"
 import photo8 from "../assets/img22.jpg"
+import { useCatalog } from '../hooks/useSquare'
 
 
 // ============================================================
@@ -143,109 +144,23 @@ function Eyebrow({ children, light = false, centered = false }) {
 // PAGE
 // ============================================================
 const FinalPagefinal = () => {
+
+    const { data: catalog, isLoading, isError } = useCatalog();
+
+    const squareCatalog = catalog?.data;
+
+    const squareCategories = squareCatalog?.categories || [];
+    const squareItems = squareCatalog?.items || [];
+    console.log("items", squareItems);
+
     const marqueeWords = ['Coffee', 'Bakery', 'Cocktails', 'Good company', 'Brunch', 'Desserts', 'Long evenings', 'Kitchener']
     const items = [...marqueeWords, ...marqueeWords]
 
     return (
         <div className="overflow-x-hidden bg-theme-cream">
 
-            {/* ===== HERO ===== */}
-            {/* <section className="relative min-h-[92vh] overflow-hidden bg-[var(--color-theme-cream)] pt-16 sm:pt-20">
-                <DotTexture />
-
-                <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14 xl:px-20">
-                    <div className="grid items-center gap-10 md:grid-cols-[1.15fr_.85fr] md:gap-14">
-
-                        <div className="pt-6 md:pt-10">
-                            <Reveal>
-                                <Eyebrow>Kitchener · Café &amp; Lounge</Eyebrow>
-                            </Reveal>
-
-                            <Reveal delay={100}>
-                                <h1 className="mt-5 font-heading text-[15vw] leading-[0.86] tracking-[-0.04em] text-[var(--color-dusty-plumb)] sm:text-[10vw] md:text-[8.5vw] lg:text-[9rem]">
-                                    A Better
-                                    <br />
-                                    <span className="text-[var(--color-copper-cup)]">Place for</span>
-                                    <br />
-                                    Coffee.
-                                </h1>
-                            </Reveal>
-
-                            <Reveal delay={200}>
-                                <p className="mt-7 max-w-md font-montserrat text-sm leading-7 text-[var(--color-dusty-plumb)]/80 sm:text-base">
-                                    A calm, beautiful coffee lounge for good coffee, clear thinking,
-                                    and time well spent.
-                                </p>
-                            </Reveal>
-
-                            <Reveal delay={300}>
-                                <div className="mt-7 flex flex-wrap items-center gap-3">
-                                    <ButtonLink href="#visit">Reserve a table</ButtonLink>
-                                    <a
-                                        href="#menu"
-                                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--color-dusty-plumb)]/30 px-5 font-montserrat text-[11px] font-bold uppercase tracking-[.14em] text-[var(--color-dusty-plumb)] transition-colors hover:border-[var(--color-dusty-plumb)] hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)]"
-                                    >
-                                        Shop coffee beans
-                                        <ArrowRight size={13} />
-                                    </a>
-                                </div>
-                            </Reveal>
-                        </div>
-
-                        <div className="relative pb-10 md:pb-0">
-                            <Reveal delay={150} className="relative">
-                                <div className="relative overflow-hidden">
-                                    <img
-                                        src={photos.hero}
-                                        alt="Mickey's café interior"
-                                        className="h-[380px] w-full object-cover shadow-2xl sm:h-[460px] md:h-[560px]"
-                                    />
-                                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-dusty-plumb)]/40 to-transparent" />
-                                </div>
-
-                                <div className="absolute -bottom-8 -left-6 hidden w-[55%] overflow-hidden border-8 border-[var(--color-theme-cream)] shadow-xl sm:block">
-                                    <img
-                                        src={photos.coffee}
-                                        alt="Coffee being poured"
-                                        className="h-[160px] w-full object-cover md:h-[190px]"
-                                    />
-                                </div>
-
-                                <div className="absolute -right-3 -top-3 flex h-28 w-28 animate-[float_6s_ease-in-out_infinite] flex-col items-center justify-center rounded-full border-2 border-[var(--color-dusty-plumb)] bg-[var(--color-mellow-yellow)] text-center font-montserrat text-[10px] uppercase leading-tight tracking-widest text-[var(--color-dusty-plumb)] shadow-xl sm:-right-5 sm:-top-5 sm:h-32 sm:w-32">
-                                    <Sparkles size={16} className="mb-1.5" />
-                                    Handcrafted
-                                    <br />
-                                    daily
-                                </div>
-                            </Reveal>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="relative mt-16 border-y border-[var(--color-dusty-plumb)]/15 bg-[var(--color-theme-cream)]/60 py-3">
-                    <div className="mx-auto flex max-w-[1440px] items-center justify-between px-5 font-montserrat text-[10px] uppercase tracking-[0.25em] text-[var(--color-dusty-plumb)]/60 sm:px-8 lg:px-14 xl:px-20">
-                        <span>01 — Why Mickey's</span>
-                        <span className="hidden sm:inline">Scroll to explore</span>
-                        <span>Est. Kitchener</span>
-                    </div>
-                </div>
-            </section> */}
-
-            {/* ===== MARQUEE ===== */}
-            {/* <section aria-hidden="true" className="overflow-hidden bg-[var(--color-dusty-plumb)] py-4 text-[var(--color-theme-cream)]">
-                <div className="animate-marquee flex w-max items-center gap-10 whitespace-nowrap">
-                    {items.map((word, i) => (
-                        <span key={i} className="flex items-center gap-10 font-montserrat text-xs uppercase tracking-[.28em] text-[var(--color-theme-cream)]/70">
-                            {word}
-                            <span className="text-[var(--color-mellow-yellow)]">✳</span>
-                        </span>
-                    ))}
-                </div>
-            </section> */}
-
             {/* ===== INTRODUCTION ===== */}
             <section className="relative overflow-hidden bg-[var(--color-theme-cream)] py-20 text-[var(--color-dusty-plumb)] md:py-28">
-                <DotTexture />
                 <div className="relative mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14 xl:px-20">
 
                     <Reveal className="max-w-3xl">
@@ -342,7 +257,7 @@ const FinalPagefinal = () => {
                     </Reveal>
 
                     <div className="mt-12 sm:hidden">
-                        <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2">
+                        <div className="no-scrollbar scrollbar-hide flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2">
                             {menuCards.map((item, index) => (
                                 <div key={item.no} className="w-[80vw] shrink-0 snap-center">
                                     <MenuCard item={item} index={index} />
@@ -523,7 +438,7 @@ const FinalPagefinal = () => {
                         <p className="mx-auto mt-6 max-w-xl font-montserrat text-sm leading-7 text-[var(--color-dusty-plumb)]/85 sm:text-base">
                             Planning a corporate gathering, wedding or celebration? Explore custom off-site catering, from desserts and bakery favourites to tailored buffets prepared in collaboration with Drayton Chop House.
                         </p>
-                    </Reveal>
+                    </Reveal> 
 
                     <div className="mt-16 space-y-16 lg:mt-20 lg:space-y-24">
                         {[
@@ -547,7 +462,7 @@ const FinalPagefinal = () => {
                     </div>
 
                     <Reveal delay={200} className="mt-16 flex flex-col items-center gap-4 text-center">
-                        <ButtonLink href="mailto:REPLACE_WITH_APPROVED_CATERING_EMAIL">Explore Catering</ButtonLink>
+                        <ButtonLink href="/catering">Explore Catering</ButtonLink>
                         <p className="max-w-md font-montserrat text-[10px] leading-5 text-[var(--color-dusty-plumb)]/55">
                             Catering availability, service area and menu options to be confirmed with the team.
                         </p>
@@ -575,7 +490,7 @@ const FinalPagefinal = () => {
                                 </p>
                             </div>
                         </div>
-                        <a href="#my-mickeys" className="group inline-flex min-h-12 items-center gap-3 self-center rounded-full border border-[var(--color-dusty-plumb)] px-6 text-[10px] font-bold uppercase tracking-[.14em] text-[var(--color-dusty-plumb)] transition-all duration-300 hover:gap-4 hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)]">
+                        <a href="my-mickeys" className="group inline-flex min-h-12 items-center gap-3 self-center rounded-full border border-[var(--color-dusty-plumb)] px-6 text-[10px] font-bold uppercase tracking-[.14em] text-[var(--color-dusty-plumb)] transition-all duration-300 hover:gap-4 hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)]">
                             Explore My Mickey's
                             <MoveRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
                         </a>
