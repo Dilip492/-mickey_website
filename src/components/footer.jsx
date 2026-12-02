@@ -96,7 +96,7 @@ const socials = [
 
 export default function Footer() {
 
-  console.log('site', site);
+  // console.log('site', site);
 
   return (
     <footer className="bg-dusty-plumb text-cream-200">

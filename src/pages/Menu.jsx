@@ -306,6 +306,8 @@ export default function Menu() {
   const squareItems = squareCatalog?.items || [];
   const squareModifiers = squareCatalog?.modifiers || [];
 
+  console.log("square categoires", squareCategories)
+
   //   console.log(
   //   "FULL SQUARE ITEMS:",
   //   JSON.stringify(squareCategories, null, 2)
@@ -334,6 +336,7 @@ export default function Menu() {
         name: category.name,
         slug,
         Icon: categoryIcons[category.name.toLowerCase()] || Utensils,
+        image: category.image_url
       };
     }),
   ];
@@ -491,8 +494,9 @@ export default function Menu() {
         >
           <div className="mx-auto max-w-7xl px-5 py-5 sm:px-8 md:px-12 md:py-7">
             <div className="flex gap-3 scrollbar-hide overflow-x-auto pb-2">
-              {categories.map(({ name, slug, Icon }) => {
+              {categories.map(({ name, slug, Icon, image }) => {
                 const isActive = activeCategory === slug;
+                console.log("image", image);
 
                 return (
                   <button
@@ -505,11 +509,33 @@ export default function Menu() {
                       : "border-transparent text-[#441D28]/60 hover:text-[#9B562E]"
                       }`}
                   >
-                    <Icon
+                    {/* <Icon
                       size={20}
                       strokeWidth={1.35}
                       className="text-[#9B562E]"
-                    />
+                    /> */}
+
+                    <div className="flex h-16 w-16 items-center justify-center overflow-hidden   sm:h-[76px] sm:w-[76px]">
+                      {image ? (
+                        <img
+                          src={image}
+                          alt={name}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
+                            e.currentTarget.nextElementSibling.style.display = "flex";
+                          }}
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                      ) : null}
+
+                      <div
+                        className="hidden h-full w-full items-center justify-center text-[#9B562E]"
+                        style={{ display: image ? "none" : "flex" }}
+                      >
+                        <Utensils size={25} strokeWidth={1.4} />
+                      </div>
+                    </div>
 
                     <span className="max-w-[125px] text-[10px] leading-4 sm:text-xs">
                       {name}
