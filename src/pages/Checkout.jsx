@@ -7,6 +7,7 @@ import {
 import Header from "../components/Header";
 import { useAuthContext } from "../context/AuthContext";
 import { Coffee, Check } from "lucide-react";
+import img from "../assets/Mickey's_Icon.svg"
 
 const Checkout = ({ cart,
     onPaymentTokenized,
@@ -337,9 +338,10 @@ const Checkout = ({ cart,
                                     <div className="absolute inset-0 animate-spin rounded-full border-4 border-[#9B562E]/20 border-t-[#441D28]" />
 
                                     <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#F1DBC2]">
-                                        <Coffee
-                                            size={30}
-                                            className="text-[#441D28]"
+                                        <img
+                                            src={img}
+                                            alt="Mickey's"
+                                            className="h-full w-full rounded-full object-cover"
                                         />
                                     </div>
 

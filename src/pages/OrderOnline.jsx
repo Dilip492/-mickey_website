@@ -82,7 +82,19 @@ const ProductSkeleton = () => (
 export default function OrderOnline() {
     const [activeCategory, setActiveCategory] = useState("all");
     const [searchQuery, setSearchQuery] = useState("");
-    const [cart, setCart] = useState([]);
+    const [cart, setCart] = useState(() => {
+        try {
+            const savedCart = localStorage.getItem("mickeys_cart");
+            return savedCart ? JSON.parse(savedCart) : [];
+        } catch (error) {
+            console.error("Error loading cart:", error);
+            return [];
+        }
+    });
+
+    useEffect(() => {
+        localStorage.setItem("mickeys_cart", JSON.stringify(cart));
+    }, [cart]);
 
     const [checkoutOpen, setCheckoutOpen] = useState(false);
 
@@ -110,6 +122,11 @@ export default function OrderOnline() {
                     name: item.name,
                     price: Number(item.price),
                     quantity: Number(item.quantity),
+                    modifiers: (item.selectedModifiers || []).map((mod) => ({
+                        id: mod.id,
+                        name: mod.name,
+                        price: Number(mod.price),
+                    })),
                 })),
             };
 
@@ -144,6 +161,9 @@ export default function OrderOnline() {
 
             console.log("Payment Response:", paymentResponse);
 
+            setCart([]);
+            localStorage.removeItem("mickeys_cart");
+
             // Step 3: Return only after payment API succeeds
             return paymentResponse;
 
@@ -160,8 +180,6 @@ export default function OrderOnline() {
     const [cartOpen, setCartOpen] = useState(false);
     const [orderType, setOrderType] = useState("pickup");
 
-    const [modifierItem, setModifierItem] = useState(null);
-    const [selectedModifiers, setSelectedModifiers] = useState({});
 
     // Fetch Square catalog
     const {
@@ -176,7 +194,7 @@ export default function OrderOnline() {
     const squareItems = squareCatalog?.items || [];
     const squareModifiers = squareCatalog?.modifiers || [];
 
-    console.log("squareModifiers:", squareModifiers);
+    console.log("squareModifiers:", squareCatalog);
     console.log(
         "first item modifiers:",
         squareItems[1]?.name,
@@ -229,7 +247,8 @@ export default function OrderOnline() {
                 item.imageUrl ||
                 menuImg,
             tags: item.tags || [],
-            modifiers: item.modifiers || [],
+            // Preserve the modifier group IDs assigned in Square
+            modifier_list_ids: item.modifier_list_ids || [],
         };
     });
 
@@ -251,11 +270,13 @@ export default function OrderOnline() {
     // ---------------------------------------------------------------------
     // Cart helpers (updated for modifier lines)
     // ---------------------------------------------------------------------
-    const addToCart = (item, modifiers = []) => {
-        const lineId = makeCartLineId({ ...item, selectedModifiers: modifiers });
+    const addToCart = (item) => {
+        const lineId = makeCartLineId(item);
 
         setCart((prev) => {
-            const existing = prev.find((c) => c.cartLineId === lineId);
+            const existing = prev.find(
+                (c) => c.cartLineId === lineId
+            );
 
             if (existing) {
                 return prev.map((c) =>
@@ -269,7 +290,7 @@ export default function OrderOnline() {
                 ...prev,
                 {
                     ...item,
-                    selectedModifiers: modifiers,
+                    selectedModifiers: [],
                     cartLineId: lineId,
                     quantity: 1,
                 },
@@ -308,120 +329,140 @@ export default function OrderOnline() {
     const total = subtotal + deliveryFee;
     const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
 
+    const updateCartModifier = (cartLineId, group, option) => {
+        setCart((prev) =>
+            prev.map((item) => {
+                if (item.cartLineId !== cartLineId) return item;
+
+                const currentModifiers = item.selectedModifiers || [];
+
+                const alreadySelected = currentModifiers.some(
+                    (mod) => mod.id === option.id
+                );
+
+                let updatedModifiers;
+
+                if (group.selection_type === "SINGLE") {
+                    updatedModifiers = [
+                        ...currentModifiers.filter(
+                            (mod) => mod.groupId !== group.id
+                        ),
+                        ...(alreadySelected
+                            ? []
+                            : [{
+                                groupId: group.id,
+                                groupName: group.name,
+                                id: option.id,
+                                name: option.name,
+                                price: Number(
+                                    option.price ??
+                                    option.price_money?.amount ??
+                                    option.amount ??
+                                    0
+                                ),
+                            }]),
+                    ];
+                } else {
+                    updatedModifiers = alreadySelected
+                        ? currentModifiers.filter(
+                            (mod) => mod.id !== option.id
+                        )
+                        : [
+                            ...currentModifiers,
+                            {
+                                groupId: group.id,
+                                groupName: group.name,
+                                id: option.id,
+                                name: option.name,
+                                price: Number(
+                                    option.price ??
+                                    option.price_money?.amount ??
+                                    option.amount ??
+                                    0
+                                ),
+                            },
+                        ];
+                }
+
+                const modifierTotal = updatedModifiers.reduce(
+                    (sum, mod) => sum + mod.price,
+                    0
+                );
+
+                return {
+                    ...item,
+                    selectedModifiers: updatedModifiers,
+                    price: Number(item.basePrice ?? item.price) + modifierTotal,
+                    basePrice: Number(item.basePrice ?? item.price),
+                };
+            })
+        );
+    };
+
     // ---------------------------------------------------------------------
     // Modifier helpers
     // ---------------------------------------------------------------------
     // Find the modifier groups assigned to a particular item
+
+
     const getItemModifierGroups = (item) => {
-        // 1) Prefer item-level modifiers if present
-        const raw = item?.modifiers ?? [];
-        if (raw.length) {
-            return raw
-                .map((entry) => {
-                    if (typeof entry === "object" && entry.modifiers) return entry;
-                    const id =
-                        typeof entry === "string"
-                            ? entry
-                            : entry.modifier_list_id ||
-                            entry.id ||
-                            entry.modifier_id;
-                    return squareModifiers.find((g) => g.id === id);
-                })
-                .filter(Boolean);
-        }
+        const assignedIds = item?.modifier_list_ids || [];
 
-        // 2) Fallback: show every catalog modifier group on every item
-        return squareModifiers;
-    };
-    // Open the modifier selection window
-    const openModifierSelection = (item) => {
+        if (!assignedIds.length) return [];
 
-        console.log("openModifierSelection called with:", item);
-        const groups = getItemModifierGroups(item);
-        // const groups = getItemModifierGroups(item);
-        console.log("resolved groups:", groups);
-
-        if (groups.length === 0) {
-            addToCart(item);
-            return;
-        }
-
-        setModifierItem(item);
-        setSelectedModifiers({});
+        // Return only modifier groups assigned to this item
+        return assignedIds
+            .map((id) =>
+                squareModifiers.find((group) => group.id === id)
+            )
+            .filter(Boolean);
     };
 
-    // Close modifier selection
-    const closeModifierSelection = () => {
-        setModifierItem(null);
-        setSelectedModifiers({});
-    };
 
-    const toggleModifier = (group, option) => {
-        setSelectedModifiers((prev) => {
-            const groupId = group.id;
-            const current = prev[groupId] || [];
+    // // Open the modifier selection window
+    // const openModifierSelection = (item) => {
+    //     const groups = getItemModifierGroups(item);
 
-            if (group.selection_type === "SINGLE") {
-                return {
-                    ...prev,
-                    [groupId]: [option],
-                };
-            }
+    //     if (groups.length === 0) {
+    //         addToCart(item);
+    //         return;
+    //     }
 
-            const alreadySelected = current.some(
-                (selected) => selected.id === option.id
-            );
+    //     setModifierItem(item);
+    //     setSelectedModifiers({});
+    // };
 
-            return {
-                ...prev,
-                [groupId]: alreadySelected
-                    ? current.filter((selected) => selected.id !== option.id)
-                    : [...current, option],
-            };
-        });
-    };
+    // // Close modifier selection
+    // const closeModifierSelection = () => {
+    //     setModifierItem(null);
+    //     setSelectedModifiers({});
+    // };
 
-    const confirmModifierSelection = () => {
-        if (!modifierItem) return;
+    // const toggleModifier = (group, option) => {
+    //     setSelectedModifiers((prev) => {
+    //         const groupId = group.id;
+    //         const current = prev[groupId] || [];
 
-        const groups = getItemModifierGroups(modifierItem);
+    //         if (group.selection_type === "SINGLE") {
+    //             return {
+    //                 ...prev,
+    //                 [groupId]: [option],
+    //             };
+    //         }
 
-        const modifierSelections = groups.flatMap((group) =>
-            (selectedModifiers[group.id] || []).map((option) => ({
-                groupId: group.id,
-                groupName: group.name,
-                id: option.id,
-                name: option.name,
-                price: Number(
-                    option.price ??
-                    option.price_money?.amount ??
-                    option.amount ??
-                    0
-                ),
-            }))
-        );
+    //         const alreadySelected = current.some(
+    //             (selected) => selected.id === option.id
+    //         );
 
-        const modifierPrice = modifierSelections.reduce(
-            (sum, modifier) => sum + modifier.price,
-            0
-        );
+    //         return {
+    //             ...prev,
+    //             [groupId]: alreadySelected
+    //                 ? current.filter((selected) => selected.id !== option.id)
+    //                 : [...current, option],
+    //         };
+    //     });
+    // };
 
-        const customizedItem = {
-            ...modifierItem,
-            price: Number(modifierItem.price) + modifierPrice,
-            basePrice: Number(modifierItem.price),
-            selectedModifiers: modifierSelections,
-        };
-
-        // Add the customized item to your existing cart
-        addToCart(customizedItem, modifierSelections);
-
-        closeModifierSelection();
-
-        console.log("modifierSelections:", modifierSelections);
-        console.log("selectedModifiers state:", selectedModifiers);
-        console.log("groups:", groups);
-    };
 
 
 
@@ -560,35 +601,16 @@ export default function OrderOnline() {
 
                                                 {/* Add / quantity controls */}
                                                 <div className="mt-3.5 sm:mt-4">
-                                                    {qty === 0 ? (
-                                                        <button
-                                                            onClick={() => openModifierSelection(item)}
-                                                            className="flex cursor-pointer w-full items-center justify-center gap-1.5 rounded-full border border-[var(--color-dusty-plumb)] bg-transparent py-2.5 font-sans text-[11px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] transition-all duration-200 hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-mellow-yellow)]/40 sm:gap-2 sm:text-xs"
-                                                        >
-                                                            <Plus size={13} />
-                                                            Add to order
-                                                        </button>
-                                                    ) : (
-                                                        <div className="flex items-center justify-between rounded-full border border-[var(--color-dusty-plumb)] px-1.5 py-0.5">
-                                                            <button
-                                                                onClick={() => openModifierSelection(item)}
-                                                                aria-label="Add another"
-                                                                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-dusty-plumb)] transition-colors hover:bg-[var(--color-dusty-plumb)]/10"
-                                                            >
-                                                                <Minus size={14} />
-                                                            </button>
-                                                            <span className="font-sans text-sm font-bold text-[var(--color-dusty-plumb)]">
-                                                                {qty}
-                                                            </span>
-                                                            <button
-                                                                onClick={() => openModifierSelection(item)}
-                                                                aria-label="Add another"
-                                                                className="flex h-8 w-8 items-center justify-center rounded-full text-[var(--color-dusty-plumb)] transition-colors hover:bg-[var(--color-dusty-plumb)]/10"
-                                                            >
-                                                                <Plus size={14} />
-                                                            </button>
-                                                        </div>
-                                                    )}
+
+                                                    <button
+                                                        onClick={() => addToCart(item)}
+                                                        className="flex cursor-pointer w-full items-center justify-center gap-1.5 rounded-full border border-[var(--color-dusty-plumb)] bg-transparent py-2.5 font-sans text-[11px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] transition-all duration-200 hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-mellow-yellow)]/40 sm:gap-2 sm:text-xs"
+                                                    >
+                                                        <Plus size={13} />
+                                                        Add to order
+                                                    </button>
+
+
                                                 </div>
                                             </div>
                                         </article>
@@ -600,7 +622,7 @@ export default function OrderOnline() {
 
                     {/* ===== RIGHT: Order summary (desktop only) ===== */}
                     <aside className="hidden lg:block">
-                        <div className="sticky top-24 rounded-2xl border border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] p-5 xl:p-6">
+                        <div className="sticky top-24  rounded-2xl border border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] p-5 xl:p-6">
                             <div className="flex items-center justify-between">
                                 <h2 className="font-serif text-xl font-medium xl:text-2xl">
                                     Your order
@@ -624,7 +646,7 @@ export default function OrderOnline() {
                                 </div>
                             ) : (
                                 <>
-                                    <ul className="mt-4 max-h-[40vh] space-y-0 overflow-y-auto divide-y divide-[var(--color-copper-cup)]/15">
+                                    <ul className="mt-4 max-h-[40vh] space-y-0 overflow-y-auto scrollbar-hide divide-y divide-[var(--color-copper-cup)]/15">
                                         {cart.map((item) => (
                                             <li key={item.cartLineId} className="flex items-start gap-3 py-3">
                                                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--color-copper-cup)]/10 text-[var(--color-copper-cup)]">
@@ -639,26 +661,58 @@ export default function OrderOnline() {
                                                         {item.name}
                                                     </p>
                                                     {/* Modifiers */}
-                                                    {item.selectedModifiers?.length > 0 && (
-                                                        <ul className="mt-0.5 space-y-0.5">
-                                                            {item.selectedModifiers.map((mod) => (
-                                                                <li
-                                                                    key={`${item.cartLineId}-${mod.groupId}-${mod.id}`}
-                                                                    className="font-sans text-[10px] leading-4 text-[var(--color-dusty-plumb)]/55"
-                                                                >
-                                                                    + {mod.name}
-                                                                    {mod.price > 0 && (
-                                                                        <span className="ml-1 text-[var(--color-copper-cup)]">
-                                                                            (${mod.price.toFixed(2)})
-                                                                        </span>
-                                                                    )}
-                                                                </li>
-                                                            ))}
-                                                        </ul>
-                                                    )}
+
                                                     <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
                                                         ${(item.price * item.quantity).toFixed(2)}
                                                     </p>
+
+                                                    {getItemModifierGroups(item).length > 0 && (
+                                                        <div className="mt-3 space-y-3">
+                                                            {getItemModifierGroups(item).map((group) => (
+                                                                <div key={group.id}>
+                                                                    <p className="mb-1.5 font-sans text-[10px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)]/65">
+                                                                        {group.name}
+                                                                    </p>
+
+                                                                    <div className="flex flex-wrap gap-1.5">
+                                                                        {(group.modifiers || []).map((option) => {
+                                                                            const selected = item.selectedModifiers?.some(
+                                                                                (mod) => mod.id === option.id
+                                                                            );
+
+                                                                            const price = Number(
+                                                                                option.price ??
+                                                                                option.price_money?.amount ??
+                                                                                option.amount ??
+                                                                                0
+                                                                            );
+
+                                                                            return (
+                                                                                <button
+                                                                                    key={option.id}
+                                                                                    type="button"
+                                                                                    onClick={() =>
+                                                                                        updateCartModifier(
+                                                                                            item.cartLineId,
+                                                                                            group,
+                                                                                            option
+                                                                                        )
+                                                                                    }
+                                                                                    className={`rounded-full border px-2.5 py-1.5 text-[10px] transition-colors ${selected
+                                                                                        ? "border-[var(--color-copper-cup)] bg-[var(--color-copper-cup)] text-white"
+                                                                                        : "border-[var(--color-copper-cup)]/25 text-[var(--color-dusty-plumb)] hover:border-[var(--color-copper-cup)]"
+                                                                                        }`}
+                                                                                >
+                                                                                    {option.name}
+                                                                                    {price > 0 && ` +$${price.toFixed(2)}`}
+                                                                                </button>
+                                                                            );
+                                                                        })}
+                                                                    </div>
+                                                                </div>
+                                                            ))}
+                                                        </div>
+                                                    )}
                                                 </div>
                                                 <div className="flex items-center gap-0.5">
                                                     <button
@@ -686,6 +740,7 @@ export default function OrderOnline() {
                                             </li>
                                         ))}
                                     </ul>
+
 
                                     <div className="mt-4 space-y-2 border-t border-[var(--color-copper-cup)]/15 pt-4 font-sans text-sm">
                                         <div className="flex justify-between text-[var(--color-dusty-plumb)]/70">
@@ -797,26 +852,58 @@ export default function OrderOnline() {
                                                     {item.name}
                                                 </p>
                                                 {/* Modifiers */}
-                                                {item.selectedModifiers?.length > 0 && (
-                                                    <ul className="mt-0.5 space-y-0.5">
-                                                        {item.selectedModifiers.map((mod) => (
-                                                            <li
-                                                                key={`${item.cartLineId}-${mod.groupId}-${mod.id}`}
-                                                                className="font-sans text-[11px] leading-4 text-[var(--color-dusty-plumb)]/55"
-                                                            >
-                                                                + {mod.name}
-                                                                {mod.price > 0 && (
-                                                                    <span className="ml-1 text-[var(--color-copper-cup)]">
-                                                                        (${mod.price.toFixed(2)})
-                                                                    </span>
-                                                                )}
-                                                            </li>
-                                                        ))}
-                                                    </ul>
-                                                )}
+
                                                 <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
                                                     ${item.price.toFixed(2)} each
                                                 </p>
+
+                                                {getItemModifierGroups(item).length > 0 && (
+                                                    <div className="mt-3 space-y-3">
+                                                        {getItemModifierGroups(item).map((group) => (
+                                                            <div key={group.id}>
+                                                                <p className="mb-1.5 font-sans text-[10px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)]/65">
+                                                                    {group.name}
+                                                                </p>
+
+                                                                <div className="flex flex-wrap gap-1.5">
+                                                                    {(group.modifiers || []).map((option) => {
+                                                                        const selected = item.selectedModifiers?.some(
+                                                                            (mod) => mod.id === option.id
+                                                                        );
+
+                                                                        const price = Number(
+                                                                            option.price ??
+                                                                            option.price_money?.amount ??
+                                                                            option.amount ??
+                                                                            0
+                                                                        );
+
+                                                                        return (
+                                                                            <button
+                                                                                key={option.id}
+                                                                                type="button"
+                                                                                onClick={() =>
+                                                                                    updateCartModifier(
+                                                                                        item.cartLineId,
+                                                                                        group,
+                                                                                        option
+                                                                                    )
+                                                                                }
+                                                                                className={`rounded-full border px-2.5 py-1.5 text-[10px] transition-colors ${selected
+                                                                                    ? "border-[var(--color-copper-cup)] bg-[var(--color-copper-cup)] text-white"
+                                                                                    : "border-[var(--color-copper-cup)]/25 text-[var(--color-dusty-plumb)] hover:border-[var(--color-copper-cup)]"
+                                                                                    }`}
+                                                                            >
+                                                                                {option.name}
+                                                                                {price > 0 && ` +$${price.toFixed(2)}`}
+                                                                            </button>
+                                                                        );
+                                                                    })}
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                )}
                                                 <div className="mt-2 flex items-center gap-2">
                                                     <button
                                                         onClick={() => updateQuantity(item.cartLineId, -1)}
@@ -892,98 +979,7 @@ export default function OrderOnline() {
             }
 
             {/* ===== MODIFIER SELECTION MODAL ===== */}
-            {modifierItem && (
-                <div
-                    className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center"
-                    role="dialog"
-                    aria-modal="true"
-                    aria-label={`Customize ${modifierItem.name}`}
-                >
-                    <div
-                        className="absolute inset-0 bg-[var(--color-dusty-plumb)]/50 backdrop-blur-sm"
-                        onClick={closeModifierSelection}
-                    />
-                    <div className="relative flex max-h-[90vh] w-full flex-col rounded-t-3xl bg-[var(--color-theme-cream)] shadow-2xl sm:max-w-lg sm:rounded-3xl">
-                        {/* Header */}
-                        <div className="flex shrink-0 items-center justify-between border-b border-[var(--color-copper-cup)]/15 px-4 py-4 sm:px-6">
-                            <div>
-                                <h2 className="font-serif text-xl font-medium">
-                                    Customize {modifierItem.name}
-                                </h2>
-                                <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
-                                    Base price ${Number(modifierItem.price).toFixed(2)}
-                                </p>
-                            </div>
-                            <button
-                                onClick={closeModifierSelection}
-                                aria-label="Close"
-                                className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10"
-                            >
-                                <X size={20} />
-                            </button>
-                        </div>
 
-                        {/* Groups */}
-                        <div className="flex-1 overflow-y-auto px-4 py-3 sm:px-6">
-                            {getItemModifierGroups(modifierItem).map((group) => (
-                                <div key={group.id} className="mb-4">
-                                    <div className="mb-2 flex items-center justify-between">
-                                        <p className="font-sans text-xs font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)]/70">
-                                            {group.name}
-                                        </p>
-                                        <span className="font-sans text-[10px] uppercase tracking-wider text-[var(--color-dusty-plumb)]/45">
-                                            {group.selection_type === "SINGLE" ? "Choose 1" : "Choose any"}
-                                        </span>
-                                    </div>
-                                    <div className="space-y-1.5">
-                                        {(group.modifiers || []).map((option) => {
-                                            const selected = (selectedModifiers[group.id] || []).some(
-                                                (s) => s.id === option.id
-                                            );
-                                            const price = Number(
-                                                option.price ??
-                                                option.price_money?.amount ??
-                                                option.amount ??
-                                                0
-                                            );
-                                            return (
-                                                <button
-                                                    key={option.id}
-                                                    type="button"
-                                                    onClick={() => toggleModifier(group, option)}
-                                                    className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-left transition-colors ${selected
-                                                        ? "border-[var(--color-copper-cup)] bg-[var(--color-copper-cup)]/10"
-                                                        : "border-[var(--color-copper-cup)]/20 hover:border-[var(--color-copper-cup)]/50"
-                                                        }`}
-                                                >
-                                                    <span className="font-sans text-sm text-[var(--color-dusty-plumb)]">
-                                                        {option.name}
-                                                    </span>
-                                                    {price > 0 && (
-                                                        <span className="font-serif text-sm text-[var(--color-copper-cup)]">
-                                                            +${price.toFixed(2)}
-                                                        </span>
-                                                    )}
-                                                </button>
-                                            );
-                                        })}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-
-                        {/* Footer */}
-                        <div className="shrink-0 border-t border-[var(--color-copper-cup)]/15 px-4 pb-5 pt-4 sm:px-6">
-                            <button
-                                onClick={confirmModifierSelection}
-                                className="flex w-full items-center justify-center gap-2 rounded-full bg-[var(--color-dusty-plumb)] px-6 py-3 font-sans text-sm font-bold uppercase tracking-wider text-[var(--color-theme-cream)] transition-all duration-300 hover:bg-[var(--color-copper-cup)]"
-                            >
-                                Add to order
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             {/* Spacer for mobile cart bar so footer isn't covered */}
             {totalItems > 0 && <div className="h-20 lg:hidden" />}
