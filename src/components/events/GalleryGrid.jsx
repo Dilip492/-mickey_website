@@ -47,53 +47,7 @@ export default function GalleryGrid({ items }) {
         ))}
       </div>
 
-      {/* Lightbox */}
-      <AnimatePresence>
-        {active && (
-          <motion.div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setActive(null)}
-          >
-            <div className="absolute inset-0 bg-roast/95 backdrop-blur-xl" />
 
-            <button
-              onClick={() => setActive(null)}
-              aria-label="Close"
-              className="absolute right-5 top-5 z-10 grid h-11 w-11 place-items-center rounded-full bg-cream-100/10 text-cream-50 backdrop-blur-md transition hover:bg-cream-100/20"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <motion.figure
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              transition={{ duration: 0.28 }}
-              className="relative z-10 max-h-[85vh] w-full max-w-5xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="overflow-hidden rounded-3xl shadow-[0_32px_80px_-24px_rgba(0,0,0,0.7)]">
-                <img
-                  src={active.src}
-                  alt={active.caption}
-                  className="max-h-[75vh] w-full object-contain"
-                />
-              </div>
-              <figcaption className="mt-5 text-center">
-                <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-mellow">
-                  {active.category}
-                </p>
-                <p className="mt-2 font-serif text-lg text-cream-50">
-                  {active.caption}
-                </p>
-              </figcaption>
-            </motion.figure>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }
