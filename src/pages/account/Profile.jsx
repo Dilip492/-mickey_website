@@ -24,7 +24,7 @@ export default function Profile() {
   const { user } = useAuthContext();
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: mockCustomer,
+    defaultValues: user,
   });
 
 
@@ -57,15 +57,15 @@ export default function Profile() {
         </div> */}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Input label="First Name" {...register("firstName")} error={errors.name?.message} />
-          <Input label="Last Name"  {...register("lastName")} error={errors.lastName?.message} />
+          <Input label="Full Name" {...register("firstName")} error={errors.name?.message} />
+          {/* <Input label="Last Name"  {...register("lastName")} error={errors.lastName?.message} /> */}
           <Input label="Email" type="email" {...register("email")} error={errors.email?.message} />
           <Input label="Phone" type="tel"   {...register("phone")} error={errors.phone?.message} />
-          <Input label="Birthday" type="date" {...register("birthday")} />
-          <Input label="Favourite Drink" {...register("favoriteDrink")} />
-          <div className="sm:col-span-2">
+          {/* <Input label="Birthday" type="date" {...register("birthday")} /> */}
+          {/* <Input label="Favourite Drink" {...register("favoriteDrink")} /> */}
+          {/* <div className="sm:col-span-2">
             <Input label="Preferred Location" {...register("preferredLocation")} />
-          </div>
+          </div> */}
         </div>
 
         <div className="flex flex-wrap items-center gap-3 pt-2">

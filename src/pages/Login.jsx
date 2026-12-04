@@ -1,10 +1,10 @@
 
 import { useState } from "react";
-import { Eye, EyeOff, ArrowRight, Coffee } from "lucide-react";
+import { Eye, EyeOff, ArrowRight, Coffee, Phone, Mail } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import logoWhite from "../assets/Mickey's_PrimaryLogo_White.svg"
 import logo from "../assets/Mickey's_PrimaryLogo.svg"
-import useAuth from "../hooks/useAuth";
+import useAuth, { useLoginOtp, useSendOtp } from "../hooks/useAuth";
 
 import toast from "react-hot-toast";
 function Login() {
@@ -18,14 +18,22 @@ function Login() {
     email: "",
     password: "",
   });
-  remember: false,
+  // remember: false,
 
 
-    console.log("form data", formData)
+  // console.log("form data", formData)
   // Form state
   const [loading, setLoading] = useState(false);
 
   const [error, setError] = useState("");
+
+  const [loginMethod, setLoginMethod] = useState("phone");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otp, setOtp] = useState("");
+
+  const sendOtpMutation = useSendOtp();
+  const loginOtpMutation = useLoginOtp();
+
 
   const navigate = useNavigate();
 
@@ -115,6 +123,82 @@ function Login() {
   };
 
 
+  const handleSubmitphone = async (e) => {
+    e.preventDefault();
+
+    if (loginMethod === "phone") {
+      const phone = formData.phone.trim();
+
+      if (!/^[6-9]\d{9}$/.test(phone)) {
+        setError("Please enter a valid 10-digit mobile number.");
+        toast.warning("Please enter a valid 10-digit mobile number.");
+        return;
+      }
+
+      try {
+        setError("");
+
+        const response = await sendOtpMutation.mutateAsync({
+          phone: phone,
+        });
+
+        setOtpSent(true);
+
+        toast.success("OTP Send Successfully")
+
+        console.log("OTP Response:", response);
+
+      } catch (error) {
+        setError(
+          error?.response?.data?.message ||
+          "Unable to send OTP. Please try again."
+        );
+        console.log("error", error);
+        toast.error(error.message);
+      }
+
+      return;
+    }
+
+    // Keep your existing email/password login logic here.
+  };
+
+  const handleVerifyOtp = async (e) => {
+    e.preventDefault();
+
+    if (!otp.trim()) {
+      setError("Please enter the OTP.");
+      return;
+    }
+
+    try {
+      setError("");
+
+      const response = await loginOtpMutation.mutateAsync({
+        phone: formData.phone,
+        otp: otp,
+      });
+
+      if (response.success) {
+        toast.success("Login sucessful");
+        navigate('/my-mickeys')
+
+      }
+
+      console.log("Login successful:", response);
+
+      // Handle authentication here:
+      // Save token / update AuthContext / navigate to account page.
+
+    } catch (error) {
+      setError(
+        error?.response?.data?.message ||
+        "Invalid OTP. Please try again."
+      );
+    }
+  };
+
+
 
   return (
     <main className="min-h-screen bg-cream-50 text-roast">
@@ -176,6 +260,7 @@ function Login() {
         </div>
 
 
+
         {/* RIGHT - LOGIN */}
         <div className="flex bg-theme-cream items-center justify-center px-6 py-12 sm:px-10 lg:px-16">
 
@@ -211,10 +296,107 @@ function Login() {
             </div>
 
 
-            {/* Form */}
-            <form className="space-y-5">
+            {!otpSent ? (
 
-              {/* Email */}
+              <form onSubmit={handleSubmitphone} className="space-y-5">
+
+                <div>
+                  <label className="mb-2 block font-sans text-xs font-bold uppercase tracking-wider text-roast/70">
+                    Mobile Number
+                  </label>
+
+                  <div className="flex h-14 w-full overflow-hidden rounded-xl border border-roast/15 bg-white focus-within:border-terracotta focus-within:ring-2 focus-within:ring-terracotta/10">
+
+                    <span className="flex items-center border-r border-roast/15 px-5 font-sans text-sm font-semibold text-roast/70">
+                      +91
+                    </span>
+
+                    <input
+                      type="tel"
+                      name="phone"
+                      placeholder="Enter your mobile number"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      disabled={sendOtpMutation.isPending}
+                      maxLength={10}
+                      className="h-full w-full bg-transparent px-5 font-sans text-sm outline-none placeholder:text-roast/30"
+                    />
+
+                  </div>
+                </div>
+
+                {error && (
+                  <p className="font-sans text-sm text-red-600">{error}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={sendOtpMutation.isPending}
+                  className="group flex h-14 w-full items-center justify-center gap-2 rounded-full bg-terracotta font-sans text-sm font-bold text-white transition hover:bg-terracotta-dark disabled:opacity-70"
+                >
+                  {sendOtpMutation.isPending ? "Sending OTP..." : "Continue with Phone"}
+
+                  {!sendOtpMutation.isPending && <ArrowRight size={17} />}
+                </button>
+
+              </form>
+
+            ) : (
+
+              <form onSubmit={handleVerifyOtp} className="space-y-5">
+
+                <div>
+                  <label className="mb-2 block font-sans text-xs font-bold uppercase tracking-wider text-roast/70">
+                    Enter OTP
+                  </label>
+
+                  <input
+                    type="text"
+                    name="otp"
+                    placeholder="Enter 6-digit OTP"
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    maxLength={6}
+                    disabled={loginOtpMutation.isPending}
+                    className="h-14 w-full rounded-xl border border-roast/15 bg-white px-5 font-sans text-sm outline-none transition placeholder:text-roast/30 focus:border-terracotta focus:ring-2 focus:ring-terracotta/10"
+                  />
+                </div>
+
+                {error && (
+                  <p className="font-sans text-sm text-red-600">{error}</p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={loginOtpMutation.isPending}
+                  className="group flex h-14 w-full items-center justify-center gap-2 rounded-full bg-terracotta font-sans text-sm font-bold text-white transition hover:bg-terracotta-dark disabled:opacity-70"
+                >
+                  {loginOtpMutation.isPending ? "Verifying..." : "Verify & Login"}
+
+                  {!loginOtpMutation.isPending && <ArrowRight size={17} />}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOtpSent(false);
+                    setOtp("");
+                    setError("");
+                  }}
+                  className="w-full text-center font-sans text-sm font-semibold text-terracotta hover:text-terracotta-dark"
+                >
+                  Change mobile number
+                </button>
+
+              </form>
+
+            )}
+
+
+            {/* Form */}
+            {/* Email */}
+            {/* <form className="space-y-5">
+
               <div>
                 <label className="mb-2 block font-sans text-xs font-bold uppercase tracking-wider text-roast/70">
                   Email address
@@ -248,7 +430,7 @@ function Login() {
               </div>
 
 
-              {/* Password */}
+
               <div>
                 <div className="mb-2 flex items-center justify-between">
 
@@ -310,7 +492,7 @@ function Login() {
               </div>
 
 
-              {/* Remember */}
+
               <label className="flex cursor-pointer items-center gap-3">
 
                 <input
@@ -328,11 +510,9 @@ function Login() {
 
               </label>
 
-              {/* Error */}
               {error && (<p className="font-sans text-sm text-red-600"> {error} </p>)}
 
 
-              {/* Submit */}
               <button
                 onClick={handleSubmit}
                 type="submit"
@@ -384,7 +564,7 @@ function Login() {
                 )}
               </button>
 
-            </form>
+            </form> */}
 
 
             {/* Register */}
@@ -401,6 +581,8 @@ function Login() {
           </div>
 
         </div>
+
+
 
       </div>
 

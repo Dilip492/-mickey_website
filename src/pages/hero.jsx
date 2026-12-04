@@ -34,7 +34,7 @@ const Hero = () => {
         
       
 
-        {/* <InstagramSection /> */}
+        <InstagramSection />
 
         {/* <LocationMap/> */}
 

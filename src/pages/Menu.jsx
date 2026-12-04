@@ -24,6 +24,7 @@ import Footer from "../components/footer";
 import menuImg from "../assets/img12.jpg";
 import menuImg1 from "../assets/img18.jpg";
 import { useCatalog } from "../hooks/useSquare";
+import { useNavigate } from "react-router-dom";
 
 const ALL = "all";
 const FEATURED_COUNT = 4;
@@ -186,6 +187,14 @@ const MenuCardSkeleton = () => (
 );
 
 function ProductCard({ item }) {
+
+  const navigate = useNavigate();
+
+  const handleOrderClick = () => {
+    navigate(
+      `/order-online?search=${encodeURIComponent(item.name)}`
+    );
+  }
   return (
     <article className="group min-w-0">
       <div className="relative overflow-hidden bg-[#E7B25A]/10">
@@ -196,12 +205,14 @@ function ProductCard({ item }) {
           className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
         />
 
-        <span
+        <button
+        onClick={handleOrderClick}
+          aria-label={`Order ${item.name}`}
           aria-hidden="true"
-          className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#E7B25A] text-[#441D28] transition-transform duration-300 group-hover:translate-x-0.5"
+          className="absolute bottom-3 right-3 cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-[#E7B25A] text-[#441D28] transition-transform duration-300 group-hover:translate-x-0.5"
         >
           <ChevronRight size={16} strokeWidth={2} />
-        </span>
+        </button>
       </div>
 
       <div className="pt-4">

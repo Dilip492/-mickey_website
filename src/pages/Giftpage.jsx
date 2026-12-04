@@ -81,28 +81,28 @@ const Giftpage = () => {
                     <div>
                         <span className="mb-5 inline-flex items-center gap-2 font-gotham text-[10px] uppercase tracking-[0.25em] text-[#E7B25A]">
                             <Gift size={14} />
-                            A little something special
+                             something special
                         </span>
 
                         <h1 className="font-larosa text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
-                            Give the gift
+                            A Little
                             <br />
-                            of good
+                            Mickey’s Goes a 
                             <br />
-                            <span className="text-[#E7B25A]">company.</span>
+                            <span className="text-[#E7B25A]">Long Way.</span>
                         </h1>
 
+                        {/* A Little Mickey’s Goes a Long Way */}
+
                         <p className="mt-6 max-w-md font-gotham text-sm leading-7 text-[#F1DBC2]/75 sm:text-base">
-                            A coffee on a slow morning, lunch with a friend,
-                            or an evening worth staying for. Give someone
-                            a little Mickey's magic.
+                            For coffee dates, sweet treats, leisurely lunches and evenings together, give someone a reason to meet at Mickey’s
                         </p>
 
                         <a
                             href="#gift-selection"
                             className="mt-8 inline-flex min-h-[52px] items-center gap-3 border border-[#E7B25A] bg-[#E7B25A] px-7 font-gotham text-xs font-medium text-[#441D28] transition-all duration-300 hover:bg-transparent hover:text-[#E7B25A]"
                         >
-                            Choose a gift card
+                            Explore a gift card
                             <ArrowRight size={16} />
                         </a>
                     </div>

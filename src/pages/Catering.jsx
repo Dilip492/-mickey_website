@@ -48,27 +48,27 @@ const serviceOptions = [
 const cateringHighlights = [
   {
     number: "01",
-    title: "Corporate Catering",
+    title: "Make Work Gatherings Worth Gathering For",
     description:
-      "Make your next meeting, team lunch or company celebration something to look forward to. Choose from baked goods, desserts, sandwiches and lunch options, or discuss a customized buffet menu for your group.",
+      "From team lunches and client meetings to company celebrations, explore bakery selections, desserts, lunch options and custom buffet menus to suit the occasion.",
     icon: Building2,
-    tag: "Meetings, lunches & teams",
+    tag: "Corporate Catering",
   },
   {
     number: "02",
-    title: "Wedding Catering",
+    title: "A Sweet Touch. A Complete Celebration.",
     description:
-      "From dessert selections and dessert tables to complete wedding buffets, we can help bring your plans together. Mickey’s provides desserts and bakery offerings, while Drayton Chop House can prepare savoury food and customized buffet menus.",
+      "Choose from Mickey’s desserts and bakery offerings for your special day, or discuss a complete custom wedding buffet. Drayton Chop House can prepare savoury food and buffet menus, paired with desserts from Mickey’s.",
     icon: Heart,
-    tag: "Desserts to buffet menus",
+    tag: "Wedding Catering",
   },
   {
     number: "03",
-    title: "Celebrations & Special Events",
+    title: "Every Occasion Deserves Something Special",
     description:
-      "Birthdays, anniversaries, showers, graduations, family gatherings and other occasions: choose desserts, bakery, lunch catering or discuss a full customized meal.",
+      "Birthdays, anniversaries, showers, graduations and family gatherings — from dessert tables to customized meals, we’ll help you find the right fit.",
     icon: CakeSlice,
-    tag: "Made for your occasion",
+    tag: "Special Celebrations",
   },
 ];
 
@@ -240,26 +240,26 @@ export default function Catering() {
             transition={{ duration: 0.7 }}
           >
             <div className="mb-7 flex items-center gap-3">
-              <span className="h-px w-10 bg-mellow" />
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-mellow">
+              <span className="h-px w-10 bg-mellow-yellow" />
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-mellow-yellow">
                 Mickey’s Café & Lounge
               </p>
             </div>
 
-            <h1 className="max-w-3xl  text-5xl font-medium leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
-              Your Event.
+            <h1 className="max-w-3xl text-5xl font-medium leading-[1.08] tracking-tight sm:text-6xl lg:text-7xl">
+              Make It a
               <br />
-              <span className="text-mellow-yellow">Your Menu.</span>
+              <span className="text-mellow-yellow">Mickey’s</span>
               <br />
-              Our Pleasure.
+              Occasion.
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-8 text-cream-100/80 sm:text-lg">
-              From corporate gatherings and office lunches to weddings and
-              special celebrations, Mickey’s Café & Lounge brings fresh
-              desserts, bakery favourites and tailored catering to your event.
-              We primarily cater off-site, with menus designed around your
-              occasion, preferences and budget.
+              From corporate lunches and business events to weddings and private
+              celebrations, Mickey’s brings customized off-site catering to your
+              occasion. Enjoy freshly prepared desserts, bakery selections and
+              tailored food menus, with full buffet options available through
+              our collaboration with Drayton Chop House.
             </p>
 
             <div className="mt-9 flex flex-wrap gap-4">
@@ -504,14 +504,13 @@ export default function Catering() {
             </p>
 
             <h2 className="mt-5 font-serif text-4xl font-medium leading-tight sm:text-5xl">
-              Made for your
-              <span className="text-terracotta"> occasion.</span>
+              Made for
+              <span className="text-terracotta"> Your Event.</span>
             </h2>
 
             <p className="mt-6 text-base leading-8 text-roast/70">
-              No two events are exactly alike. Share your event date, location,
-              guest count, food preferences and budget, and we’ll work with
-              you to create a menu suited to your celebration.
+              No two events are alike. Share your event details and we’ll work
+              with you to explore a menu that suits your needs.
             </p>
 
             <p className="mt-4 text-base leading-8 text-roast/70">

@@ -14,7 +14,7 @@ import {
 } from "../../data/mockdata.js";
 import { greetingForHour } from "../../lib/utils.js";
 import { useAuthContext } from "../../context/AuthContext.jsx";
-import { useOrders } from "../../hooks/useOrders.js";
+import { useLoyalty, useOrders } from "../../hooks/useOrders.js";
 
 function ViewAll({ to }) {
   return (
@@ -35,9 +35,13 @@ export default function Dashboard() {
 
   const id = user.id;
 
+  const { data: Getorder, isLoading } = useOrders(id);
   console.log("id", id)
 
-  const { data: Getorder, isLoading } = useOrders(id);
+
+  const { data: loyalty } = useLoyalty(id);
+
+
 
   const order = Getorder?.data
   console.log("checking user", user);
@@ -61,18 +65,18 @@ export default function Dashboard() {
       </header>
 
       {/* Loyalty hero */}
-      <LoyaltyCard loyalty={mockLoyalty} />
+      <LoyaltyCard loyalty={loyalty?.data} />
 
       {/* Quick actions */}
-      <section>
+      {/* <section>
         <SectionHeading eyebrow="Quick Actions" title="What would you like today?" />
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <QuickAction icon={Coffee} title="Order Again" text="Your favourites, ready in a tap." cta="Order Now" to="/my-mickeys/orders" />
           <QuickAction icon={Gift} title="Rewards" text="You have 2 rewards available." cta="View Rewards" to="/my-mickeys/rewards" />
-          {/* <QuickAction icon={Heart}      title="Favorites"   text="Your favourite Mickey's picks."   cta="View Favorites" to="/my-mickeys/favorites" /> */}
-          {/* <QuickAction icon={CreditCard} title="Gift Cards"  text="Check your gift card balances."   cta="View Cards"     to="/my-mickeys/gift-cards" /> */}
+           <QuickAction icon={Heart}      title="Favorites"   text="Your favourite Mickey's picks."   cta="View Favorites" to="/my-mickeys/favorites" /> 
+           <QuickAction icon={CreditCard} title="Gift Cards"  text="Check your gift card balances."   cta="View Cards"     to="/my-mickeys/gift-cards" /> 
         </div>
-      </section>
+      </section> */}
 
       {/* Recent order */}
       <section>
@@ -81,12 +85,11 @@ export default function Dashboard() {
           title="Last time at Mickey's"
           action={<ViewAll to="/my-mickeys/orders" />}
         />
-        {/* <OrderCard order={order[0]} /> */}
         {order && order.length > 0 && <OrderCard order={order[0]} />}
       </section>
 
       {/* Favorites */}
-      <section>
+      {/* <section>
         <SectionHeading
           eyebrow="Your Favourites"
           title="Picks you'll love again"
@@ -95,10 +98,10 @@ export default function Dashboard() {
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           {mockFavorites.slice(0, 4).map((f) => <FavoriteItemCard key={f.id} item={f} />)}
         </div>
-      </section>
+      </section> */}
 
       {/* Rewards */}
-      <section>
+      {/* <section>
         <SectionHeading
           eyebrow="Your Rewards"
           title="Ready when you are"
@@ -109,10 +112,10 @@ export default function Dashboard() {
             <RewardCard key={r.id} reward={r} userPoints={mockLoyalty.points} />
           ))}
         </div>
-      </section>
+      </section> */}
 
       {/* Events */}
-      <section>
+      {/* <section>
         <SectionHeading
           eyebrow="What's Happening"
           title="At Mickey's this week"
@@ -121,10 +124,10 @@ export default function Dashboard() {
         <div className="grid gap-4 sm:grid-cols-2">
           {mockEvents.slice(0, 2).map((e) => <EventCard key={e.id} event={e} />)}
         </div>
-      </section>
+      </section> */}
 
       {/* Offers */}
-      <section>
+      {/* <section>
         <SectionHeading
           eyebrow="Just For You"
           title="Personalized offers"
@@ -133,7 +136,9 @@ export default function Dashboard() {
         <div className="grid gap-4 sm:grid-cols-2">
           {mockOffers.slice(0, 2).map((o) => <OfferCard key={o.id} offer={o} />)}
         </div>
-      </section>
+      </section> */}
+
+
     </div>
   );
 }

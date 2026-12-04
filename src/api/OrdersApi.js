@@ -6,3 +6,8 @@ export const getOrders = async (id) => {
     // console.log("response", response.data);
     return response.data
 }
+
+export const getLoyalty = async (id) => {
+    const response = await api.get(`api/v1/loyalty/balance?user_id=${id}`);
+    return response.data;
+}

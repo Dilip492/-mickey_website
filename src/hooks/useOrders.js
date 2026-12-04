@@ -1,5 +1,5 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { getOrders } from "../api/OrdersApi";
+import { getLoyalty, getOrders } from "../api/OrdersApi";
 
 export const useOrders = (id) => {
     return useQuery({
@@ -7,6 +7,14 @@ export const useOrders = (id) => {
         queryFn: () => getOrders(id),
         enabled: !!id
     });
+}
+
+export const useLoyalty = (id) => {
+    return useQuery({
+        queryKey: ["loyalty", id],
+        queryFn: () => getLoyalty(id),
+        enabled: !!id
+    })
 }
 
 

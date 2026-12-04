@@ -14,6 +14,16 @@ export const RegisterApi = async (data) => {
     return response.data;
 }
 
+export const SendOtpApi = async (data) => {
+    const response = await api.post("/api/user/send-otp", data);
+    return response.data;
+}
+
+export const LoginOtpApi = async (data) => {
+    const response = await api.post("/api/user/login-otp", data);
+    return response.data;
+}
+
 
 export const ProfileApi = async () => {
     const response = await api.get("/api/user/profile");

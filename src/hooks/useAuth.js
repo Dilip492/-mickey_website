@@ -1,6 +1,6 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 
-import { loginApi, RegisterApi } from "../api/authapi";
+import { loginApi, LoginOtpApi, RegisterApi, SendOtpApi } from "../api/authapi";
 import { useAuthContext } from "../context/AuthContext";
 
 
@@ -104,6 +104,40 @@ const useAuth = () => {
 
 
 }
+
+
+export const useSendOtp = () => {
+    return useMutation({
+        mutationFn: SendOtpApi,
+    });
+};
+
+export const useLoginOtp = () => {
+    const { setUser } = useAuthContext(); // If using AuthContext
+    return useMutation({
+        mutationFn: LoginOtpApi,
+        onSuccess: (data) => {
+
+            // if (data?.success && data?.user) {
+            //     setUser(data.user);
+            // }
+
+
+            if (data?.success && data?.user) {
+                localStorage.setItem("token", data.token);
+                setUser(data.user);
+            }
+            // console.log("Login Success", data);
+            // authStore.setUser(data.user);
+
+            // setUser(data.user);
+            // localStorage.setItem("token", data.token);
+        },
+        onError: (error) => {
+            // console.log("Login Error", error.response?.data);
+        }
+    });
+};
 
 
 

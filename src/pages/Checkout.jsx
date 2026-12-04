@@ -8,12 +8,15 @@ import Header from "../components/Header";
 import { useAuthContext } from "../context/AuthContext";
 import { Coffee, Check } from "lucide-react";
 import img from "../assets/Mickey's_Icon.svg"
+import { useNavigate } from "react-router-dom";
 
 const Checkout = ({ cart,
     onPaymentTokenized,
     onPaymentComplete, }) => {
 
     const { user } = useAuthContext();
+
+   const navigate = useNavigate();
 
     const [customerInfo, setCustomerInfo] = useState({
         name: "",
@@ -292,15 +295,23 @@ const Checkout = ({ cart,
                                     key={item.id}
                                     className="flex justify-between gap-3 text-sm"
                                 >
-                                    <div>
-                                        <p className="font-semibold text-[#441D28]">
-                                            {item.name}
-                                        </p>
-                                        <p className="text-gray-500">
-                                            Qty: {item.quantity}
-                                        </p>
-                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <img
+                                            src={item.image}
+                                            alt={item.name}
+                                            className="h-14 w-14 rounded-xl object-cover"
+                                        />
 
+                                        <div className="min-w-0 flex-1">
+                                            <p className="font-semibold text-[#441D28]">
+                                                {item.name}
+                                            </p>
+                                            <p className="text-xs text-gray-500">
+                                                Qty: {item.quantity}
+                                            </p>
+                                        </div>
+
+                                    </div>
                                     <p className="font-semibold text-[#441D28]">
                                         ${(Number(item.price) * Number(item.quantity)).toFixed(2)}
                                     </p>

@@ -14,12 +14,14 @@ import {
     Clock,
     MapPin,
     Utensils,
-    CakeSlice
+    CakeSlice,
+    ArrowLeft
 } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/footer";
 import { useCatalog, useCheckout, useCheckoutPay } from "../hooks/useSquare";
 import Checkout from "./Checkout";
+import { useSearchParams } from "react-router-dom";
 
 
 /* =========================================
@@ -81,7 +83,31 @@ const ProductSkeleton = () => (
 
 export default function OrderOnline() {
     const [activeCategory, setActiveCategory] = useState("all");
-    const [searchQuery, setSearchQuery] = useState("");
+    // const [searchQuery, setSearchQuery] = useState("");
+
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const searchQuery = searchParams.get("search") || "";
+
+    const handleSearchChange = (value) => {
+        setSearchParams((prev) => {
+            const params = new URLSearchParams(prev);
+
+            if (value.trim()) {
+                params.set("search", value);
+            } else {
+                params.delete("search");
+            }
+
+            return params;
+        });
+
+        setActiveCategory("all");
+    };
+
+    // console.log("params", searchParams.get("search"));
+
+
     const [cart, setCart] = useState(() => {
         try {
             const savedCart = localStorage.getItem("mickeys_cart");
@@ -508,7 +534,7 @@ export default function OrderOnline() {
                                     type="text"
                                     placeholder="Search the menu…"
                                     value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onChange={(e) => handleSearchChange(e.target.value)}
                                     className="w-full rounded-full border border-[var(--color-copper-cup)]/20 bg-[var(--color-theme-cream)]/40 py-2.5 pl-10 pr-4 font-sans text-sm text-[var(--color-dusty-plumb)] placeholder:text-[var(--color-dusty-plumb)]/35 transition-colors duration-200 focus:border-[var(--color-copper-cup)] focus:outline-none focus:ring-4 focus:ring-[var(--color-copper-cup)]/10 sm:py-3 sm:pl-11"
                                 />
                             </div>
@@ -989,10 +1015,16 @@ export default function OrderOnline() {
                     <Header />
                     <div className="mx-auto max-w-7xl px-5 py-8">
                         <button
+                            type="button"
                             onClick={() => setCheckoutOpen(false)}
-                            className="mb-8 font-semibold text-[#441D28]"
+                            className="group mb-8 inline-flex cursor-pointer items-center gap-3 rounded-full border border-[#9B562E]/20 bg-[#FFFaf5] px-5 py-3 text-sm font-semibold text-[#441D28] shadow-sm transition-all duration-300 hover:border-[#9B562E] hover:bg-[#441D28] hover:text-[#F1DBC2]"
                         >
-                            ← Back to Order
+                            <ArrowLeft
+                                size={17}
+                                strokeWidth={1.8}
+                                className="transition-transform duration-300 group-hover:-translate-x-1"
+                            />
+                            <span>Back to Menu</span>
                         </button>
 
                         <Checkout
@@ -1005,6 +1037,7 @@ export default function OrderOnline() {
                             }}
                         />
                     </div>
+                    <Footer />
                 </div>
             )}
 
