@@ -379,8 +379,7 @@ export default function Menu() {
       image:
         item.image_url ||
         item.image ||
-        item.imageUrl ||
-        menuImg,
+        item.imageUrl || " ",
       modifiers: item.modifiers || [],
     };
   });

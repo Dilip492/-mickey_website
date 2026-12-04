@@ -274,8 +274,7 @@ export default function OrderOnline() {
             image:
                 item.image_url ||
                 item.image ||
-                item.imageUrl ||
-                menuImg,
+                item.imageUrl || " ",
             tags: item.tags || [],
             // Preserve the modifier group IDs assigned in Square
             modifier_list_ids: item.modifier_list_ids || [],

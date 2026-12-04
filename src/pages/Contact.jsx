@@ -12,6 +12,8 @@ import Footer from "../components/footer";
 import Header from "../components/Header";
 import { contactApi } from "../api/contactApi";
 import toast from "react-hot-toast";
+import { useOpeningHours } from "../hooks/useWebsite";
+import { formatTime } from "../lib/utils";
 
 /* =========================================
    HERO
@@ -39,6 +41,13 @@ function ContactHero() {
 
 
 function ContactDetails() {
+
+
+    const { data: openinghours, isLoading: openingHoursLoading } = useOpeningHours();
+
+    console.log("openinghours contact", openinghours?.data);
+
+    const hours = openinghours?.data;
     const details = [
         {
             icon: MapPin,
@@ -71,7 +80,7 @@ function ContactDetails() {
                     href="mailto:info@themickeyscafe.ca"
                     className="transition-colors duration-200 hover:text-[var(--color-copper-cup)]"
                 >
-                   info@themickeyscafe.ca
+                    info@themickeyscafe.ca
                 </a>
             ),
         },
@@ -80,18 +89,12 @@ function ContactDetails() {
             label: "Hours",
             value: (
                 <ul className="space-y-1">
-                    <li className="flex justify-between gap-8">
-                        <span>Mon – Thu</span>
-                        <span className="text-[var(--color-dusty-plumb)]/55">8:00 A.M – 9:00 P.M</span>
-                    </li>
-                    <li className="flex justify-between gap-8">
-                        <span>Fri – Sat</span>
-                        <span className="text-[var(--color-dusty-plumb)]/55">8:00 A.M – 10:00 P.M</span>
-                    </li>
-                    <li className="flex justify-between gap-8">
-                        <span>Sunday</span>
-                        <span className="text-[var(--color-dusty-plumb)]/55">8:00 A.M – 8:00 P.M</span>
-                    </li>
+                    {hours?.map((hour) => (
+                        <li key={hour.id} className="flex justify-between gap-8">
+                            <span>{hour.label}</span>
+                            <span className="text-[var(--color-dusty-plumb)]/55">{formatTime(hour.opening_time)} – {formatTime(hour.closing_time)}</span>
+                        </li>)
+                    )}
                 </ul>
             ),
         },
@@ -130,6 +133,8 @@ function ContactForm() {
         subject: "General enquiry",
         message: "",
     });
+
+
 
     const handleChange = (e) => {
         setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -303,13 +308,12 @@ function ContactForm() {
             px-7 py-3.5 font-sans text-sm font-bold
             transition-all duration-300 focus:outline-none focus-visible:ring-4
             focus-visible:ring-[var(--color-mellow-yellow)]/40
-            ${
-                status === "sent"
-                    ? "bg-[var(--color-copper-cup)] text-[var(--color-theme-cream)]"
-                    : status === "sending"
-                    ? "cursor-wait bg-[var(--color-copper-cup)]/70 text-[var(--color-theme-cream)]"
-                    : "bg-[var(--color-dusty-plumb)] text-[var(--color-theme-cream)] hover:bg-[var(--color-copper-cup)] hover:shadow-lg"
-            }
+            ${status === "sent"
+                            ? "bg-[var(--color-copper-cup)] text-[var(--color-theme-cream)]"
+                            : status === "sending"
+                                ? "cursor-wait bg-[var(--color-copper-cup)]/70 text-[var(--color-theme-cream)]"
+                                : "bg-[var(--color-dusty-plumb)] text-[var(--color-theme-cream)] hover:bg-[var(--color-copper-cup)] hover:shadow-lg"
+                        }
           `}
                 >
                     {status === "sent" ? (
@@ -425,7 +429,7 @@ export default function Contact() {
                 </div>
             </section>
 
-            <MapSection/>
+            <MapSection />
 
             <Footer />
         </main>
