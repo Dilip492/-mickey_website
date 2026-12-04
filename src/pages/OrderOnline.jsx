@@ -15,7 +15,9 @@ import {
     MapPin,
     Utensils,
     CakeSlice,
-    ArrowLeft
+    ArrowLeft,
+
+    CheckCircle2,
 } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/footer";
@@ -86,6 +88,8 @@ export default function OrderOnline() {
     // const [searchQuery, setSearchQuery] = useState("");
 
     const [searchParams, setSearchParams] = useSearchParams();
+
+    const [toast, setToast] = useState(null);
 
     const searchQuery = searchParams.get("search") || "";
 
@@ -321,7 +325,22 @@ export default function OrderOnline() {
                     quantity: 1,
                 },
             ];
+
+
         });
+
+        // Show success notification
+        setToast({
+            id: Date.now(),
+            name: item.name,
+            image: item.image,
+        });
+
+        // Automatically hide toast
+        setTimeout(() => {
+            setToast(null);
+        }, 2500);
+
     };
 
     const removeFromCart = (lineId) => {
@@ -1004,6 +1023,86 @@ export default function OrderOnline() {
                 )
             }
 
+            {/* ===== ADD TO CART TOAST ===== */}
+            {/* ===== PREMIUM CART TOAST ===== */}
+            <div
+                className={`fixed right-4 top-24 z-[200] w-[calc(100%-2rem)] max-w-[360px] transition-all duration-500 ease-out ${toast
+                        ? "translate-x-0 opacity-100"
+                        : "translate-x-8 pointer-events-none opacity-0"
+                    }`}
+            >
+                {toast && (
+                    <div className="overflow-hidden rounded-2xl bg-[#441D28] shadow-2xl shadow-[#441D28]/25">
+
+                        {/* Top section */}
+                        <div className="flex items-center justify-between px-4 pt-4">
+                            <div className="flex items-center gap-2">
+                                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#9B562E]">
+                                    <CheckCircle2 size={14} className="text-[#F1DBC2]" />
+                                </span>
+
+                                <span className="font-sans text-[9px] font-bold uppercase tracking-[0.2em] text-[#E7B25A]">
+                                    Added to your order
+                                </span>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setToast(null)}
+                                className="text-[#F1DBC2]/50 transition-colors hover:text-[#F1DBC2]"
+                                aria-label="Close notification"
+                            >
+                                <X size={17} />
+                            </button>
+                        </div>
+
+                        {/* Product details */}
+                        <div className="flex items-center gap-3 px-4 py-4">
+                            <div className="h-[62px] w-[62px] shrink-0 overflow-hidden rounded-xl border border-[#F1DBC2]/15">
+                                <img
+                                    src={toast.image}
+                                    alt={toast.name}
+                                    className="h-full w-full object-cover"
+                                />
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                                <h4 className="truncate font-serif text-lg text-[#F1DBC2]">
+                                    {toast.name}
+                                </h4>
+
+                                <p className="mt-1 font-sans text-[11px] text-[#F1DBC2]/55">
+                                    Freshly added to your bag
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Bottom action */}
+                        <div className="flex items-center justify-between border-t border-[#F1DBC2]/15 px-4 py-3">
+                            <span className="font-sans text-[10px] text-[#F1DBC2]/55">
+                                Your order is getting better.
+                            </span>
+
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setToast(null);
+                                    setCartOpen(true);
+                                }}
+                                className="flex items-center gap-1.5 font-sans text-[10px] font-bold uppercase tracking-widest text-[#E7B25A] transition-all hover:gap-2.5"
+                            >
+                                View bag
+                                <ArrowRight size={13} />
+                            </button>
+                        </div>
+
+                        {/* Auto-dismiss progress */}
+                        <div className="h-[3px] w-full bg-[#F1DBC2]/10">
+                            <div className="toast-progress h-full bg-[#E7B25A]" />
+                        </div>
+                    </div>
+                )}
+            </div>
             {/* ===== MODIFIER SELECTION MODAL ===== */}
 
 
