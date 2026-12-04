@@ -308,7 +308,7 @@ function Login() {
                   <div className="flex h-14 w-full overflow-hidden rounded-xl border border-roast/15 bg-white focus-within:border-terracotta focus-within:ring-2 focus-within:ring-terracotta/10">
 
                     <span className="flex items-center border-r border-roast/15 px-5 font-sans text-sm font-semibold text-roast/70">
-                      +91
+                      +1
                     </span>
 
                     <input

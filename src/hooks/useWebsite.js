@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getCareer, getEvents, getGallery, getGalleryCategory, getInsta, SendCateringEnquiry, SendJob } from "../api/websiteApi";
+import { getCareer, getEvents, getGallery, getGalleryCategory, getInsta, getOpeningHours, SendCateringEnquiry, SendJob } from "../api/websiteApi";
 
 
 export const useEvents = () => {
@@ -79,5 +79,13 @@ export const useCareerSend = () => {
         onError: (error) => {
             console.error("Failed to submit job enquiry:", error)
         },
+    })
+}
+
+
+export const useOpeningHours = () => {
+    return useQuery({
+        queryKey: ["opening-hours"],
+        queryFn: getOpeningHours
     })
 }

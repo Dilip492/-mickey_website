@@ -23,6 +23,8 @@ import photo6 from "../assets/img20.jpg"
 import photo7 from "../assets/img27.jpg"
 import photo8 from "../assets/img22.jpg"
 import { useCatalog } from '../hooks/useSquare'
+import { useOpeningHours } from '../hooks/useWebsite'
+import { formatTime } from '../lib/utils'
 
 
 // ============================================================
@@ -146,12 +148,17 @@ function Eyebrow({ children, light = false, centered = false }) {
 const FinalPagefinal = () => {
 
     const { data: catalog, isLoading, isError } = useCatalog();
+    const { data: openinghours , isLoading:openingHoursLoading } = useOpeningHours();
+
+    console.log("openinghours", openinghours?.data);
+
+    const hours = openinghours?.data;
 
     const squareCatalog = catalog?.data;
 
     const squareCategories = squareCatalog?.categories || [];
     const squareItems = squareCatalog?.items || [];
-    console.log("items", squareItems);
+    console.log("items from final page", squareItems);
 
     const marqueeWords = ['Coffee', 'Bakery', 'Cocktails', 'Good company', 'Brunch', 'Desserts', 'Long evenings', 'Kitchener']
     const items = [...marqueeWords, ...marqueeWords]
@@ -438,7 +445,7 @@ const FinalPagefinal = () => {
                         <p className="mx-auto mt-6 max-w-xl font-montserrat text-sm leading-7 text-[var(--color-dusty-plumb)]/85 sm:text-base">
                             Planning a corporate gathering, wedding or celebration? Explore custom off-site catering, from desserts and bakery favourites to tailored buffets prepared in collaboration with Drayton Chop House.
                         </p>
-                    </Reveal> 
+                    </Reveal>
 
                     <div className="mt-16 space-y-16 lg:mt-20 lg:space-y-24">
                         {[
@@ -558,13 +565,27 @@ const FinalPagefinal = () => {
                                 icon: Clock3,
                                 title: 'Opening hours',
                                 body: (
-                                    <>
-                                        Monday–Thursday: 8:00 AM–9:00 PM
-                                        <br />
-                                        Friday–Saturday: 8:00 AM–10:00 PM
-                                        <br />
-                                        Sunday: 8:00 AM–8:00 PM
-                                    </>
+                                    // <>
+                                    //     Monday–Thursday: 8:00 AM–9:00 PM
+                                    //     <br />
+                                    //     Friday–Saturday: 8:00 AM–10:00 PM
+                                    //     <br />
+                                    //     Sunday: 8:00 AM–8:00 PM
+                                    // </>
+                                    <div className="space-y-1">
+                                        {openingHoursLoading ? (
+                                            <p>Loading opening hours...</p>
+                                        ) : hours.length > 0 ? (
+                                            hours.map((hour) => (
+                                                <p key={hour.id}>
+                                                    {hour.label}: {formatTime(hour.opening_time)} –{' '}
+                                                    {formatTime(hour.closing_time)}
+                                                </p>
+                                            ))
+                                        ) : (
+                                            <p>Opening hours are currently unavailable.</p>
+                                        )}
+                                    </div>
                                 ),
                             },
                             {

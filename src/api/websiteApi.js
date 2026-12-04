@@ -39,3 +39,7 @@ export const SendJob = async (data) => {
 
 
 
+export const getOpeningHours = async () => {
+    const response = await api.get("/api/v1/opening-hours");
+    return response.data;
+}
