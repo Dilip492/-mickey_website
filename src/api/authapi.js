@@ -29,3 +29,15 @@ export const ProfileApi = async () => {
     const response = await api.get("/api/user/profile");
     return response.data;
 }
+
+
+export const UpdateProfileApi = async (data) => {
+    const response = await api.put("/api/user/profile" , data);
+    return response.data;
+}
+
+// export const /api/user/logout
+export const LogoutApi = async () => {
+    const response = await api.post("/api/user/logout");
+    return response.data;
+}

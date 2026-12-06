@@ -21,8 +21,16 @@ export default function Events() {
   const { data } = useEvents();
   // console.log("cheking events", data?.data);
 
-  const Events = data?.data;
 
+
+  const Events = data?.data || [];
+
+  const visibleEvents = Events.filter((event) => {
+    const status = (event.status || "draft").toLowerCase();
+
+    return status === "published" || status === "cancelled";
+  });
+  console.log(Events);
   const navigate = useNavigate();
 
   // console.log("dflkdlfj", Events);
@@ -36,7 +44,7 @@ export default function Events() {
   //   [category]
   // );
 
-  const featured = Events?.[0];
+  const featured = visibleEvents?.[0];
 
   return (
     <div className="min-h-screen bg-theme-cream">
@@ -91,14 +99,14 @@ export default function Events() {
 
       {/* Events list */}
       <section className="mx-auto max-w-7xl space-y-20 px-6 pb-24 sm:space-y-28">
-        {Events && Events.length === 0 ? (
+        {visibleEvents && visibleEvents.length === 0 ? (
           <EmptyState
             icon={ArrowRight}
             title="Nothing in this category yet"
             description="Try another category — or check back soon for new evenings."
           />
         ) : (
-          Events && Events.map((event, i) => (
+          visibleEvents && visibleEvents.map((event, i) => (
             <EventListItem key={event.id} event={event} index={i} />
           ))
         )}

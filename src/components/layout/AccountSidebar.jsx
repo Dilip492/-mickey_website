@@ -6,6 +6,7 @@ import {
 import Swal from "sweetalert2";
 import { useState } from "react";
 import LogoutModal from "../LogoutModal";
+import { LogoutApi } from "../../api/authapi";
 
 export const NAV_ITEMS = [
   { to: "/my-mickeys", label: "Dashboard", icon: Home, end: true },
@@ -23,12 +24,17 @@ export const NAV_ITEMS = [
 export default function AccountSidebar() {
   const [logoutOpen, setLogoutOpen] = useState(false);
 
-  const logout = () => {
-    localStorage.removeItem("token");
+  const logout = async () => {
+
+    const res = await LogoutApi();
+
+    console.log("response ", res);
+
+    // localStorage.removeItem("token");
 
     window.location.reload();
     navigate("/login");
-    // setUser(null);
+    setUser(null);
   };
 
 

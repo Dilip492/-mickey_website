@@ -20,7 +20,7 @@ export default function Loyalty() {
 
   const { data: loyalty } = useLoyalty(id);
 
-  console.log("loyalty", loyalty.data);
+  // console.log("loyalty", loyalty.data);
 
 
 

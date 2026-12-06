@@ -25,6 +25,7 @@ import photo8 from "../assets/img22.jpg"
 import { useCatalog } from '../hooks/useSquare'
 import { useOpeningHours } from '../hooks/useWebsite'
 import { formatTime } from '../lib/utils'
+import { useNavigate } from 'react-router-dom'
 
 
 // ============================================================
@@ -148,9 +149,7 @@ function Eyebrow({ children, light = false, centered = false }) {
 const FinalPagefinal = () => {
 
     const { data: catalog, isLoading, isError } = useCatalog();
-    const { data: openinghours , isLoading:openingHoursLoading } = useOpeningHours();
-
-    console.log("openinghours", openinghours?.data);
+    const { data: openinghours, isLoading: openingHoursLoading } = useOpeningHours();
 
     const hours = openinghours?.data;
 
@@ -158,10 +157,37 @@ const FinalPagefinal = () => {
 
     const squareCategories = squareCatalog?.categories || [];
     const squareItems = squareCatalog?.items || [];
-    console.log("items from final page", squareItems);
+    console.log("items from final page", squareCatalog);
 
-    const marqueeWords = ['Coffee', 'Bakery', 'Cocktails', 'Good company', 'Brunch', 'Desserts', 'Long evenings', 'Kitchener']
-    const items = [...marqueeWords, ...marqueeWords]
+
+    const featuredCategories = squareCategories
+        .map((category, index) => {
+            const firstItem = squareItems.find(
+                (item) => item.category_id === category.id
+            );
+
+            if (!firstItem) return null;
+
+            return {
+                no: String(index + 1).padStart(2, "0"),
+                type: category.name,
+                title: firstItem.name,
+                description:
+                    firstItem.description ||
+                    `Discover our ${category.name} selection.`,
+                image:
+                    firstItem.image_url ||
+                    category.image_url ||
+                    menuImg,
+                categoryId: category.id,
+                itemId: firstItem.id,
+            };
+        })
+        .filter(Boolean);
+
+    console.log("featured", featuredCategories);
+
+
 
     return (
         <div className="overflow-x-hidden bg-theme-cream">
@@ -755,9 +781,17 @@ const FinalPagefinal = () => {
 // MENU CARD — unchanged
 // ============================================================
 function MenuCard({ item, index }) {
+
+    
+  const navigate = useNavigate();
+    const handleOrderClick = () => {
+        navigate(
+            `/order-online?search=${encodeURIComponent(item.title)}`
+        );
+    }
     return (
-        <a
-            href="#menu-details"
+        <div
+            
             className="group block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-mellow-yellow)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-dusty-plumb)]"
         >
             <div className="relative aspect-[4/5] overflow-hidden bg-[var(--color-copper-cup)]/20">
@@ -771,9 +805,9 @@ function MenuCard({ item, index }) {
                 <span className="absolute left-4 top-4 font-montserrat text-xs tracking-[0.2em] text-[var(--color-theme-cream)]/80">
                     {item.no} / 03
                 </span>
-                <span className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-mellow-yellow)] text-[var(--color-dusty-plumb)] transition-transform duration-300 group-hover:rotate-45">
+                <button onClick={handleOrderClick} aria-label={`Order ${item.name}`} aria-hidden="true" className="absolute bottom-4 cursor-pointer right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-mellow-yellow)] text-[var(--color-dusty-plumb)] transition-transform duration-300 group-hover:rotate-45">
                     <ArrowUpRight size={16} strokeWidth={1.7} />
-                </span>
+                </button>
             </div>
             <div className="mt-4 border-t border-[var(--color-theme-cream)]/15 pt-4">
                 <p className="font-montserrat text-[10px] font-semibold uppercase tracking-[0.2em] text-[var(--color-mellow-yellow)]">
@@ -786,7 +820,7 @@ function MenuCard({ item, index }) {
                     {item.description}
                 </p>
             </div>
-        </a>
+        </div>
     )
 }
 
