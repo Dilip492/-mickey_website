@@ -155,7 +155,6 @@ function Register() {
 
               <div className="mt-8 space-y-3 font-sans text-sm text-dusty-plumb/80">
                 <p>✓ Save your favourite menu items</p>
-                <p>✓ Manage your reservations</p>
                 <p>✓ Stay updated with special events</p>
                 <p>✓ Get access to exclusive offers</p>
               </div>

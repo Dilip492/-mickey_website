@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react'
 import {
     ArrowRight, ArrowUpRight, Star, CalendarDays, Sparkles, Heart, Quote,
-    Gift, MoveRight, MapPin, Clock3, Phone, Coffee,
+    Gift, MoveRight, MapPin, Clock3, Phone, Coffee, Image
 } from 'lucide-react'
 
 // import hero from '../assets/images/hero.jpg'
@@ -26,7 +26,9 @@ import { useCatalog } from '../hooks/useSquare'
 import { useOpeningHours } from '../hooks/useWebsite'
 import { formatTime } from '../lib/utils'
 import { useNavigate } from 'react-router-dom'
+// import 
 
+import menuImg from "../assets/img12.jpg";
 
 // ============================================================
 // IMAGES  (unchanged)
@@ -177,8 +179,7 @@ const FinalPagefinal = () => {
                     `Discover our ${category.name} selection.`,
                 image:
                     firstItem.image_url ||
-                    category.image_url ||
-                    menuImg,
+                    category.image_url || " ",
                 categoryId: category.id,
                 itemId: firstItem.id,
             };
@@ -782,8 +783,8 @@ const FinalPagefinal = () => {
 // ============================================================
 function MenuCard({ item, index }) {
 
-    
-  const navigate = useNavigate();
+
+    const navigate = useNavigate();
     const handleOrderClick = () => {
         navigate(
             `/order-online?search=${encodeURIComponent(item.title)}`
@@ -791,21 +792,49 @@ function MenuCard({ item, index }) {
     }
     return (
         <div
-            
+
             className="group block h-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-mellow-yellow)] focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--color-dusty-plumb)]"
         >
             <div className="relative aspect-[4/5] overflow-hidden bg-[var(--color-copper-cup)]/20">
-                <img
-                    src={item.image}
-                    alt={item.type}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
-                />
+
+                {item.image !== " " ? (
+                    <img
+                        src={item.image}
+                        alt={item.type}
+                        loading="lazy"
+                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                    />
+                ) : (
+                    <div className="relative flex h-full w-full items-center justify-center overflow-hidden bg-[#E9D8C8]/10">
+
+                        {/* Shimmer animation */}
+                        <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+
+                        {/* Image placeholder */}
+                        <div className="relative flex flex-col items-center gap-3">
+                            <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--color-copper-cup)]/10">
+                                <Image
+                                    size={100}
+                                    strokeWidth={1.2}
+                                    className="text-[var(--color-copper-cup)]/50"
+                                />
+                            </div>
+                            
+                        </div>
+                    </div>
+                )}
+
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--color-dusty-plumb)]/80 via-transparent to-transparent" />
+
                 <span className="absolute left-4 top-4 font-montserrat text-xs tracking-[0.2em] text-[var(--color-theme-cream)]/80">
                     {item.no} / 03
                 </span>
-                <button onClick={handleOrderClick} aria-label={`Order ${item.name}`} aria-hidden="true" className="absolute bottom-4 cursor-pointer right-4 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-mellow-yellow)] text-[var(--color-dusty-plumb)] transition-transform duration-300 group-hover:rotate-45">
+
+                <button
+                    onClick={handleOrderClick}
+                    aria-label={`Order ${item.name}`}
+                    className="absolute bottom-4 right-4 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-[var(--color-mellow-yellow)] text-[var(--color-dusty-plumb)] transition-transform duration-300 group-hover:rotate-45"
+                >
                     <ArrowUpRight size={16} strokeWidth={1.7} />
                 </button>
             </div>

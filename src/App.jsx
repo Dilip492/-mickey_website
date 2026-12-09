@@ -31,6 +31,7 @@ import OrderOnline from './pages/OrderOnline'
 import Careers from './pages/Careers'
 import Gift from './pages/Giftpage'
 import GiftCard from './components/account/GiftCard'
+import NewsletterPopup from './components/NewsletterPopup'
 
 
 
@@ -58,6 +59,7 @@ function App() {
           },
         }}
       />
+      {/* <NewsletterPopup/> */}
       <Routes>
         <Route path="/" element={<Hero />} />
         {/* <Route path="/finalpage" element={<FinalPage/>} /> */}

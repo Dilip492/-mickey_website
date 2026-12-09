@@ -16,6 +16,7 @@ import {
   Gift,
   MapPin,
   ShoppingBag,
+  Image
 } from "lucide-react";
 
 import Header from "../components/Header";
@@ -197,16 +198,38 @@ function ProductCard({ item }) {
   }
   return (
     <article className="group min-w-0">
-      <div className="relative overflow-hidden bg-[#E7B25A]/10">
-        <img
-          src={item.image}
-          alt={item.name}
-          loading="lazy"
-          className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
+      <div className="relative   overflow-hidden bg-[#E7B25A]/10">
+        {item.image !== " " ? (
+
+          <img
+            src={item.image}
+            alt={item.name}
+            loading="lazy"
+            className="aspect-[4/3] w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          />
+
+        ) : (
+          <div className="relative aspect-[4/3] flex h-full w-full items-center justify-center overflow-hidden bg-[#E9D8C8]/10">
+ 
+            {/* Shimmer animation */}
+            <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+
+            {/* Image placeholder */}
+            <div className="relative flex flex-col items-center gap-3">
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[var(--color-copper-cup)]/10">
+                <Image
+                  size={100}
+                  strokeWidth={1.2}
+                  className="text-[var(--color-copper-cup)]/50"
+                />
+              </div>
+
+            </div>
+          </div>
+        )}
 
         <button
-        onClick={handleOrderClick}
+          onClick={handleOrderClick}
           aria-label={`Order ${item.name}`}
           aria-hidden="true"
           className="absolute bottom-3 right-3 cursor-pointer flex h-9 w-9 items-center justify-center rounded-full bg-[#E7B25A] text-[#441D28] transition-transform duration-300 group-hover:translate-x-0.5"

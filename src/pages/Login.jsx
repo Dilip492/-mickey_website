@@ -129,9 +129,25 @@ function Login() {
     if (loginMethod === "phone") {
       const phone = formData.phone.trim();
 
-      if (!/^[6-9]\d{9}$/.test(phone)) {
-        setError("Please enter a valid 10-digit mobile number.");
-        toast.warning("Please enter a valid 10-digit mobile number.");
+      // Remove spaces, hyphens and other formatting characters
+      const cleanPhone = phone.replace(/\D/g, "");
+
+      console.log("clean", cleanPhone);
+
+
+      // Indain number 
+      // const isValidPhone = /^[6-9]\d{9}$/.test(cleanPhone);
+
+      // Accept Indian and Canadian numbers
+      // const isValidPhone =
+      //   /^([6-9]\d{9}|91[6-9]\d{9}|1\d{10})$/.test(cleanPhone);
+      
+      const isValidPhone = /^[2-9]\d{2}[2-9]\d{6}$/.test(cleanPhone);
+
+      console.log(isValidPhone);
+      if (!isValidPhone) {
+        setError("Please enter a valid mobile number.");
+        toast.warning("Please enter a valid mobile number.");
         return;
       }
 
@@ -139,27 +155,27 @@ function Login() {
         setError("");
 
         const response = await sendOtpMutation.mutateAsync({
-          phone: phone,
+          phone: cleanPhone,
         });
 
         setOtpSent(true);
 
-        toast.success("OTP Send Successfully")
+        toast.success("OTP sent successfully");
 
         console.log("OTP Response:", response);
 
       } catch (error) {
-        setError(
+        const message =
           error?.response?.data?.message ||
-          "Unable to send OTP. Please try again."
-        );
+          "Unable to send OTP. Please try again.";
+
+        setError(message);
         console.log("error", error);
-        toast.error(error.message);
+        toast.error(message);
       }
 
       return;
     }
-
     // Keep your existing email/password login logic here.
   };
 
@@ -201,9 +217,9 @@ function Login() {
 
 
   return (
-    <main className="min-h-screen bg-cream-50 text-roast">
+    <main className="min-h-[100svh] bg-cream-50 text-roast overflow-x-hidden">
 
-      <div className="grid min-h-screen lg:grid-cols-2">
+      <div className="grid min-h-[100svh] lg:grid-cols-2">
 
         {/* LEFT - BRAND PANEL */}
         <div className="relative hidden overflow-hidden bg-mellow-yellow lg:flex">
@@ -262,12 +278,12 @@ function Login() {
 
 
         {/* RIGHT - LOGIN */}
-        <div className="flex bg-theme-cream items-center justify-center px-6 py-12 sm:px-10 lg:px-16">
+        <div className="flex min-h-[100svh] items-center justify-center bg-theme-cream px-5 py-6 sm:px-10 lg:px-16 lg:py-12">
 
           <div className="w-full max-w-md">
 
             {/* Mobile Logo */}
-            <div className="mb-12 lg:hidden">
+            <div className="mb-6 sm:mb-10 lg:hidden">
               <Link
                 to="/"
                 className="font-serif text-3xl text-roast"
@@ -279,7 +295,7 @@ function Login() {
 
 
             {/* Heading */}
-            <div className="mb-9">
+            <div className="mb-6 sm:mb-9">
 
               <p className="mb-3 font-sans text-xs font-bold uppercase tracking-[0.25em] text-terracotta">
                 Welcome back
@@ -332,7 +348,7 @@ function Login() {
                 <button
                   type="submit"
                   disabled={sendOtpMutation.isPending}
-                  className="group flex h-14 w-full items-center justify-center gap-2 rounded-full bg-terracotta font-sans text-sm font-bold text-white transition hover:bg-terracotta-dark disabled:opacity-70"
+                  className="group flex h-14 w-full items-center cursor-pointer justify-center gap-2 rounded-full bg-terracotta font-sans text-sm font-bold text-white transition hover:bg-terracotta-dark disabled:opacity-70"
                 >
                   {sendOtpMutation.isPending ? "Sending OTP..." : "Continue with Phone"}
 
