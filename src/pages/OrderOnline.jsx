@@ -224,12 +224,6 @@ export default function OrderOnline() {
     const squareItems = squareCatalog?.items || [];
     const squareModifiers = squareCatalog?.modifiers || [];
 
-    console.log("squareModifiers:", squareCatalog);
-    console.log(
-        "first item modifiers:",
-        squareItems[1]?.name,
-        squareItems[1]?.modifiers
-    );
 
     // Category icons
     const categoryIcons = {
@@ -356,6 +350,30 @@ export default function OrderOnline() {
                 )
                 .filter((c) => c.quantity > 0)
         );
+    };
+
+    const decreaseProductQuantity = (productId) => {
+        setCart((prev) => {
+            const index = prev.findLastIndex(
+                (item) => item.id === productId
+            );
+
+            if (index === -1) return prev;
+
+            return prev
+                .map((item, i) =>
+                    i === index
+                        ? {
+                            ...item,
+                            quantity: Math.max(
+                                0,
+                                Number(item.quantity || 0) - 1
+                            ),
+                        }
+                        : item
+                )
+                .filter((item) => item.quantity > 0);
+        });
     };
 
     // Total quantity for a base menu item (sums all customized lines)
@@ -610,6 +628,8 @@ export default function OrderOnline() {
                             <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
                                 {filteredItems.map((item) => {
                                     const qty = getQuantity(item.id);
+
+                                    console.log("quantity", item);
                                     return (
                                         <article
                                             key={item.id}
@@ -646,13 +666,44 @@ export default function OrderOnline() {
                                                 {/* Add / quantity controls */}
                                                 <div className="mt-3.5 sm:mt-4">
 
-                                                    <button
+                                                    {/* <button
                                                         onClick={() => addToCart(item)}
                                                         className="flex cursor-pointer w-full items-center justify-center gap-1.5 rounded-full border border-[var(--color-dusty-plumb)] bg-transparent py-2.5 font-sans text-[11px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] transition-all duration-200 hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-mellow-yellow)]/40 sm:gap-2 sm:text-xs"
                                                     >
                                                         <Plus size={13} />
                                                         Add to order
-                                                    </button>
+                                                    </button> */}
+                                                    {qty === 0 ? (
+                                                        <button
+                                                            onClick={() => addToCart(item)}
+                                                            className="flex cursor-pointer w-full items-center justify-center gap-1.5 rounded-full border border-[var(--color-dusty-plumb)] bg-transparent py-2.5 font-sans text-[11px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] transition-all duration-200 hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-mellow-yellow)]/40 sm:gap-2 sm:text-xs"
+                                                        >
+                                                            <Plus size={13} />
+                                                            Add to order
+                                                        </button>
+                                                    ) : (
+                                                        <div className="flex w-full items-center justify-between rounded-full text-[11px] bg-dusty-plumb px-3 py-2.5">
+                                                            <button
+                                                                onClick={() => decreaseProductQuantity(item.id)}
+                                                                className="flex h-5 w-5 items-center justify-center rounded-full cursor-pointer text-white hover:bg-[var(--color-dusty-plumb)]/10"
+                                                                aria-label="Decrease quantity"
+                                                            >
+                                                                <Minus size={15} />
+                                                            </button>
+
+                                                            <span className="text-sm font-bold text-white">
+                                                                {qty}
+                                                            </span>
+
+                                                            <button
+                                                                onClick={() => addToCart(item)}
+                                                                className="flex h-5 w-5 items-center justify-center rounded-full cursor-pointer text-white hover:bg-[var(--color-dusty-plumb)]/10"
+                                                                aria-label="Increase quantity"
+                                                            >
+                                                                <Plus size={15} />
+                                                            </button>
+                                                        </div>
+                                                    )}
 
 
                                                 </div>
@@ -1026,8 +1077,8 @@ export default function OrderOnline() {
             {/* ===== PREMIUM CART TOAST ===== */}
             <div
                 className={`fixed right-4 top-24 z-[200] w-[calc(100%-2rem)] max-w-[360px] transition-all duration-500 ease-out ${toast
-                        ? "translate-x-0 opacity-100"
-                        : "translate-x-8 pointer-events-none opacity-0"
+                    ? "translate-x-0 opacity-100"
+                    : "translate-x-8 pointer-events-none opacity-0"
                     }`}
             >
                 {toast && (
