@@ -21,6 +21,7 @@ import {
     CreditCard,
 } from "react-square-web-payments-sdk";
 import Footer from "../components/footer";
+import toast from "react-hot-toast";
 
 const giftAmounts = [25, 50, 75, 100];
 
@@ -131,21 +132,23 @@ const Giftpage = () => {
         }
 
         // Validate sender name
-        if (giftType === "myself" && !senderName.trim()) {
-            alert("Please enter your name.");
-            return;
-        }
+        // if (giftType === "myself" && !senderName.trim()) {
+        //     alert("Please enter your name.");
+        //     return;
+        // }
 
         // Validate recipient details
         if (giftType === "someone") {
 
             if (!recipientName.trim()) {
-                alert("Please enter the recipient's name.");
+                // alert("Please enter the recipient's name.");
+                toast.error("Please enter the recipient's name.")
                 return;
             }
 
             if (!recipientEmail.trim()) {
-                alert("Please enter the recipient's email address.");
+                // alert("Please enter the recipient's email address.");
+                toast.error("Please enter the recipient's email address.")
                 return;
             }
 
@@ -153,7 +156,8 @@ const Giftpage = () => {
 
         // Validate authenticated user
         if (!user?.id) {
-            alert("Please login before purchasing a gift card.");
+            // alert("Please login before purchasing a gift card.");
+            toast.error("Please login before purchasing a gift card.")
             return;
         }
 
@@ -170,9 +174,11 @@ const Giftpage = () => {
                     result.errors
                 );
 
-                alert(
-                    "Card validation failed. Please check your card details."
-                );
+                // alert(
+                //     "Card validation failed. Please check your card details."
+                // );
+
+                toast.error("Card validation failed. Please check your card details.");
 
                 return;
             }

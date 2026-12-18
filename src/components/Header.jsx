@@ -3,7 +3,7 @@ import { useState } from "react";
 import logo from "../assets/Mickey's_PrimaryLogo.svg";
 
 import { Link } from "react-router-dom";
-import { Menu, X, ArrowRight, UserRound } from "lucide-react";
+import { Menu, X, ArrowRight, UserRound , LogOut} from "lucide-react";
 import { useAuthContext } from "../context/AuthContext";
 
 const Header = () => {
@@ -164,24 +164,7 @@ const Header = () => {
                     </button>
                 </div>
 
-                {/* Welcome / Brand Section */}
-                {/* <div className="px-6 pb-5 pt-7">
-                    <p className="mb-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-terracotta">
-                        MICKEY'S CAFÉ & LOUNGE
-                    </p>
 
-                    <h2 className="font-serif text-[27px] leading-tight text-roast">
-                        Your place,
-                        <br />
-                        <span className="italic text-terracotta">
-                            morning to moonlight.
-                        </span>
-                    </h2>
-
-                    <p className="mt-3 text-sm leading-6 text-roast/65">
-                        Good food, great company, and moments worth sharing.
-                    </p>
-                </div> */}
 
                 {/* Navigation */}
                 <nav
@@ -252,6 +235,8 @@ const Header = () => {
                                     <Link className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-terracotta px-5 py-3.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-terracotta-dark" to="/my-mickeys">
                                         My Mickey's
                                     </Link>
+                                    
+
                                 </>
                             ) : (<>
                                 <Link

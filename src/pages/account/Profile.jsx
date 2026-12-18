@@ -9,7 +9,9 @@ import Input from "../../components/ui/Input.jsx";
 import Button from "../../components/ui/Button.jsx";
 import { useAuthContext } from "../../context/AuthContext.jsx";
 import { useUpdateProfile } from "../../hooks/useAuth.js";
-import { Sparkles, X, CheckCircle2 } from "lucide-react";
+import { Sparkles, X, CheckCircle2, LogOut } from "lucide-react";
+import LogoutModal from "../../components/LogoutModal.jsx";
+import { LogoutApi } from "../../api/authapi.js";
 // import { useAuthContext } from "../../context/AuthContext.jsx";/
 // import { useUpdateProfile } from "../../hooks/useUpdateProfile.js";
 
@@ -22,6 +24,7 @@ const schema = z.object({
 export default function Profile() {
     const [saved, setSaved] = useState(false);
     const [apiError, setApiError] = useState("");
+    const [logoutOpen, setLogoutOpen] = useState(false);
 
     const { user, setUser } = useAuthContext();
 
@@ -110,6 +113,21 @@ export default function Profile() {
         }
     };
 
+
+    const logout = async () => {
+
+        const res = await LogoutApi();
+
+        console.log("response ", res);
+
+        // localStorage.removeItem("token");
+
+        window.location.reload();
+        navigate("/login");
+        setUser(null);
+    };
+
+
     return (
         <div className="space-y-6">
 
@@ -134,6 +152,7 @@ export default function Profile() {
                     </p>
                 </div>
             </header>
+
 
 
             {/* ================================= */}
@@ -237,6 +256,45 @@ export default function Profile() {
 
                 </div>
             </form>
+
+            {/* ================================= */}
+            {/* ACCOUNT ACTIONS */}
+            {/* ================================= */}
+            <div className="flex flex-col gap-4 rounded-2xl border border-[#E8D9CA] bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+
+                <div className="flex items-center gap-3">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F9EFEB] text-[#A34F45]">
+                        <LogOut size={19} />
+                    </div>
+
+                    <div>
+                        <h3 className="font-serif text-base font-semibold text-[#441D28]">
+                            Sign Out
+                        </h3>
+
+                        <p className="mt-1 text-xs leading-5 text-[#947D71]">
+                            Sign out of your Mickey's account on this device.
+                        </p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={() => setLogoutOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D9BDB4] px-5 py-2.5 text-xs font-semibold text-[#A34F45] transition-all duration-300 hover:border-[#A34F45] hover:bg-[#F9EFEB]"
+                >
+                    <LogOut size={15} />
+                    Logout
+                </button>
+
+            </div>
+
+            <LogoutModal
+                isOpen={logoutOpen}
+                onClose={() => setLogoutOpen(false)}
+                onConfirm={logout}
+            />
+
         </div>
     );
 }
