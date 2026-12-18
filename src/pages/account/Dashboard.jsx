@@ -110,13 +110,13 @@ export default function Dashboard() {
             to="/my-mickeys/orders"
           />
 
-          <QuickAction
+          {/* <QuickAction
             icon={Gift}
             title="Rewards"
             text="You have 2 rewards available."
             cta="View Rewards"
             to="/my-mickeys/rewards"
-          />
+          /> */}
 
           {/* <QuickAction icon={Heart} title="Favorites" text="Your favourite Mickey's picks." cta="View Favorites" to="/my-mickeys/favorites" /> */}
 

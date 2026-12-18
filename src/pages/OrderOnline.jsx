@@ -24,7 +24,7 @@ import Footer from "../components/footer";
 import { useCatalog, useCheckout, useCheckoutPay } from "../hooks/useSquare";
 import Checkout from "./Checkout";
 import { useSearchParams } from "react-router-dom";
-import { useLoyaltyRedeem } from "../hooks/useLoyalty";
+
 
 
 
@@ -102,7 +102,6 @@ export default function OrderOnline() {
     const { mutateAsync: checkoutAsync, isPending: isCheckoutPending, } = useCheckout();
     const { mutateAsync: checkoutPayAsync, isPending: isPaymentPending, } = useCheckoutPay();
 
-    const { mutateAsync: redeemLoyaltyAsync, isPending: isRedeemPending } = useLoyaltyRedeem();
 
 
     // Unique id for each cart line (item + modifiers combination)
@@ -114,10 +113,12 @@ export default function OrderOnline() {
         return modKey ? `${item.id}::${modKey}` : item.id;
     };
 
+
     const handlePayment = async (paymentData) => {
         try {
             const points = Number(paymentData.redeem_points || 0);
-            // Step 1: Create customer and Square order
+
+            // STEP 1: Initiate checkout
             const checkoutData = {
                 name: paymentData.name,
                 email: paymentData.email,
@@ -127,6 +128,7 @@ export default function OrderOnline() {
                     name: item.name,
                     price: Number(item.price),
                     quantity: Number(item.quantity),
+
                     modifiers: (item.selectedModifiers || []).map((mod) => ({
                         id: mod.id,
                         name: mod.name,
@@ -137,10 +139,7 @@ export default function OrderOnline() {
                 redeem_points: points,
             };
 
-            console.log("Initiate Checkout Payload:", checkoutData);
-
             const response = await checkoutAsync(checkoutData);
-
             const initiatedData = response?.data;
 
             if (
@@ -151,145 +150,64 @@ export default function OrderOnline() {
                 throw new Error("Unable to create your order.");
             }
 
-            // Original amount returned by checkout API (in cents)
-            // let originalAmount = Number(
-            //     initiatedData.amount_in_smallest_unit
-            // );
+            // STEP 2: Calculate discounted amount
+            const originalAmount = Number(
+                initiatedData.amount_in_smallest_unit
+            );
 
-            // const discountInCents = Number(
-            //     initiatedData.loyalty_discount_in_smallest_unit ?? 0
-            // );
+            const discountInCents = Number(
+                initiatedData.loyalty_discount_in_smallest_unit || 0
+            );
 
-            // const finalAmount = originalAmount - discountInCents;
+            const finalAmount = originalAmount - discountInCents;
 
-            // if (
-            //     !Number.isSafeInteger(originalAmount) ||
-            //     !Number.isSafeInteger(discountInCents) ||
-            //     discountInCents < 0 ||
-            //     finalAmount < 0
-            // ) {
-            //     throw new Error("Invalid checkout amount.");
-            // }
-
-
-            // STEP 2: Redeem loyalty points
-            if (points > 0) {
-                const redeemResponse = await redeemLoyaltyAsync({
-                    user_id: initiatedData.user_id,
-                    points: points,
-                    order_id: initiatedData.order_id,
-                });
-
-                console.log("Loyalty Redemption Response:", redeemResponse);
-
-            //     // IMPORTANT:
-            //     // Read the actual discount amount returned by your API.
-            //     // Example assumes discount_amount is returned in CAD.
-                const discountAmount = Number(
-                    redeemResponse?.data?.discount_amount ?? 0
-                );
-
-                const discountInCents = Math.round(discountAmount * 100);
-
-                if (
-                    !Number.isFinite(discountInCents) ||
-                    discountInCents < 0 ||
-                    discountInCents > finalAmount
-                ) {
-                    throw new Error("Invalid loyalty discount returned by server.");
-                }
-
-                finalAmount -= discountInCents;
+            if (
+                !Number.isSafeInteger(originalAmount) ||
+                !Number.isSafeInteger(discountInCents) ||
+                finalAmount < 0
+            ) {
+                throw new Error("Invalid checkout amount.");
             }
 
-            // STEP 3: Process Square payment with discounted amount
-            if (finalAmount <= 0) {
+            // console.log("Original Amount:", originalAmount);
+            // console.log("Loyalty Discount:", discountInCents);
+            // console.log("Final Amount:", finalAmount);
+
+            // STEP 3: Process payment and loyalty redemption
+            // Backend handles payment, points deduction and order completion.
+
+            if (finalAmount === 0) {
                 throw new Error(
-                    "The final payment amount must be greater than zero. A zero-balance order needs a separate completion flow."
+                    "Full loyalty redemption requires a zero-payment completion API."
                 );
-                // return ;
             }
 
-            // Step 2: Process Square payment
             const paymentPayload = {
                 source_id: paymentData.sourceId.token,
+
                 order_id: initiatedData.order_id,
                 customer_id: initiatedData.customer_id,
-                amount_in_cents: initiatedData.amount_in_smallest_unit,
-                currency: initiatedData.currency,
                 user_id: initiatedData.user_id,
+
+                // Informational only: backend must calculate the
+                // authoritative amount independently.
+                amount_in_cents: finalAmount,
+
+                currency: initiatedData.currency,
+                redeem_points: points,
+
                 items: checkoutData.items,
             };
 
-            console.log("Final Payment Payload::", paymentPayload);
-
             const paymentResponse = await checkoutPayAsync(paymentPayload);
 
-            console.log("Payment Response:", paymentResponse);
+            console.log("Payment and Order Response:", paymentResponse);
 
+            // Clear cart only after backend confirms success
             setCart([]);
             localStorage.removeItem("mickeys_cart");
 
-            // Step 3: Return only after payment API succeeds
             return paymentResponse;
-
-
-            // let completionResponse;
-
-            // if (finalAmount === 0) {
-            //     toast.error(
-            //         "The final payment amount must be greater than zero. Please add something more."
-            //     );
-
-            //     setTimeout(() => {
-            //         setCheckoutOpen(false);
-            //     }, 2000);
-
-            //     return;
-            // }
-
-            // // STEP 3: Zero-balance order
-            // // if (finalAmount === 0) {
-
-            // //     // NEW BACKEND ENDPOINT REQUIRED:
-            // //     // It must deduct points and mark the order completed
-            // //     // as one safe, idempotent operation.
-
-            // //     completionResponse = await redeemLoyaltyAsync({
-            // //         user_id: initiatedData.user_id,
-            // //         order_id: initiatedData.order_id,
-            // //         points,
-            // //     });
-
-            // // } else {
-
-            // // STEP 4: Normal or partially discounted payment
-            // completionResponse = await checkoutPayAsync({
-            //     source_id: paymentData.sourceId.token,
-            //     order_id: initiatedData.order_id,
-            //     customer_id: initiatedData.customer_id,
-
-            //     // IMPORTANT: Send discounted amount
-            //     amount_in_cents: finalAmount,
-
-            //     currency: initiatedData.currency,
-            //     user_id: initiatedData.user_id,
-
-            //     items: checkoutData.items,
-            //     redeem_points: points,
-            // });
-
-            // // Backend must:
-            // // 1. Successfully charge Square.
-            // // 2. Deduct loyalty points.
-            // // 3. Mark order completed.
-            // // Points must NOT be deducted on payment failure.
-            // // }
-
-            // setCart([]);
-            // localStorage.removeItem("mickeys_cart");
-
-            // return completionResponse;
 
         } catch (error) {
             console.error(
@@ -300,6 +218,7 @@ export default function OrderOnline() {
             throw error;
         }
     };
+
 
     const [cartOpen, setCartOpen] = useState(false);
     const [orderType, setOrderType] = useState("pickup");

@@ -22,6 +22,7 @@ import {
 } from "react-square-web-payments-sdk";
 import Footer from "../components/footer";
 import toast from "react-hot-toast";
+import { useNavigate } from "react-router-dom";
 
 const giftAmounts = [25, 50, 75, 100];
 
@@ -46,6 +47,9 @@ const Giftpage = () => {
 
     // Sender details
     const [senderName, setSenderName] = useState("");
+
+
+    const navigate = useNavigate();
 
     // Gift card message
     const [message, setMessage] = useState(
@@ -121,13 +125,15 @@ const Giftpage = () => {
             amount < 10 ||
             amount > 500
         ) {
-            alert("Please choose an amount between $10 and $500.");
+            // alert("Please choose an amount between $10 and $500.");
+            toast.error("Please choose an amount between $10 and $500.");
             return;
         }
 
         // Validate custom amount precision
         if (Math.round(amount * 100) !== amount * 100) {
-            alert("Please enter a valid amount with up to 2 decimal places.");
+            // alert("Please enter a valid amount with up to 2 decimal places.");
+            toast.error("Please enter a valid amount with up to 2 decimal places.")
             return;
         }
 
@@ -408,6 +414,8 @@ const Giftpage = () => {
                                     onClick={() => {
                                         setPurchaseModal(false);
                                         setGiftCardResult(null);
+                                        navigate("/my-mickeys/gift-cards")
+                                        
                                     }}
                                     className="mt-6 w-full rounded-lg cursor-pointer bg-[#441D28] px-6 py-4 text-sm font-semibold uppercase tracking-widest text-[#F1DBC2] transition hover:bg-[#9B562E]"
                                 >
