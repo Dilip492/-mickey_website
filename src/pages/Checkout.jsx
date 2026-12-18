@@ -3,12 +3,18 @@ import { useState, useEffect } from "react";
 import {
     PaymentForm,
     CreditCard,
+    GiftCard
 } from "react-square-web-payments-sdk";
 import Header from "../components/Header";
 import { useAuthContext } from "../context/AuthContext";
 import { Coffee, Check } from "lucide-react";
 import img from "../assets/Mickey's_Icon.svg"
 import { useNavigate } from "react-router-dom";
+import { useLoyalty, useLoyaltyRedeem } from "../hooks/useLoyalty";
+import toast from "react-hot-toast";
+
+
+
 
 const Checkout = ({ cart,
     onPaymentTokenized,
@@ -16,7 +22,10 @@ const Checkout = ({ cart,
 
     const { user } = useAuthContext();
 
-   const navigate = useNavigate();
+
+
+    const navigate = useNavigate();
+
 
     const [customerInfo, setCustomerInfo] = useState({
         name: "",
@@ -38,11 +47,43 @@ const Checkout = ({ cart,
     const [paymentStatus, setPaymentStatus] = useState("idle");
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+    const [paymentMethod, setPaymentMethod] = useState("card");
+
+
+    // const [useLoyalty, setUseLoyalty] = useState(false);
+    const [isLoyaltyEnabled, setIsLoyaltyEnabled] = useState(false);
+    const [redeemPoints, setRedeemPoints] = useState("");
+    const [loyaltyLoading, setLoyaltyLoading] = useState(false);
+
+    const { data: loyalty } = useLoyalty(user?.id);
+
+    // console.log("loyalty", loyalty);
+
+
+    // Use the actual balance returned by your loyalty API
+    const availablePoints = Number(loyalty?.data?.points_balance ?? 0);
+
+
+    // const { mutateAsync: redeemLoyalty, isPending: redeemLoading } = useLoyaltyRedeem();
+    const POINTS_PER_DOLLAR = 10;
+
+    const pointsToRedeem = Number(redeemPoints || 0);
+
+    const loyaltyDiscount =
+        isLoyaltyEnabled && pointsToRedeem > 0
+            ? pointsToRedeem / POINTS_PER_DOLLAR
+            : 0;
+
+
+
+
     const subtotal = cart.reduce(
         (total, item) =>
             total + Number(item.price) * Number(item.quantity),
         0
     );
+
+    const finalTotal = Math.max(0, subtotal - loyaltyDiscount);
 
     const totalItems = cart.reduce(
         (total, item) => total + Number(item.quantity),
@@ -72,22 +113,42 @@ const Checkout = ({ cart,
 
         if (!customerInfo.name.trim()) {
             setError("Please enter your name.");
+            toast.error("Please enter your name.");
             return;
         }
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerInfo.email)) {
             setError("Please enter a valid email address.");
+            toast.error("Please enter a valid email address.");
             return;
         }
 
         if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(phone)) {
             setError("Please enter a valid 10-digit Canadian phone number.");
+            toast.error("Please enter a valid 10-digit Canadian phone number.");
             return;
         }
 
         if (!cart.length) {
             setError("Your cart is empty.");
+            toast.error("Your cart is empty.");
             return;
+        }
+
+        const points = Number(redeemPoints || 0);
+
+        if (isLoyaltyEnabled) {
+            if (!Number.isInteger(points) || points <= 0) {
+                setError("Please enter valid loyalty points.");
+                toast.error("Please enter valid loyalty points.")
+                return;
+            }
+
+            if (points > availablePoints) {
+                setError("You don't have enough loyalty points.");
+                toast.error("You don't have enough loyalty points.")
+                return;
+            }
         }
 
         try {
@@ -106,6 +167,8 @@ const Checkout = ({ cart,
                 })),
 
                 sourceId: token,
+                // Loyalty details
+                redeem_points: isLoyaltyEnabled ? Number(redeemPoints) : 0,
             });
 
             // Both API calls completed successfully
@@ -197,6 +260,103 @@ const Checkout = ({ cart,
                             </div>
                         </div>
 
+
+                        {/* LOYALTY POINTS REDEMPTION */}
+
+                        {!(Number(availablePoints) <= 0) && !(paymentMethod === "gift") && (
+                            <>
+                                <div className="mt-8 rounded-2xl border border-[#9B562E]/20 bg-[#FAEBDD] p-5 sm:p-6">
+
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div>
+                                            <h3 className="text-lg font-bold text-[#441D28]">
+                                                Mickey's Loyalty Rewards
+                                            </h3>
+                                            <p className="mt-1 text-sm text-[#654B48]">
+                                                Redeem your points on this order.
+                                            </p>
+                                        </div>
+
+                                        <div className="rounded-xl bg-[#441D28] px-4 py-2 text-[#F1DBC2] ">
+                                            <p className="text-xs">Available Points</p>
+                                            <p className="text-xl font-bold">
+                                                {availablePoints}
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <label className="mt-5 flex items-center gap-3 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={isLoyaltyEnabled}
+                                            onChange={(e) => {
+                                                setIsLoyaltyEnabled(e.target.checked);
+                                                setRedeemPoints("");
+                                            }}
+                                            disabled={!availablePoints}
+                                            className="h-5 w-5 accent-[#441D28]"
+                                        />
+
+                                        <span className="font-semibold text-[#441D28]">
+                                            Redeem my loyalty points
+                                        </span>
+                                    </label>
+
+                                    {isLoyaltyEnabled && (
+                                        <div className="mt-5">
+                                            <label className="mb-2 block text-sm font-semibold text-[#441D28]">
+                                                Points to Redeem
+                                            </label>
+
+                                            <input
+                                                type="number"
+                                                min="1"
+                                                max={availablePoints}
+                                                step="1"
+                                                value={redeemPoints}
+                                                onChange={(e) => setRedeemPoints(e.target.value)}
+                                                placeholder="Enter points"
+                                                className="w-full rounded-xl border border-[#D8B99D] bg-white px-4 py-3 outline-none focus:border-[#9B562E]"
+                                            />
+
+                                            <p className="mt-2 text-xs text-[#654B48]">
+                                                You can redeem up to {availablePoints} points.
+                                            </p>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {loyaltyDiscount > 0 && (
+                                    <div className="mt-4 rounded-xl border border-green-200 bg-green-50 p-4">
+                                        <div className="flex justify-between text-sm">
+                                            <span className="font-medium text-gray-700">
+                                                Points Redeemed
+                                            </span>
+
+                                            <span className="font-bold text-gray-900">
+                                                {pointsToRedeem} points
+                                            </span>
+                                        </div>
+
+                                        <div className="mt-2 flex justify-between">
+                                            <span className="font-semibold text-green-700">
+                                                Loyalty Discount
+                                            </span>
+
+                                            <span className="text-lg font-bold text-green-700">
+                                                -${loyaltyDiscount.toFixed(2)} CAD
+                                            </span>
+                                        </div>
+                                    </div>
+                                )}
+
+                            </>
+
+
+                        )}
+
+
+
                         {/* Payment Details */}
 
                         <div className="mt-9 rounded-2xl border border-[#9B562E]/20 bg-[#FAEBDD] p-5 sm:p-6">
@@ -209,12 +369,171 @@ const Checkout = ({ cart,
                                 Secure card payment powered by Square.
                             </p>
 
+
+
+                            {/* with giftcard ui both  */}
+
+
                             <div className="mt-5">
-                                <div className="rounded-lg bg-[#FAEBDD]">
+
+                                {/* PAYMENT METHOD TABS */}
+                                <div className="mb-4 grid grid-cols-2 gap-3">
+                                    <button
+                                        type="button"
+                                        onClick={() => setPaymentMethod("card")}
+                                        className={`min-w-0 rounded-lg border px-2 py-3 text-xs font-semibold transition-all duration-300 sm:px-4 sm:py-4 sm:text-sm ${paymentMethod === "card"
+                                                ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                                                : "border-[#D8B99D] bg-[#FAEBDD] text-[#441D28] hover:border-[#9B562E]"
+                                            }`}
+                                    >
+                                        Credit / Debit Card
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setPaymentMethod("gift")}
+                                        className={`min-w-0 rounded-lg border px-2 py-3 text-xs font-semibold transition-all duration-300 sm:px-4 sm:py-4 sm:text-sm ${paymentMethod === "gift"
+                                                ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                                                : "border-[#D8B99D] bg-[#FAEBDD] text-[#441D28] hover:border-[#9B562E]"
+                                            }`}
+                                    >
+                                        Gift Card
+                                    </button>
+
+                                </div>
+
+                                {/* PAYMENT FORM */}
+                                <div className="rounded-lg bg-[#FAEBDD] p-1">
+
                                     <PaymentForm
                                         applicationId={import.meta.env.VITE_SQUARE_APP_ID}
                                         locationId={import.meta.env.VITE_SQUARE_LOCATION_ID}
                                         cardTokenizeResponseReceived={handleTokenized}
+                                    >
+
+                                        {paymentMethod === "card" ? (
+
+                                            <CreditCard
+                                                style={{
+                                                    input: {
+                                                        backgroundColor: "#FAEBDD",
+                                                        color: "#441D28",
+                                                        fontFamily: "Arial, sans-serif",
+                                                        fontSize: "16px",
+                                                    },
+                                                    "input::placeholder": {
+                                                        color: "#987B70",
+                                                    },
+                                                    ".input-container": {
+                                                        borderColor: "#D8B99D",
+                                                        borderWidth: "1px",
+                                                        borderRadius: "8px",
+                                                    },
+                                                    ".input-container.is-focus": {
+                                                        borderColor: "#9B562E",
+                                                    },
+                                                    ".input-container.is-error": {
+                                                        borderColor: "#DC2626",
+                                                    },
+                                                }}
+                                                buttonProps={{
+                                                    css: {
+                                                        backgroundColor: "#441D28",
+                                                        color: "#F1DBC2",
+                                                        border: "none",
+                                                        borderRadius: "9999px",
+                                                        fontWeight: "700",
+                                                        fontSize: "15px",
+                                                        padding: "14px 24px",
+                                                        width: "100%",
+                                                        cursor: "pointer",
+                                                        "&:hover": {
+                                                            backgroundColor: "#9B562E",
+                                                            color: "#FFFFFF",
+                                                        },
+                                                        "&:disabled": {
+                                                            backgroundColor: "#987B70",
+                                                            color: "#FFFFFF",
+                                                            cursor: "not-allowed",
+                                                            opacity: 0.7,
+                                                        },
+                                                    },
+                                                }}
+                                            />
+
+                                        ) : (
+
+                                            <GiftCard
+                                                style={{
+                                                    input: {
+                                                        backgroundColor: "#FAEBDD",
+                                                        color: "#441D28",
+                                                        fontFamily: "Arial, sans-serif",
+                                                        fontSize: "16px",
+                                                    },
+                                                    "input::placeholder": {
+                                                        color: "#987B70",
+                                                    },
+                                                    ".input-container": {
+                                                        borderColor: "#D8B99D",
+                                                        borderWidth: "1px",
+                                                        borderRadius: "8px",
+                                                    },
+                                                    ".input-container.is-focus": {
+                                                        borderColor: "#9B562E",
+                                                    },
+                                                    ".input-container.is-error": {
+                                                        borderColor: "#DC2626",
+                                                    },
+                                                }}
+                                                buttonProps={{
+                                                    css: {
+                                                        backgroundColor: "#441D28",
+                                                        color: "#F1DBC2",
+                                                        border: "none",
+                                                        borderRadius: "9999px",
+                                                        fontWeight: "700",
+                                                        fontSize: "15px",
+                                                        padding: "14px 24px",
+                                                        width: "100%",
+                                                        cursor: "pointer",
+                                                        "&:hover": {
+                                                            backgroundColor: "#9B562E",
+                                                            color: "#FFFFFF",
+                                                        },
+                                                        "&:disabled": {
+                                                            backgroundColor: "#987B70",
+                                                            color: "#FFFFFF",
+                                                            cursor: "not-allowed",
+                                                            opacity: 0.7,
+                                                        },
+                                                    },
+                                                }}
+                                            />
+
+                                        )}
+
+                                    </PaymentForm>
+
+                                </div>
+
+                            </div>
+
+
+
+                            {/* <div className="mt-5">
+                                <div className="rounded-lg bg-[#FAEBDD]">
+                                    <PaymentForm
+                                        applicationId={import.meta.env.VITE_SQUARE_APP_ID}
+                                        locationId={import.meta.env.VITE_SQUARE_LOCATION_ID}
+                                        // cardTokenizeResponseReceived={handleTokenized}
+                                        cardTokenizeResponseReceived={(token, buyer) => {
+                                            console.log("========== CARD PAYMENT ==========");
+                                            console.log("Card Token:", token);
+                                            console.log("Buyer:", buyer);
+
+                                            handleTokenized(token, buyer);
+                                        }}
                                     >
                                         <CreditCard
                                             style={{
@@ -263,10 +582,15 @@ const Checkout = ({ cart,
                                                 },
                                             }}
                                         />
+                                        <GiftCard />
                                     </PaymentForm>
                                 </div>
-                            </div>
+                            </div> */}
+
+
                         </div>
+
+
 
 
                         {error && (
@@ -319,13 +643,25 @@ const Checkout = ({ cart,
                             ))}
                         </div>
 
-                        <div className="mt-6 border-t border-[#e8ddd2] pt-5">
-                            <div className="flex justify-between text-lg font-bold text-[#441D28]">
-                                <span>Total</span>
+                        <div className="mt-6 space-y-3 border-t border-[#e8ddd2] pt-5">
+
+                            <div className="flex justify-between text-sm text-gray-600">
+                                <span>Subtotal</span>
                                 <span>${subtotal.toFixed(2)} CAD</span>
                             </div>
-                        </div>
 
+                            {loyaltyDiscount > 0 && (
+                                <div className="flex justify-between text-sm font-semibold text-green-700">
+                                    <span>Loyalty Discount</span>
+                                    <span>-${loyaltyDiscount.toFixed(2)} CAD</span>
+                                </div>
+                            )}
+
+                            <div className="flex justify-between text-lg font-bold text-[#441D28]">
+                                <span>Total</span>
+                                <span>${finalTotal.toFixed(2)} CAD</span>
+                            </div>
+                        </div>
                         <p className="mt-5 text-xs leading-relaxed text-gray-500">
                             Your payment will be securely processed through Square.
                         </p>

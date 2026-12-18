@@ -7,7 +7,7 @@ import { useAuthContext } from "../../context/AuthContext.jsx";
 import { data } from "react-router-dom";
 ;
 
-const FILTERS = ["All", "COMPLETED", "Cancelled", "Recent"];
+const FILTERS = ["All", "COMPLETED", "Cancelled",];
 
 export default function Orders() {
   const [filter, setFilter] = useState("All");
@@ -57,8 +57,20 @@ export default function Orders() {
         ) : (
           <EmptyState
             icon={ShoppingBag}
-            title="No orders yet"
-            description="Your first Mickey's order is just a tap away."
+            title={
+              filter === "All"
+                ? "No orders yet"
+                : filter === "Completed"
+                  ? "No completed orders"
+                  : filter === "Pending"
+                    ? "No pending orders"
+                    : `No ${filter.toLowerCase()} orders`
+            }
+            description={
+              filter === "All"
+                ? "Your first Mickey's order is just a tap away."
+                : `You don't have any ${filter.toLowerCase()} orders yet.`
+            }
           />
         )}
       </div>

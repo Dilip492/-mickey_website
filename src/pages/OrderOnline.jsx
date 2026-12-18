@@ -24,38 +24,9 @@ import Footer from "../components/footer";
 import { useCatalog, useCheckout, useCheckoutPay } from "../hooks/useSquare";
 import Checkout from "./Checkout";
 import { useSearchParams } from "react-router-dom";
+import { useLoyaltyRedeem } from "../hooks/useLoyalty";
 
 
-/* =========================================
-   MENU DATA
-========================================= */
-// const CATEGORIES = [
-//     { id: "all", label: "All", icon: UtensilsCrossed },
-//     { id: "coffee", label: "Coffee", icon: Coffee },
-//     { id: "food", label: "Food", icon: UtensilsCrossed },
-//     { id: "bakery", label: "Bakery", icon: Cake },
-//     { id: "drinks", label: "Drinks", icon: Wine },
-// ];
-
-// const MENU_ITEMS = [
-//     { id: "c1", category: "coffee", name: "Flat White", description: "Double shot espresso with silky steamed milk.", price: 4.5, image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=600&q=80", tags: ["Bestseller"] },
-//     { id: "c2", category: "coffee", name: "Cappuccino", description: "Espresso, steamed milk and a thick layer of foam.", price: 4.2, image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=600&q=80", tags: [] },
-//     { id: "c3", category: "coffee", name: "Cold Brew", description: "Slow-steeped for 18 hours. Smooth and refreshing.", price: 4.8, image: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=600&q=80", tags: ["New"] },
-//     { id: "c4", category: "coffee", name: "Espresso", description: "A pure, rich shot of our house blend.", price: 3.2, image: "https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?auto=format&fit=crop&w=600&q=80", tags: [] },
-//     { id: "f1", category: "food", name: "Avocado Toast", description: "Sourdough, smashed avocado, chilli flakes, poached egg.", price: 11.5, image: "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=600&q=80", tags: ["Popular"] },
-//     { id: "f2", category: "food", name: "Big Breakfast", description: "Eggs, bacon, sausage, beans, mushrooms, toast.", price: 14.0, image: "https://images.unsplash.com/photo-1533089860892-a7c6f0a88666?auto=format&fit=crop&w=600&q=80", tags: [] },
-//     { id: "f3", category: "food", name: "Club Sandwich", description: "Chicken, bacon, lettuce, tomato on toasted sourdough.", price: 10.5, image: "https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=600&q=80", tags: [] },
-//     { id: "b1", category: "bakery", name: "Butter Croissant", description: "Flaky, golden, and baked fresh every morning.", price: 3.8, image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=600&q=80", tags: ["Bestseller"] },
-//     { id: "b2", category: "bakery", name: "Cinnamon Roll", description: "Soft, spiced, and topped with cream cheese icing.", price: 4.5, image: "https://images.unsplash.com/photo-1509365465985-25d11c17e812?auto=format&fit=crop&w=600&q=80", tags: [] },
-//     { id: "b3", category: "bakery", name: "Chocolate Brownie", description: "Rich, fudgy, and served warm.", price: 4.0, image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=600&q=80", tags: [] },
-//     { id: "d1", category: "drinks", name: "Fresh Orange Juice", description: "Freshly squeezed, no added sugar.", price: 4.5, image: "https://images.unsplash.com/photo-1600271886742-f049cd451bba?auto=format&fit=crop&w=600&q=80", tags: [] },
-//     { id: "d2", category: "drinks", name: "Iced Matcha Latte", description: "Ceremonial matcha with oat milk and ice.", price: 5.2, image: "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=600&q=80", tags: ["New"] },
-//     { id: "d3", category: "drinks", name: "Sparkling Lemonade", description: "House-made with fresh lemons and a hint of mint.", price: 3.9, image: "https://images.unsplash.com/photo-1621263764928-df1444c5e859?auto=format&fit=crop&w=600&q=80", tags: [] },
-// ];
-
-/* =========================================
-   PAGE
-========================================= */
 
 const ProductSkeleton = () => (
     <article className="flex animate-pulse flex-col overflow-hidden rounded-2xl border border-[#9B562E]/15 bg-[#FAEBDD]">
@@ -131,6 +102,9 @@ export default function OrderOnline() {
     const { mutateAsync: checkoutAsync, isPending: isCheckoutPending, } = useCheckout();
     const { mutateAsync: checkoutPayAsync, isPending: isPaymentPending, } = useCheckoutPay();
 
+    const { mutateAsync: redeemLoyaltyAsync, isPending: isRedeemPending } = useLoyaltyRedeem();
+
+
     // Unique id for each cart line (item + modifiers combination)
     const makeCartLineId = (item) => {
         const modKey = (item.selectedModifiers || [])
@@ -142,6 +116,7 @@ export default function OrderOnline() {
 
     const handlePayment = async (paymentData) => {
         try {
+            const points = Number(paymentData.redeem_points || 0);
             // Step 1: Create customer and Square order
             const checkoutData = {
                 name: paymentData.name,
@@ -158,6 +133,8 @@ export default function OrderOnline() {
                         price: Number(mod.price),
                     })),
                 })),
+
+                redeem_points: points,
             };
 
             console.log("Initiate Checkout Payload:", checkoutData);
@@ -174,6 +151,65 @@ export default function OrderOnline() {
                 throw new Error("Unable to create your order.");
             }
 
+            // Original amount returned by checkout API (in cents)
+            // let originalAmount = Number(
+            //     initiatedData.amount_in_smallest_unit
+            // );
+
+            // const discountInCents = Number(
+            //     initiatedData.loyalty_discount_in_smallest_unit ?? 0
+            // );
+
+            // const finalAmount = originalAmount - discountInCents;
+
+            // if (
+            //     !Number.isSafeInteger(originalAmount) ||
+            //     !Number.isSafeInteger(discountInCents) ||
+            //     discountInCents < 0 ||
+            //     finalAmount < 0
+            // ) {
+            //     throw new Error("Invalid checkout amount.");
+            // }
+
+
+            // STEP 2: Redeem loyalty points
+            if (points > 0) {
+                const redeemResponse = await redeemLoyaltyAsync({
+                    user_id: initiatedData.user_id,
+                    points: points,
+                    order_id: initiatedData.order_id,
+                });
+
+                console.log("Loyalty Redemption Response:", redeemResponse);
+
+            //     // IMPORTANT:
+            //     // Read the actual discount amount returned by your API.
+            //     // Example assumes discount_amount is returned in CAD.
+                const discountAmount = Number(
+                    redeemResponse?.data?.discount_amount ?? 0
+                );
+
+                const discountInCents = Math.round(discountAmount * 100);
+
+                if (
+                    !Number.isFinite(discountInCents) ||
+                    discountInCents < 0 ||
+                    discountInCents > finalAmount
+                ) {
+                    throw new Error("Invalid loyalty discount returned by server.");
+                }
+
+                finalAmount -= discountInCents;
+            }
+
+            // STEP 3: Process Square payment with discounted amount
+            if (finalAmount <= 0) {
+                throw new Error(
+                    "The final payment amount must be greater than zero. A zero-balance order needs a separate completion flow."
+                );
+                // return ;
+            }
+
             // Step 2: Process Square payment
             const paymentPayload = {
                 source_id: paymentData.sourceId.token,
@@ -185,7 +221,7 @@ export default function OrderOnline() {
                 items: checkoutData.items,
             };
 
-            console.log("Payment Payload:", paymentPayload);
+            console.log("Final Payment Payload::", paymentPayload);
 
             const paymentResponse = await checkoutPayAsync(paymentPayload);
 
@@ -196,6 +232,64 @@ export default function OrderOnline() {
 
             // Step 3: Return only after payment API succeeds
             return paymentResponse;
+
+
+            // let completionResponse;
+
+            // if (finalAmount === 0) {
+            //     toast.error(
+            //         "The final payment amount must be greater than zero. Please add something more."
+            //     );
+
+            //     setTimeout(() => {
+            //         setCheckoutOpen(false);
+            //     }, 2000);
+
+            //     return;
+            // }
+
+            // // STEP 3: Zero-balance order
+            // // if (finalAmount === 0) {
+
+            // //     // NEW BACKEND ENDPOINT REQUIRED:
+            // //     // It must deduct points and mark the order completed
+            // //     // as one safe, idempotent operation.
+
+            // //     completionResponse = await redeemLoyaltyAsync({
+            // //         user_id: initiatedData.user_id,
+            // //         order_id: initiatedData.order_id,
+            // //         points,
+            // //     });
+
+            // // } else {
+
+            // // STEP 4: Normal or partially discounted payment
+            // completionResponse = await checkoutPayAsync({
+            //     source_id: paymentData.sourceId.token,
+            //     order_id: initiatedData.order_id,
+            //     customer_id: initiatedData.customer_id,
+
+            //     // IMPORTANT: Send discounted amount
+            //     amount_in_cents: finalAmount,
+
+            //     currency: initiatedData.currency,
+            //     user_id: initiatedData.user_id,
+
+            //     items: checkoutData.items,
+            //     redeem_points: points,
+            // });
+
+            // // Backend must:
+            // // 1. Successfully charge Square.
+            // // 2. Deduct loyalty points.
+            // // 3. Mark order completed.
+            // // Points must NOT be deducted on payment failure.
+            // // }
+
+            // setCart([]);
+            // localStorage.removeItem("mickeys_cart");
+
+            // return completionResponse;
 
         } catch (error) {
             console.error(
@@ -629,7 +723,7 @@ export default function OrderOnline() {
                                 {filteredItems.map((item) => {
                                     const qty = getQuantity(item.id);
 
-                                    console.log("quantity", item);
+
                                     return (
                                         <article
                                             key={item.id}
@@ -859,7 +953,7 @@ export default function OrderOnline() {
                                     <button
                                         onClick={() => setCheckoutOpen(true)}
                                         disabled={isCheckoutPending || isPaymentPending || cart.length === 0}
-                                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--color-dusty-plumb)] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-[var(--color-theme-cream)] transition-all duration-300 hover:bg-[var(--color-copper-cup)] disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--color-dusty-plumb)] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-[var(--color-theme-cream)] transition-all duration-300 hover:bg-[var(--color-copper-cup)] disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         Checkout
                                         <ArrowRight size={15} />

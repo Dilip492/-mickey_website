@@ -3,16 +3,16 @@ import LoyaltyCard from "../../components/account/LoyaltyCard.jsx";
 import ActivityTimeline from "../../components/account/ActivityTimeline.jsx";
 import SectionHeading from "../../components/ui/SectionHeading.jsx";
 import { mockLoyalty, mockActivity } from "../../data/mockdata.js";
-import { useLoyalty } from "../../hooks/useOrders.js";
+// import { useLoyalty } from "../../hooks/useOrders.js";
 import { useAuthContext } from "../../context/AuthContext.jsx";
+import { useHistoryloyalty, useLoyalty } from "../../hooks/useLoyalty.js";
+import { useOrders } from "../../hooks/useOrders.js";
+// import { boolean } from "zod";
 
-const FILTERS = ["All", "Earned", "Redeemed", "Expired"];
+const FILTERS = ["All", "Earned", "Redeemed"];
 
 export default function Loyalty() {
   const [filter, setFilter] = useState("All");
-  const filtered = mockActivity.filter(
-    (a) => filter === "All" || a.type === filter.toLowerCase()
-  );
 
   const { user } = useAuthContext();
 
@@ -20,7 +20,70 @@ export default function Loyalty() {
 
   const { data: loyalty } = useLoyalty(id);
 
-  // console.log("loyalty", loyalty.data);
+  const { data: loyaltyHistory } = useHistoryloyalty(id);
+
+  const { data: Getorder, isLoading } = useOrders(id);
+
+  const order = Getorder?.data
+
+
+
+
+
+  const history = (loyaltyHistory?.data || []).map((item) => {
+    const matchedOrder = order.find((o) => o.square_order_id === item.order_id);
+
+    return {
+      ...item,
+      order_name: matchedOrder?.items.map((item) => item.name).filter(Boolean).join(", ") ||
+        matchedOrder?.reference_id || null,
+    };
+
+  })
+
+  // const history = (loyaltyHistory?.data || []).map((item) => {
+  //   const matchedOrder = (order || []).find(
+  //     (o) => o.square_order_id === item.order_id
+  //   );
+
+  //   return {
+  //     ...item,
+  //     order_name:
+  //       matchedOrder?.items
+  //         ?.map((product) => product.name)
+  //         .filter(Boolean)
+  //         .join(", ") ||
+  //       matchedOrder?.reference_id ||
+  //       null,
+  //   };
+  // });
+
+  const filtered = history.filter((item) => {
+    const type = item.type?.toUpperCase();
+    const points = Number(item.points || 0);
+
+    if (filter === "All") return true;
+
+    if (filter === "Earned") {
+      return (
+        type === "ACCUMULATE_POINTS" ||
+        type === "ACCUMULATE_PROMOTIONAL_POINTS"
+      );
+    }
+
+    if (filter === "Redeemed") {
+      return (
+        type === "ADJUST_POINTS" &&
+        points < 0
+      );
+    }
+
+    return true;
+  });
+
+
+
+
 
 
 
@@ -33,7 +96,7 @@ export default function Loyalty() {
 
       <LoyaltyCard loyalty={loyalty?.data} />
 
-      {/* <section>
+      <section>
         <SectionHeading eyebrow="Activity" title="Loyalty Activity" />
         <div className="mb-4 flex flex-wrap gap-2">
           {FILTERS.map((f) => (
@@ -48,7 +111,7 @@ export default function Loyalty() {
           ))}
         </div>
         <ActivityTimeline items={filtered} />
-      </section> */}
+      </section>
     </div>
   );
 }

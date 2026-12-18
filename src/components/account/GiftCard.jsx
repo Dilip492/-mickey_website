@@ -2,7 +2,9 @@ import { motion } from "framer-motion";
 import { Wifi } from "lucide-react";
 import { formatCurrency } from "../../lib/utils.js";
 
+
 export default function GiftCard({ card }) {
+
   return (
     <motion.div
       whileHover={{ y: -4, rotate: -0.5 }}
@@ -43,8 +45,11 @@ export default function GiftCard({ card }) {
 
         <div className="mt-6 flex items-end justify-between">
           <div>
+            {/* <p className="font-mono text-base tracking-wider text-cream-100/80">
+              •••• •••• •••• {card?.gan}
+            </p> */}
             <p className="font-mono text-base tracking-wider text-cream-100/80">
-              •••• •••• •••• {card?.last4}
+              {card?.gan}
             </p>
             <p className="mt-1 text-[10px] uppercase tracking-[0.22em] text-cream-100/50">
               Member Gift Card

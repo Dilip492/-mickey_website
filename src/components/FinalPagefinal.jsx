@@ -159,7 +159,7 @@ const FinalPagefinal = () => {
 
     const squareCategories = squareCatalog?.categories || [];
     const squareItems = squareCatalog?.items || [];
-    console.log("items from final page", squareCatalog);
+    // console.log("items from final page", squareCatalog);
 
 
     const featuredCategories = squareCategories
@@ -186,7 +186,7 @@ const FinalPagefinal = () => {
         })
         .filter(Boolean);
 
-    console.log("featured", featuredCategories);
+    // console.log("featured", featuredCategories);
 
 
 
@@ -292,7 +292,7 @@ const FinalPagefinal = () => {
 
                     <div className="mt-12 sm:hidden">
                         <div className="no-scrollbar scrollbar-hide flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2">
-                            {menuCards.map((item, index) => (
+                            {featuredCategories.map((item, index) => (
                                 <div key={item.no} className="w-[80vw] shrink-0 snap-center">
                                     <MenuCard item={item} index={index} />
                                 </div>
@@ -306,7 +306,7 @@ const FinalPagefinal = () => {
                     </div>
 
                     <div className="mt-14 hidden gap-4 sm:grid sm:grid-cols-3 lg:mt-20">
-                        {menuCards.map((item, index) => (
+                        {featuredCategories.map((item, index) => (
                             <Reveal key={item.no} delay={index * 100}>
                                 <MenuCard item={item} index={index} />
                             </Reveal>

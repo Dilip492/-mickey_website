@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
     Gift,
     Coffee,
@@ -9,10 +9,18 @@ import {
     Heart,
     Plus,
     Minus,
+    Copy
 } from "lucide-react";
 import Header from "../components/Header";
 import logo from "../assets/Mickey's_Icon.svg"
 import logo2 from "../assets/Mickey's_Wordmark.svg"
+import { usePurchaseGiftCard } from "../hooks/useGiftCard";
+import { useAuthContext } from "../context/AuthContext";
+import {
+    PaymentForm,
+    CreditCard,
+} from "react-square-web-payments-sdk";
+import Footer from "../components/footer";
 
 const giftAmounts = [25, 50, 75, 100];
 
@@ -21,54 +29,417 @@ const Giftpage = () => {
     const [selectedAmount, setSelectedAmount] = useState(50);
     const [customAmount, setCustomAmount] = useState("");
     const [isCustom, setIsCustom] = useState(false);
+
+    // Gift card type: myself or someone
     const [giftType, setGiftType] = useState("myself");
+
+    // Recipient details
     const [recipientName, setRecipientName] = useState("");
     const [recipientEmail, setRecipientEmail] = useState("");
+
+    const [purchaseModal, setPurchaseModal] = useState(false);
+    const [giftCardResult, setGiftCardResult] = useState(null);
+    const [purchaseError, setPurchaseError] = useState("");
+
+    const [ganCopied, setGanCopied] = useState(false);
+
+    // Sender details
     const [senderName, setSenderName] = useState("");
+
+    // Gift card message
     const [message, setMessage] = useState(
         "Wishing you good coffee and even better moments."
     );
 
-    const amount = isCustom ? Number(customAmount) : selectedAmount;
+
+    // --------------------------------
+    // 2. Authentication
+    // --------------------------------
+
+    const { user } = useAuthContext();
+
+
+    // --------------------------------
+    // 3. Purchase Gift Card API Hook
+    // --------------------------------
+
+    const {
+        mutate: purchaseGiftCard,
+        isPending,
+        isSuccess,
+        isError,
+        error
+    } = usePurchaseGiftCard();
+
+
+
+    // --------------------------------
+    // 6. Calculate Gift Card Amount
+    // --------------------------------
+
+    const amount = isCustom
+        ? Number(customAmount)
+        : Number(selectedAmount);
+
+
+    // --------------------------------
+    // 7. Handle Preset Amount
+    // --------------------------------
 
     const handleAmountSelect = (value) => {
+
         setSelectedAmount(value);
+
         setCustomAmount("");
+
         setIsCustom(false);
     };
 
+
+    // --------------------------------
+    // 8. Handle Custom Amount
+    // --------------------------------
+
     const handleCustomAmount = (value) => {
+
         setCustomAmount(value);
+
         setIsCustom(true);
     };
 
-    const handlePurchase = () => {
-        if (!amount || amount < 10 || amount > 500) {
+
+    // --------------------------------
+    // 9. Purchase Gift Card
+    // --------------------------------
+
+    const handlePurchase = async (result) => {
+
+        // Validate amount
+        if (
+            !Number.isFinite(amount) ||
+            amount < 10 ||
+            amount > 500
+        ) {
             alert("Please choose an amount between $10 and $500.");
             return;
         }
 
-        if (giftType === "someone" && !recipientEmail.trim()) {
-            alert("Please enter the recipient's email address.");
+        // Validate custom amount precision
+        if (Math.round(amount * 100) !== amount * 100) {
+            alert("Please enter a valid amount with up to 2 decimal places.");
             return;
         }
 
-        // Connect your Square Gift Card checkout here.
-        console.log({
-            amount,
-            giftType,
-            recipientName,
-            recipientEmail,
-            senderName,
-            message,
-        });
+        // Validate sender name
+        if (giftType === "myself" && !senderName.trim()) {
+            alert("Please enter your name.");
+            return;
+        }
 
-        alert("Gift card checkout integration coming soon!");
+        // Validate recipient details
+        if (giftType === "someone") {
+
+            if (!recipientName.trim()) {
+                alert("Please enter the recipient's name.");
+                return;
+            }
+
+            if (!recipientEmail.trim()) {
+                alert("Please enter the recipient's email address.");
+                return;
+            }
+
+        }
+
+        // Validate authenticated user
+        if (!user?.id) {
+            alert("Please login before purchasing a gift card.");
+            return;
+        }
+
+
+        try {
+
+            // Step 1: Generate Square payment token
+
+            // Step 2: Check tokenization status
+            if (result.status !== "OK") {
+
+                console.error(
+                    "Square tokenization errors:",
+                    result.errors
+                );
+
+                alert(
+                    "Card validation failed. Please check your card details."
+                );
+
+                return;
+            }
+
+            // Step 3: Get Square source ID
+            const sourceId = result.token;
+
+            // Step 4: Prepare backend payload
+            const payload = {
+
+                user_id: user.id,
+
+                amount: Number(amount),
+
+                source_id: sourceId,
+
+                recipient_name:
+                    giftType === "myself"
+                        ? user.name
+                        : recipientName.trim(),
+
+                recipient_email:
+                    giftType === "myself"
+                        ? user.email
+                        : recipientEmail.trim(),
+
+                recipient_user_id:
+                    giftType === "myself"
+                        ? user.id
+                        : null,
+
+                message: message.trim(),
+
+            };
+
+            // Step 5: Call Gift Card Purchase API
+            purchaseGiftCard(payload, {
+                onSuccess: (response) => {
+                    const result =
+                        response?.data?.data ??
+                        response?.data ??
+                        response;
+
+                    setGiftCardResult(result);
+                    setPurchaseModal(true);
+
+                    // Reset form
+                    setRecipientName("");
+                    setRecipientEmail("");
+                    setSenderName("");
+                    setMessage("Wishing you good coffee and even better moments.");
+                    setSelectedAmount(50);
+                    setCustomAmount("");
+                    setIsCustom(false);
+                    setGiftType("myself");
+                },
+
+                onError: (error) => {
+                    console.error("Gift card purchase failed:", error);
+
+                    setPurchaseError(
+                        error.response?.data?.message ||
+                        "Gift card purchase failed. Please try again."
+                    );
+
+                    setPurchaseModal(true);
+                },
+            });
+
+        } catch (error) {
+
+            console.error("Payment processing error:", error);
+
+            alert(
+                "Unable to process payment. Please try again."
+            );
+
+        }
+
     };
 
     return (
         <main className="min-h-screen bg-[#F1DBC2] text-[#441D28]">
             <Header></Header>
+
+            {/* pop up  */}
+
+            {/* GIFT CARD PURCHASE MODAL */}
+
+            {/* GIFT CARD PURCHASE MODAL */}
+            {(isPending || purchaseModal) && (
+                <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
+
+                    <div className="relative w-full max-w-md rounded-2xl bg-[#F1DBC2] p-7 text-center shadow-2xl">
+
+                        {/* PROCESSING */}
+                        {isPending && (
+                            <div className="py-10">
+
+                                <div className="mx-auto mb-6 h-14 w-14 animate-spin rounded-full border-4 border-[#9B562E] border-t-transparent" />
+
+                                <h2 className="mb-3 font-larosa text-2xl text-[#441D28]">
+                                    Preparing Your Gift
+                                </h2>
+
+                                <p className="font-gotham text-sm text-[#441D28]/70">
+                                    Please wait while we securely process your
+                                    payment and activate your gift card.
+                                </p>
+
+                                <p className="mt-6 text-xs text-[#9B562E]">
+                                    Please don't close this window.
+                                </p>
+
+                            </div>
+                        )}
+
+                        {/* SUCCESS */}
+                        {!isPending && purchaseModal && giftCardResult && (
+                            <div>
+
+                                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[#441D28]">
+                                    <Check size={30} className="text-[#F1DBC2]" />
+                                </div>
+
+                                <h2 className="font-larosa text-3xl text-[#441D28]">
+                                    Gift Card Activated!
+                                </h2>
+
+                                <p className="mt-2 text-sm text-[#441D28]/70">
+                                    Your gift card purchase was successful.
+                                </p>
+
+                                <div className="mt-7 rounded-xl bg-[#441D28] p-6 text-[#F1DBC2]">
+
+                                    <p className="text-xs uppercase tracking-[3px] opacity-70">
+                                        Mickey's Café & Lounge
+                                    </p>
+
+                                    <h3 className="mt-3 font-larosa text-4xl">
+                                        ${giftCardResult.amount}
+                                    </h3>
+
+                                    <div className="mt-6 border-t border-white/20 pt-5">
+
+                                        <p className="text-xs uppercase tracking-widest opacity-70">
+                                            Gift Card Number (GAN)
+                                        </p>
+
+                                        <p className="mt-2 break-all text-lg font-semibold tracking-wider">
+                                            {giftCardResult.gan}
+                                        </p>
+
+                                        <button
+                                            onClick={async () => {
+                                                try {
+                                                    await navigator.clipboard.writeText(giftCardResult.gan || "");
+
+                                                    setGanCopied(true);
+
+                                                    setTimeout(() => {
+                                                        setGanCopied(false);
+                                                    }, 2000);
+                                                } catch (error) {
+                                                    console.error("Failed to copy GAN:", error);
+                                                }
+                                            }}
+                                            className={`mt-3 inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-4 py-2 text-xs font-semibold transition-all duration-300 ${ganCopied
+                                                ? "bg-green-600 text-white scale-105"
+                                                : "bg-[#E7B25A] text-[#441D28] hover:bg-[#d69c42]"
+                                                }`}
+                                        >
+                                            {ganCopied ? (
+                                                <>
+                                                    <Check size={14} className="animate-bounce" />
+                                                    Copied Successfully!
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <icon-placeholder />
+                                                    Copy Gift Card Number
+                                                </>
+                                            )}
+                                        </button>
+
+                                    </div>
+
+                                    <div className="mt-6 border-t border-white/20 pt-5">
+
+                                        <p className="text-xs uppercase tracking-widest opacity-70">
+                                            Gift Card PIN
+                                        </p>
+
+                                        <p className="mt-2 text-xl font-semibold tracking-widest">
+                                            {giftCardResult.pin || "Not provided"}
+                                        </p>
+
+                                        {!giftCardResult.pin && (
+                                            <p className="mt-2 text-xs opacity-70">
+                                                A PIN was not returned by the payment
+                                                service.
+                                            </p>
+                                        )}
+
+                                        {giftCardResult.pin && (
+                                            <button
+                                                onClick={() =>
+                                                    navigator.clipboard.writeText(
+                                                        giftCardResult.pin
+                                                    )
+                                                }
+                                                className="mt-3 cursor-pointer rounded-md bg-[#E7B25A] px-4 py-2 text-xs font-semibold text-[#441D28]"
+                                            >
+                                                Copy PIN
+                                            </button>
+                                        )}
+
+                                    </div>
+
+                                </div>
+
+                                <p className="mt-5 text-xs leading-5 text-[#441D28]/70">
+                                    Please save your gift card details securely.
+                                </p>
+
+                                <button
+                                    onClick={() => {
+                                        setPurchaseModal(false);
+                                        setGiftCardResult(null);
+                                    }}
+                                    className="mt-6 w-full rounded-lg cursor-pointer bg-[#441D28] px-6 py-4 text-sm font-semibold uppercase tracking-widest text-[#F1DBC2] transition hover:bg-[#9B562E]"
+                                >
+                                    Done
+                                </button>
+
+                            </div>
+                        )}
+
+                        {/* ERROR */}
+                        {!isPending && purchaseModal && purchaseError && (
+                            <div className="py-8">
+
+                                <h2 className="font-larosa text-2xl text-[#441D28]">
+                                    Purchase Failed
+                                </h2>
+
+                                <p className="mt-3 text-sm text-red-700">
+                                    {purchaseError}
+                                </p>
+
+                                <button
+                                    onClick={() => {
+                                        setPurchaseModal(false);
+                                        setPurchaseError("");
+                                    }}
+                                    className="mt-6 rounded-lg bg-[#441D28] px-8 py-3 text-sm text-[#F1DBC2]"
+                                >
+                                    Close
+                                </button>
+
+                            </div>
+                        )}
+
+                    </div>
+                </div>
+            )}
+
 
             {/* HERO */}
             <section className="relative overflow-hidden bg-[#441D28] px-5 py-20 text-[#F1DBC2] sm:px-8 sm:py-28">
@@ -81,13 +452,13 @@ const Giftpage = () => {
                     <div>
                         <span className="mb-5 inline-flex items-center gap-2 font-gotham text-[10px] uppercase tracking-[0.25em] text-[#E7B25A]">
                             <Gift size={14} />
-                             something special
+                            something special
                         </span>
 
                         <h1 className="font-larosa text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
                             A Little
                             <br />
-                            Mickey’s Goes a 
+                            Mickey’s Goes a
                             <br />
                             <span className="text-[#E7B25A]">Long Way.</span>
                         </h1>
@@ -201,8 +572,8 @@ const Giftpage = () => {
                                         key={value}
                                         onClick={() => handleAmountSelect(value)}
                                         className={`min-h-[90px] border p-4 transition-all duration-300 ${selectedAmount === value && !isCustom
-                                                ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
-                                                : "border-[#441D28]/15 bg-transparent hover:border-[#9B562E]"
+                                            ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                                            : "border-[#441D28]/15 bg-transparent hover:border-[#9B562E]"
                                             }`}
                                     >
                                         <span className="block font-larosa text-3xl">
@@ -219,8 +590,8 @@ const Giftpage = () => {
                             {/* CUSTOM AMOUNT */}
                             <div
                                 className={`mt-3 border p-4 transition-all ${isCustom
-                                        ? "border-[#441D28] bg-[#441D28]/5"
-                                        : "border-[#441D28]/15"
+                                    ? "border-[#441D28] bg-[#441D28]/5"
+                                    : "border-[#441D28]/15"
                                     }`}
                             >
                                 <button
@@ -276,8 +647,8 @@ const Giftpage = () => {
                                     <button
                                         onClick={() => setGiftType("myself")}
                                         className={`flex items-center justify-center gap-2 border px-4 py-4 font-gotham text-xs transition-all ${giftType === "myself"
-                                                ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
-                                                : "border-[#441D28]/20 hover:border-[#441D28]"
+                                            ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                                            : "border-[#441D28]/20 hover:border-[#441D28]"
                                             }`}
                                     >
                                         {giftType === "myself" && (
@@ -289,8 +660,8 @@ const Giftpage = () => {
                                     <button
                                         onClick={() => setGiftType("someone")}
                                         className={`flex items-center justify-center gap-2 border px-4 py-4 font-gotham text-xs transition-all ${giftType === "someone"
-                                                ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
-                                                : "border-[#441D28]/20 hover:border-[#441D28]"
+                                            ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                                            : "border-[#441D28]/20 hover:border-[#441D28]"
                                             }`}
                                     >
                                         {giftType === "someone" && (
@@ -465,13 +836,76 @@ const Giftpage = () => {
                                         </span>
                                     </div>
 
-                                    <button
+                                    <div className="rounded-lg bg-[#FAEBDD] p-4">
+
+                                        <PaymentForm
+                                            applicationId={import.meta.env.VITE_SQUARE_APP_ID}
+                                            locationId={import.meta.env.VITE_SQUARE_LOCATION_ID}
+                                            cardTokenizeResponseReceived={async (token, buyer) => {
+                                                await handlePurchase(token);
+                                            }}
+                                        >
+                                            <CreditCard
+                                                style={{
+                                                    input: {
+                                                        backgroundColor: "#FAEBDD",
+                                                        color: "#441D28",
+                                                        fontFamily: "Arial, sans-serif",
+                                                        fontSize: "16px",
+                                                    },
+                                                    "input::placeholder": {
+                                                        color: "#987B70",
+                                                    },
+                                                    ".input-container": {
+                                                        borderColor: "#D8B99D",
+                                                        borderWidth: "1px",
+                                                        borderRadius: "8px",
+                                                    },
+                                                    ".input-container.is-focus": {
+                                                        borderColor: "#9B562E",
+                                                    },
+                                                    ".input-container.is-error": {
+                                                        borderColor: "#DC2626",
+                                                    },
+                                                }}
+                                                buttonProps={{
+                                                    css: {
+                                                        backgroundColor: "#441D28",
+                                                        color: "#F1DBC2",
+                                                        border: "none",
+                                                        borderRadius: "9999px",
+                                                        fontWeight: "700",
+                                                        fontSize: "15px",
+                                                        padding: "14px 24px",
+                                                        width: "100%",
+                                                        cursor: "pointer",
+                                                        "&:hover": {
+                                                            backgroundColor: "#9B562E",
+                                                            color: "#FFFFFF",
+                                                        },
+                                                        "&:disabled": {
+                                                            backgroundColor: "#987B70",
+                                                            color: "#FFFFFF",
+                                                            cursor: "not-allowed",
+                                                            opacity: 0.7,
+                                                        },
+                                                
+                                                    },
+
+                                                }}
+                                            />
+                                        </PaymentForm>
+
+                                    </div>
+
+
+                                    {/* <button
                                         onClick={handlePurchase}
                                         className="mt-6 flex min-h-[56px] w-full items-center justify-center gap-3 bg-[#441D28] px-6 font-gotham text-xs font-medium uppercase tracking-widest text-[#F1DBC2] transition-all duration-300 hover:bg-[#9B562E]"
                                     >
                                         Continue to purchase
                                         <ArrowRight size={16} />
-                                    </button>
+                                    </button> */}
 
                                     <p className="mt-4 text-center font-gotham text-[10px] leading-5 text-[#441D28]/50">
                                         Secure checkout · A gift worth sharing
@@ -586,7 +1020,9 @@ const Giftpage = () => {
                 </div>
             </section>
 
+            <Footer/>
         </main>
+
     );
 };
 

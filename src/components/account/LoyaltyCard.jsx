@@ -7,11 +7,6 @@ export default function LoyaltyCard({ loyalty = {}, variant = "full" }) {
     // API values
     const points = Number(loyalty?.points_balance ?? 0);
 
-    // Display defaults
-    const tier = loyalty?.tier || "Bronze";
-    const maxTierStars = Number(loyalty?.maxTierStars ?? 5);
-    const tierStars = Number(loyalty?.tierStars ?? 1);
-
     // Reward progress
     const nextRewardAt = Number(loyalty?.nextRewardAt ?? 100);
     const nextRewardName = loyalty?.nextRewardName || "Your next reward";
@@ -22,8 +17,6 @@ export default function LoyaltyCard({ loyalty = {}, variant = "full" }) {
         nextRewardAt > 0
             ? Math.min(100, (points / nextRewardAt) * 100)
             : 0;
-
-    const stars = Array.from({ length: maxTierStars });
 
     return (
         <motion.div
@@ -65,26 +58,11 @@ export default function LoyaltyCard({ loyalty = {}, variant = "full" }) {
 
                         <p className="mt-2.5 flex items-center gap-2 font-serif text-2xl font-semibold text-mellow sm:text-3xl">
                             <Sparkles className="h-5 w-5" />
-                            {tier} Member
+                            Loyalty Rewards
                         </p>
                     </div>
 
-                    <div
-                        className="flex gap-0.5"
-                        aria-label={`${tierStars} of ${maxTierStars} stars`}
-                    >
-                        {stars.map((_, i) => (
-                            <Star
-                                key={i}
-                                className={`h-4 w-4 ${
-                                    i < tierStars
-                                        ? "fill-mellow text-mellow drop-shadow-[0_0_6px_rgba(244,176,78,0.6)]"
-                                        : "text-cream-100/20"
-                                }`}
-                                strokeWidth={1.5}
-                            />
-                        ))}
-                    </div>
+                    <Star className="h-5 w-5 fill-mellow text-mellow" />
                 </div>
 
                 {/* Points */}
@@ -99,7 +77,7 @@ export default function LoyaltyCard({ loyalty = {}, variant = "full" }) {
                         </span>
 
                         <span className="mb-2 text-sm uppercase tracking-widest text-cream-100/50">
-                            pts
+                            points
                         </span>
                     </div>
                 </div>
@@ -115,7 +93,7 @@ export default function LoyaltyCard({ loyalty = {}, variant = "full" }) {
                         </span>
 
                         <span className="text-cream-100/60">
-                            {away.toLocaleString()} pts to go
+                            {away.toLocaleString()} points to go
                         </span>
                     </div>
 
@@ -146,10 +124,10 @@ export default function LoyaltyCard({ loyalty = {}, variant = "full" }) {
                 {/* CTA */}
                 {variant === "full" && (
                     <Link
-                        to="/my-mickeys/rewards"
+                        to="/order-online"
                         className="mt-8 inline-flex min-h-[48px] items-center gap-2 rounded-full bg-mellow px-6 text-sm font-semibold text-white shadow-[0_8px_24px_-8px_rgba(244,176,78,0.6)] transition-all duration-300 hover:bg-mellow-dark hover:gap-3"
                     >
-                        View Rewards
+                        Redeem Points
                         <ArrowRight className="h-4 w-4" />
                     </Link>
                 )}
