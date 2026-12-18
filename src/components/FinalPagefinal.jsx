@@ -726,54 +726,6 @@ const FinalPagefinal = () => {
                     </Reveal> */}
                 </div>
             </section>
-
-            {/* ===== FOOTER ===== */}
-            {/* <section className="relative overflow-hidden bg-[var(--color-dusty-plumb)] pb-0 pt-16 text-[var(--color-theme-cream)]">
-                <div className="mx-auto max-w-[1440px] px-5 sm:px-8 lg:px-14 xl:px-20">
-                    <div className="grid gap-8 border-b border-[var(--color-theme-cream)]/15 pb-12 sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                            <p className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-[var(--color-mellow-yellow)]">Menu</p>
-                            <ul className="mt-3 space-y-2 font-montserrat text-sm text-[var(--color-theme-cream)]/70">
-                                <li><a href="/menu" className="hover:text-[var(--color-theme-cream)]">Coffee</a></li>
-                                <li><a href="/menu" className="hover:text-[var(--color-theme-cream)]">Bakery</a></li>
-                                <li><a href="/menu" className="hover:text-[var(--color-theme-cream)]">Drinks</a></li>
-                                <li><a href="/events" className="hover:text-[var(--color-theme-cream)]">Events</a></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <p className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-[var(--color-mellow-yellow)]">Visit</p>
-                            <ul className="mt-3 space-y-2 font-montserrat text-sm text-[var(--color-theme-cream)]/70">
-                                <li><a href="#visit" className="hover:text-[var(--color-theme-cream)]">Location</a></li>
-                                <li><a href="#visit" className="hover:text-[var(--color-theme-cream)]">Hours</a></li>
-                                <li><a href="/catering" className="hover:text-[var(--color-theme-cream)]">Catering</a></li>
-                                <li><a href="#my-mickeys" className="hover:text-[var(--color-theme-cream)]">My Mickey's</a></li>
-                            </ul>
-                        </div>
-                        <div>
-                            <p className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-[var(--color-mellow-yellow)]">Stay in Loop</p>
-                            <div className="mt-3 flex items-center gap-2 border-b border-[var(--color-theme-cream)]/25 pb-2">
-                                <input type="email" placeholder="Your email address" className="w-full bg-transparent font-montserrat text-sm text-[var(--color-theme-cream)] placeholder:text-[var(--color-theme-cream)]/40 focus:outline-none" />
-                                <button className="rounded-full border border-[var(--color-mellow-yellow)] px-3 py-1 font-montserrat text-[9px] font-bold uppercase tracking-[0.18em] text-[var(--color-mellow-yellow)] hover:bg-[var(--color-mellow-yellow)] hover:text-[var(--color-dusty-plumb)]">Subscribe</button>
-                            </div>
-                        </div>
-                        <div>
-                            <p className="font-montserrat text-[10px] uppercase tracking-[0.22em] text-[var(--color-mellow-yellow)]">Get in Touch</p>
-                            <ul className="mt-3 space-y-2 font-montserrat text-sm text-[var(--color-theme-cream)]/70">
-                                <li>Kitchener, Ontario</li>
-                                <li>REPLACE_WITH_APPROVED_EMAIL</li>
-                                <li>Hours to be confirmed</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                <div className="relative select-none overflow-hidden">
-                    <p className="translate-y-[12%] whitespace-nowrap text-center font-heading text-[26vw] leading-none tracking-[-0.04em] text-[var(--color-theme-cream)]/10">
-                        MICKEY'S
-                    </p>
-                </div>
-            </section> */}
-
         </div>
     )
 }

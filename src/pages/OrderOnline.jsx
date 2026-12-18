@@ -64,6 +64,11 @@ export default function OrderOnline() {
 
     const searchQuery = searchParams.get("search") || "";
 
+    const searchTerms = searchQuery
+        .split(",")
+        .map((item) => item.trim().toLowerCase())
+        .filter(Boolean);
+
     const handleSearchChange = (value) => {
         setSearchParams((prev) => {
             const params = new URLSearchParams(prev);
@@ -295,6 +300,11 @@ export default function OrderOnline() {
             item.categoryId === activeCategory;
 
         const query = searchQuery.toLowerCase();
+        if (searchTerms.length === 0) return true;
+
+        return searchTerms.some((term) =>
+            item.name?.toLowerCase().includes(term)
+        );
 
         const matchesSearch =
             item.name.toLowerCase().includes(query) ||
@@ -493,50 +503,6 @@ export default function OrderOnline() {
             .filter(Boolean);
     };
 
-
-    // // Open the modifier selection window
-    // const openModifierSelection = (item) => {
-    //     const groups = getItemModifierGroups(item);
-
-    //     if (groups.length === 0) {
-    //         addToCart(item);
-    //         return;
-    //     }
-
-    //     setModifierItem(item);
-    //     setSelectedModifiers({});
-    // };
-
-    // // Close modifier selection
-    // const closeModifierSelection = () => {
-    //     setModifierItem(null);
-    //     setSelectedModifiers({});
-    // };
-
-    // const toggleModifier = (group, option) => {
-    //     setSelectedModifiers((prev) => {
-    //         const groupId = group.id;
-    //         const current = prev[groupId] || [];
-
-    //         if (group.selection_type === "SINGLE") {
-    //             return {
-    //                 ...prev,
-    //                 [groupId]: [option],
-    //             };
-    //         }
-
-    //         const alreadySelected = current.some(
-    //             (selected) => selected.id === option.id
-    //         );
-
-    //         return {
-    //             ...prev,
-    //             [groupId]: alreadySelected
-    //                 ? current.filter((selected) => selected.id !== option.id)
-    //                 : [...current, option],
-    //         };
-    //     });
-    // };
 
 
 

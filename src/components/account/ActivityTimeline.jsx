@@ -24,7 +24,7 @@ export default function ActivityTimeline({ items = [] }) {
             initial={{ opacity: 0, x: -6 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: i * 0.05 }}
-            className="group relative flex items-center justify-between border-b border-cream-200/60 p-4 last:border-b-0 transition hover:bg-cream-100/40"
+            className="group relative flex items-center justify-between border-b border-cream-200/60 p-4 last:border-b-0 transition  hover:bg-cream-100/40"
           >
             <div className="flex items-center gap-4">
               <span

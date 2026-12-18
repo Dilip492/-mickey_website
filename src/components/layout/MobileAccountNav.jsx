@@ -1,10 +1,11 @@
 import { NavLink } from "react-router-dom";
-import { Home, ShoppingBag, Gift, Heart, User } from "lucide-react";
+import { Home, ShoppingBag, Gift, Heart, User , Star} from "lucide-react";
 import { useAuthContext } from "../../context/AuthContext";
 
 const MOBILE_NAV = [
   { to: "/my-mickeys", label: "Home", icon: Home, end: true },
   { to: "/my-mickeys/orders", label: "Orders", icon: ShoppingBag },
+  { to: "/my-mickeys/loyalty", label: "Loyalty", icon: Star },
   { to: "/my-mickeys/gift-cards", label: "GiftCards", icon: Gift },
   // { to: "/my-mickeys/favorites", label: "Favorites", icon: Heart },
   { to: "/my-mickeys/profile", label: "Account", icon: User },

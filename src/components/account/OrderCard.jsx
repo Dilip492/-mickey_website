@@ -20,7 +20,7 @@ export default function OrderCard({ order, compact = false }) {
     <motion.div
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      className="card-warm group relative flex flex-col gap-5 overflow-hidden p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+      className="card-warm group relative flex flex-col gap-5 overflow-hidden p-5 sm:flex-row sm:items-center sm:justify-between bg-white  sm:p-6"
     >
       {/* Left accent bar */}
       <div className="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-terracotta via-terracotta/40 to-transparent" />
@@ -65,7 +65,7 @@ export default function OrderCard({ order, compact = false }) {
             >
               View
             </Link> */}
-            <button onClick={() => navigate("/order-online") } className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-terracotta px-4 text-xs font-medium text-cream-50 transition hover:bg-terracotta-dark">
+            <button onClick={() => navigate(`/order-online?search=${encodeURIComponent(order.items.map((item)=> item.name))}`) } className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-terracotta px-4 text-xs font-medium text-cream-50 transition hover:bg-terracotta-dark">
               Order Again
               <ArrowRight className="h-3 w-3" />
             </button>

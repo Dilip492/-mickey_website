@@ -52,7 +52,7 @@ export default function GiftCards() {
 
   const sentCards = cards.filter(
     (card) => card.recipient_name || card.recipient_email
-  );
+  )
 
   const receivedCards = cards.filter(
     (card) => !card.recipient_name && !card.recipient_email
@@ -81,7 +81,7 @@ export default function GiftCards() {
       (card.recipient_name || "").toLowerCase().includes(query) ||
       (card.recipient_email || "").toLowerCase().includes(query)
     );
-  });
+  })
 
   const totalGiftValue = sentCards.reduce(
     (total, card) => total + Number(card.balance || 0),
