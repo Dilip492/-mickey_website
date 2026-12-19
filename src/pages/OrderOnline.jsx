@@ -299,16 +299,17 @@ export default function OrderOnline() {
             activeCategory === "all" ||
             item.categoryId === activeCategory;
 
-        const query = searchQuery.toLowerCase();
-        if (searchTerms.length === 0) return true;
-
-        return searchTerms.some((term) =>
-            item.name?.toLowerCase().includes(term)
-        );
+        const query = searchQuery.toLowerCase().trim();
 
         const matchesSearch =
-            item.name.toLowerCase().includes(query) ||
-            item.description.toLowerCase().includes(query);
+            searchTerms.length > 0
+                ? searchTerms.some((term) =>
+                    item.name?.toLowerCase().includes(term.toLowerCase()) ||
+                    item.description?.toLowerCase().includes(term.toLowerCase())
+                )
+                : !query ||
+                item.name?.toLowerCase().includes(query) ||
+                item.description?.toLowerCase().includes(query);
 
         return matchesCategory && matchesSearch;
     });

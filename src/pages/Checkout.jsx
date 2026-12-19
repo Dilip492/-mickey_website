@@ -237,7 +237,7 @@ const Checkout = ({ cart,
                                     name="email"
                                     value={customerInfo.email}
                                     onChange={handleChange}
-                                    placeholder="example@email.com"
+                                    placeholder="Enter your Email"
                                     className="w-full rounded-xl border border-[#e8ddd2] bg-white px-4 py-3 outline-none focus:border-[#9B562E]"
                                     required
                                 />
@@ -245,7 +245,7 @@ const Checkout = ({ cart,
 
                             <div>
                                 <label className="mb-2 block text-sm font-semibold text-[#441D28]">
-                                    Canadian Phone Number
+                                    Phone Number
                                 </label>
 
                                 <input
@@ -253,7 +253,7 @@ const Checkout = ({ cart,
                                     name="phone"
                                     value={customerInfo.phone}
                                     onChange={handleChange}
-                                    placeholder="437 996 1388"
+                                    placeholder="000 000 0000"
                                     className="w-full rounded-xl border border-[#e8ddd2] bg-white px-4 py-3 outline-none focus:border-[#9B562E]"
                                     required
                                 />

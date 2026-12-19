@@ -162,7 +162,7 @@ const FinalPagefinal = () => {
     // console.log("items from final page", squareCatalog);
 
 
-    const featuredCategories = squareCategories
+    const featuredCategories = squareCategories.slice(0, 3)
         .map((category, index) => {
             const firstItem = squareItems.find(
                 (item) => item.category_id === category.id
