@@ -616,19 +616,26 @@ export default function OrderOnline() {
                                             className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:hover:-translate-y-1"
                                         >
                                             {/* Image — smaller aspect on mobile */}
-                                            <div className="relative aspect-[16/10] overflow-hidden bg-[var(--color-copper-cup)]/10 sm:aspect-[4/3]">
-                                                <img
-                                                    src={item.image}
-                                                    alt={item.name}
-                                                    loading="lazy"
-                                                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                                                />
-                                                {item.tags.length > 0 && (
-                                                    <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--color-mellow-yellow)] px-2.5 py-0.5 font-sans text-[9px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] shadow-sm sm:left-3 sm:top-3 sm:px-3 sm:py-1">
-                                                        {item.tags[0]}
-                                                    </span>
-                                                )}
-                                            </div>
+
+                                            {item.image?.trim() ? (
+
+                                                <div className="relative aspect-[16/10] overflow-hidden bg-[var(--color-copper-cup)]/10 sm:aspect-[4/3]">
+                                                    <img
+                                                        src={item.image}
+                                                        alt={item.name}
+                                                        loading="lazy"
+                                                        className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                                                    />
+                                                    {item.tags.length > 0 && (
+                                                        <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--color-mellow-yellow)] px-2.5 py-0.5 font-sans text-[9px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] shadow-sm sm:left-3 sm:top-3 sm:px-3 sm:py-1">
+                                                            {item.tags[0]}
+                                                        </span>
+                                                    )}
+                                                </div>
+
+                                            ) : null}
+
+
 
                                             <div className="flex flex-1 flex-col p-3.5 sm:p-4">
                                                 <div className="flex items-start justify-between gap-2 sm:gap-3">
