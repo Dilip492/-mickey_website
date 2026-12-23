@@ -595,7 +595,17 @@ export default function OrderOnline() {
                                     <button
                                         key={id}
                                         type="button"
-                                        onClick={() => setActiveCategory(id)}
+                                        onClick={() => {
+                                            setActiveCategory(id);
+                                            if (searchParams.get("search")) {
+                                                setSearchParams((prev) => {
+                                                    const params = new URLSearchParams(prev);
+                                                    params.delete("search");
+                                                    return params;
+                                                });
+                                            }
+
+                                        }}
                                         aria-pressed={activeCategory === id}
                                         className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[11px] font-bold uppercase tracking-wider transition-all duration-200 sm:gap-2 sm:px-4 sm:py-2 sm:text-xs ${activeCategory === id
                                             ? "bg-[var(--color-copper-cup)] text-[var(--color-theme-cream)]"
@@ -842,111 +852,111 @@ export default function OrderOnline() {
                             ) : (
                                 <>
                                     <ul className="mt-4 max-h-[40vh] space-y-0 overflow-y-auto scrollbar-hide divide-y divide-[var(--color-copper-cup)]/15">
-                                        {cart.map((item) =>{ 
+                                        {cart.map((item) => {
 
-                                
-                                            
-                                            return(
-                                            
-                                            <li key={item.cartLineId} className="flex items-start gap-3 py-3">
-                                                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--color-copper-cup)]/10 text-[var(--color-copper-cup)]">
-                                                    <img
-                                                        src={item.image}
-                                                        alt={item.name}
-                                                        className="h-full w-full object-center rounded-xl"
-                                                    />
-                                                </div>
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="truncate font-serif text-sm font-medium">
-                                                        {item.name}
-                                                    </p>
 
-                                                    {item.variationName && (
-                                                        <p className="mt-1 font-sans text-xs font-medium text-[var(--color-copper-cup)]">
-                                                            Size: {item.variationName}
+
+                                            return (
+
+                                                <li key={item.cartLineId} className="flex items-start gap-3 py-3">
+                                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--color-copper-cup)]/10 text-[var(--color-copper-cup)]">
+                                                        <img
+                                                            src={item.image}
+                                                            alt={item.name}
+                                                            className="h-full w-full object-center rounded-xl"
+                                                        />
+                                                    </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="truncate font-serif text-sm font-medium">
+                                                            {item.name}
                                                         </p>
-                                                    )}
-                                                    {/* Modifiers */}
 
-                                                    <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
-                                                        ${(item.price * item.quantity).toFixed(2)}
-                                                    </p>
+                                                        {item.variationName && (
+                                                            <p className="mt-1 font-sans text-xs font-medium text-[var(--color-copper-cup)]">
+                                                                Size: {item.variationName}
+                                                            </p>
+                                                        )}
+                                                        {/* Modifiers */}
 
-                                                    {getItemModifierGroups(item).length > 0 && (
-                                                        <div className="mt-3 space-y-3">
-                                                            {getItemModifierGroups(item).map((group) => (
-                                                                <div key={group.id}>
-                                                                    <p className="mb-1.5 font-sans text-[10px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)]/65">
-                                                                        {group.name}
-                                                                    </p>
+                                                        <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
+                                                            ${(item.price * item.quantity).toFixed(2)}
+                                                        </p>
 
-                                                                    <div className="flex flex-wrap gap-1.5">
-                                                                        {(group.modifiers || []).map((option) => {
-                                                                            const selected = item.selectedModifiers?.some(
-                                                                                (mod) => mod.id === option.id
-                                                                            );
+                                                        {getItemModifierGroups(item).length > 0 && (
+                                                            <div className="mt-3 space-y-3">
+                                                                {getItemModifierGroups(item).map((group) => (
+                                                                    <div key={group.id}>
+                                                                        <p className="mb-1.5 font-sans text-[10px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)]/65">
+                                                                            {group.name}
+                                                                        </p>
 
-                                                                            const price = Number(
-                                                                                option.price ??
-                                                                                option.price_money?.amount ??
-                                                                                option.amount ??
-                                                                                0
-                                                                            );
+                                                                        <div className="flex flex-wrap gap-1.5">
+                                                                            {(group.modifiers || []).map((option) => {
+                                                                                const selected = item.selectedModifiers?.some(
+                                                                                    (mod) => mod.id === option.id
+                                                                                );
 
-                                                                            return (
-                                                                                <button
-                                                                                    key={option.id}
-                                                                                    type="button"
-                                                                                    onClick={() =>
-                                                                                        updateCartModifier(
-                                                                                            item.cartLineId,
-                                                                                            group,
-                                                                                            option
-                                                                                        )
-                                                                                    }
-                                                                                    className={`rounded-full border px-2.5 py-1.5 text-[10px] transition-colors ${selected
-                                                                                        ? "border-[var(--color-copper-cup)] bg-[var(--color-copper-cup)] text-white"
-                                                                                        : "border-[var(--color-copper-cup)]/25 text-[var(--color-dusty-plumb)] hover:border-[var(--color-copper-cup)]"
-                                                                                        }`}
-                                                                                >
-                                                                                    {option.name}
-                                                                                    {price > 0 && ` +$${price.toFixed(2)}`}
-                                                                                </button>
-                                                                            );
-                                                                        })}
+                                                                                const price = Number(
+                                                                                    option.price ??
+                                                                                    option.price_money?.amount ??
+                                                                                    option.amount ??
+                                                                                    0
+                                                                                );
+
+                                                                                return (
+                                                                                    <button
+                                                                                        key={option.id}
+                                                                                        type="button"
+                                                                                        onClick={() =>
+                                                                                            updateCartModifier(
+                                                                                                item.cartLineId,
+                                                                                                group,
+                                                                                                option
+                                                                                            )
+                                                                                        }
+                                                                                        className={`rounded-full border px-2.5 py-1.5 text-[10px] transition-colors ${selected
+                                                                                            ? "border-[var(--color-copper-cup)] bg-[var(--color-copper-cup)] text-white"
+                                                                                            : "border-[var(--color-copper-cup)]/25 text-[var(--color-dusty-plumb)] hover:border-[var(--color-copper-cup)]"
+                                                                                            }`}
+                                                                                    >
+                                                                                        {option.name}
+                                                                                        {price > 0 && ` +$${price.toFixed(2)}`}
+                                                                                    </button>
+                                                                                );
+                                                                            })}
+                                                                        </div>
                                                                     </div>
-                                                                </div>
-                                                            ))}
-                                                        </div>
-                                                    )}
-                                                </div>
-                                                <div className="flex items-center gap-0.5">
-                                                    <button
-                                                        onClick={() => updateQuantity(item.cartLineId, -1)}
-                                                        aria-label="Decrease"
-                                                        className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10 hover:text-[var(--color-dusty-plumb)]"
-                                                    >
-                                                        <Minus size={11} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => updateQuantity(item.cartLineId, 1)}
-                                                        aria-label="Increase"
-                                                        className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10 hover:text-[var(--color-dusty-plumb)]"
-                                                    >
-                                                        <Plus size={11} />
-                                                    </button>
-                                                    <button
-                                                        onClick={() => removeFromCart(item.cartLineId)}
-                                                        aria-label="Remove"
-                                                        className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/40 transition-colors hover:bg-red-50 hover:text-red-600"
-                                                    >
-                                                        <Trash2 size={11} />
-                                                    </button>
-                                                </div>
-                                            </li>
-                                        )
+                                                                ))}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    <div className="flex items-center gap-0.5">
+                                                        <button
+                                                            onClick={() => updateQuantity(item.cartLineId, -1)}
+                                                            aria-label="Decrease"
+                                                            className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10 hover:text-[var(--color-dusty-plumb)]"
+                                                        >
+                                                            <Minus size={11} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => updateQuantity(item.cartLineId, 1)}
+                                                            aria-label="Increase"
+                                                            className="flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/60 transition-colors hover:bg-[var(--color-dusty-plumb)]/10 hover:text-[var(--color-dusty-plumb)]"
+                                                        >
+                                                            <Plus size={11} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => removeFromCart(item.cartLineId)}
+                                                            aria-label="Remove"
+                                                            className="ml-0.5 flex h-6 w-6 items-center justify-center rounded-full text-[var(--color-dusty-plumb)]/40 transition-colors hover:bg-red-50 hover:text-red-600"
+                                                        >
+                                                            <Trash2 size={11} />
+                                                        </button>
+                                                    </div>
+                                                </li>
+                                            )
                                         }
-                                    )}
+                                        )}
                                     </ul>
 
 
@@ -1059,6 +1069,14 @@ export default function OrderOnline() {
                                                 <p className="font-serif text-sm font-medium sm:text-base">
                                                     {item.name}
                                                 </p>
+
+                                                {item.variationName && (
+                                                    <p className="mt-1 font-sans text-xs font-medium text-[var(--color-copper-cup)]">
+                                                        Size: {item.variationName}
+                                                    </p>
+                                                )}
+
+
                                                 {/* Modifiers */}
 
                                                 <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
