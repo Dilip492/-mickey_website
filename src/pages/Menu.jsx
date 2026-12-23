@@ -24,11 +24,11 @@ import Footer from "../components/footer";
 
 import menuImg from "../assets/img12.jpg";
 import menuImg1 from "../assets/img18.jpg";
-import { useCatalog } from "../hooks/useSquare";
+import { useCatalog, useCategory, useItems } from "../hooks/useSquare";
 import { useNavigate } from "react-router-dom";
 
 const ALL = "all";
-const FEATURED_COUNT = 4;
+const FEATURED_COUNT = 8;
 
 /* -------------------- Static Categories -------------------- */
 
@@ -210,7 +210,7 @@ function ProductCard({ item }) {
 
         ) : (
           <div className="relative aspect-[4/3] flex h-full w-full items-center justify-center overflow-hidden bg-[#E9D8C8]/10">
- 
+
             {/* Shimmer animation */}
             <div className="absolute inset-0 -translate-x-full animate-[shimmer_2s_infinite] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
 
@@ -332,20 +332,21 @@ export default function Menu() {
   const [activeCategory, setActiveCategory] = useState(ALL);
   const [showAll, setShowAll] = useState(false);
 
-  const { data: catalog, isLoading, isError } = useCatalog();
 
-  const squareCatalog = catalog?.data;
 
-  const squareCategories = squareCatalog?.categories || [];
-  const squareItems = squareCatalog?.items || [];
-  const squareModifiers = squareCatalog?.modifiers || [];
+  const { data: category } = useCategory();
 
-  console.log("square categoires", squareCategories)
+  const { data: items, isLoading } = useItems();
 
-  //   console.log(
-  //   "FULL SQUARE ITEMS:",
-  //   JSON.stringify(squareCategories, null, 2)
-  // );
+
+  const squareCategories = category?.data || [];
+  const squareItems = items?.data?.items || [];
+
+
+
+
+  console.log("square categoires", squareCategories.length)
+
 
   // Category icons
   const categoryIcons = {
@@ -376,29 +377,44 @@ export default function Menu() {
   ];
 
   // Match Square items with their categories
-  const categoryMap = Object.fromEntries(
-    squareCategories.map((category) => [category.id, category])
+  const categoryMap = new Map(
+    squareCategories.map((category) => [
+      category.id,
+      category,
+    ])
   );
 
   const menuItems = squareItems.map((item) => {
-    const categoryId =
-      item.category_id ||
-      item.category?.id ||
-      item.category_ids?.[0] ||
-      null;
+    // Get all category IDs assigned in Square
+    const categoryIds = [
+      ...(item.categories || []).map((cat) => cat.id),
+      ...(item.category_id ? [item.category_id] : []),
+    ];
 
-    const category = categoryMap[categoryId];
+    // Remove duplicate IDs
+    const uniqueCategoryIds = [...new Set(categoryIds)];
+
+    const matchedCategories = uniqueCategoryIds
+      .map((id) => categoryMap.get(id))
+      .filter(Boolean);
 
     return {
       id: item.id,
       name: item.name,
       description: item.description || "Discover this menu favourite.",
       price: item.price,
+      // Preserve all Square category IDs
+      categoryIds: uniqueCategoryIds,
+      // Preserve all category names
+      categoryNames: matchedCategories.map(
+        (category) => category.name
+      ),
       currency: item.currency || "CAD",
-      category: category
-        ? category.name.toLowerCase().replace(/\s+/g, "-")
+      category: matchedCategories[0]
+        ? matchedCategories[0].name.toLowerCase().replace(/\s+/g, "-")
         : ALL,
-      categoryName: category?.name || "Other",
+
+      categoryName: matchedCategories[0]?.name || "Other",
       image:
         item.image_url ||
         item.image ||
@@ -411,8 +427,16 @@ export default function Menu() {
   const filteredItems =
     activeCategory === ALL
       ? menuItems
-      : menuItems.filter((item) => item.category === activeCategory);
+      : menuItems.filter((item) =>
+        item.categoryIds.includes(
+          categories.find(
+            (category) => category.slug === activeCategory
+          )?.id
+        )
+      );
 
+
+      
   // Show only four items initially in All category
   const visibleItems =
     activeCategory === ALL && !showAll
@@ -529,7 +553,7 @@ export default function Menu() {
             <div className="flex gap-3 scrollbar-hide overflow-x-auto pb-2">
               {categories.map(({ name, slug, Icon, image }) => {
                 const isActive = activeCategory === slug;
-                console.log("image", image);
+
 
                 return (
                   <button

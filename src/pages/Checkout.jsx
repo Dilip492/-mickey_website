@@ -75,15 +75,22 @@ const Checkout = ({ cart,
             : 0;
 
 
-
-
     const subtotal = cart.reduce(
         (total, item) =>
             total + Number(item.price) * Number(item.quantity),
         0
     );
 
-    const finalTotal = Math.max(0, subtotal - loyaltyDiscount);
+    const TAX_RATE = 0.13;
+
+    const discountedSubtotal = Math.max(0, subtotal - loyaltyDiscount);
+
+    const taxAmount = discountedSubtotal * TAX_RATE;
+
+
+    // const finalTotal = Math.max(0, subtotal - loyaltyDiscount);
+    const finalTotal = discountedSubtotal + taxAmount ;
+
 
     const totalItems = cart.reduce(
         (total, item) => total + Number(item.quantity),
@@ -382,8 +389,8 @@ const Checkout = ({ cart,
                                         type="button"
                                         onClick={() => setPaymentMethod("card")}
                                         className={`min-w-0 rounded-lg border px-2 py-3 text-xs font-semibold transition-all duration-300 sm:px-4 sm:py-4 sm:text-sm ${paymentMethod === "card"
-                                                ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
-                                                : "border-[#D8B99D] bg-[#FAEBDD] text-[#441D28] hover:border-[#9B562E]"
+                                            ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                                            : "border-[#D8B99D] bg-[#FAEBDD] text-[#441D28] hover:border-[#9B562E]"
                                             }`}
                                     >
                                         Credit / Debit Card
@@ -393,8 +400,8 @@ const Checkout = ({ cart,
                                         type="button"
                                         onClick={() => setPaymentMethod("gift")}
                                         className={`min-w-0 rounded-lg border px-2 py-3 text-xs font-semibold transition-all duration-300 sm:px-4 sm:py-4 sm:text-sm ${paymentMethod === "gift"
-                                                ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
-                                                : "border-[#D8B99D] bg-[#FAEBDD] text-[#441D28] hover:border-[#9B562E]"
+                                            ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                                            : "border-[#D8B99D] bg-[#FAEBDD] text-[#441D28] hover:border-[#9B562E]"
                                             }`}
                                     >
                                         Gift Card
@@ -647,19 +654,25 @@ const Checkout = ({ cart,
 
                             <div className="flex justify-between text-sm text-gray-600">
                                 <span>Subtotal</span>
-                                <span>${subtotal.toFixed(2)} CAD</span>
+                                <span>${subtotal.toFixed(2)} </span>
                             </div>
 
                             {loyaltyDiscount > 0 && (
                                 <div className="flex justify-between text-sm font-semibold text-green-700">
                                     <span>Loyalty Discount</span>
-                                    <span>-${loyaltyDiscount.toFixed(2)} CAD</span>
+                                    <span>-${loyaltyDiscount.toFixed(2)} </span>
                                 </div>
                             )}
 
+                            {/* Tax */}
+                            <div className="flex justify-between text-sm text-gray-600">
+                                <span>HST (13%)</span>
+                                <span>${taxAmount.toFixed(2)} </span>
+                            </div>
+
                             <div className="flex justify-between text-lg font-bold text-[#441D28]">
                                 <span>Total</span>
-                                <span>${finalTotal.toFixed(2)} CAD</span>
+                                <span>${finalTotal.toFixed(2)} </span>
                             </div>
                         </div>
                         <p className="mt-5 text-xs leading-relaxed text-gray-500">

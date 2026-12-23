@@ -22,7 +22,7 @@ import photo5 from "../assets/img2.jpg"
 import photo6 from "../assets/img20.jpg"
 import photo7 from "../assets/img27.jpg"
 import photo8 from "../assets/img22.jpg"
-import { useCatalog } from '../hooks/useSquare'
+import { useCatalog, useCategory, useItems } from '../hooks/useSquare'
 import { useOpeningHours } from '../hooks/useWebsite'
 import { formatTime } from '../lib/utils'
 import { useNavigate } from 'react-router-dom'
@@ -151,14 +151,17 @@ function Eyebrow({ children, light = false, centered = false }) {
 const FinalPagefinal = () => {
 
     const { data: catalog, isLoading, isError } = useCatalog();
+
+    const { data:category } = useCategory();
+    const { data:items } = useItems();
     const { data: openinghours, isLoading: openingHoursLoading } = useOpeningHours();
 
     const hours = openinghours?.data;
 
-    const squareCatalog = catalog?.data;
+    const squareCatalog = category?.data;
 
-    const squareCategories = squareCatalog?.categories || [];
-    const squareItems = squareCatalog?.items || [];
+    const squareCategories = category?.data || [];
+    const squareItems = items?.data?.items || [];
     // console.log("items from final page", squareCatalog);
 
 
@@ -306,6 +309,7 @@ const FinalPagefinal = () => {
                     </div>
 
                     <div className="mt-14 hidden gap-4 sm:grid sm:grid-cols-3 lg:mt-20">
+                        
                         {featuredCategories.map((item, index) => (
                             <Reveal key={item.no} delay={index * 100}>
                                 <MenuCard item={item} index={index} />

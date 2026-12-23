@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/footer";
-import { useCatalog, useCheckout, useCheckoutPay } from "../hooks/useSquare";
+import { useCatalog, useCategory, useCheckout, useCheckoutPay, useItems } from "../hooks/useSquare";
 import Checkout from "./Checkout";
 import { useSearchParams } from "react-router-dom";
 
@@ -111,11 +111,13 @@ export default function OrderOnline() {
 
     // Unique id for each cart line (item + modifiers combination)
     const makeCartLineId = (item) => {
+        const variationKey = item.variationId || "default";
         const modKey = (item.selectedModifiers || [])
             .map((m) => m.id)
             .sort()
             .join("-");
-        return modKey ? `${item.id}::${modKey}` : item.id;
+
+        return `${item.id}::${variationKey}::${modKey}`;
     };
 
 
@@ -227,20 +229,27 @@ export default function OrderOnline() {
 
     const [cartOpen, setCartOpen] = useState(false);
     const [orderType, setOrderType] = useState("pickup");
+    const [selectedVariations, setSelectedVariations] = useState({});
 
 
     // Fetch Square catalog
-    const {
-        data: catalog,
-        isLoading,
-        isError,
-    } = useCatalog();
+    // const {
+    //     data: catalog,
+    //     isLoading,
+    //     isError,
+    // } = useCatalog();
 
-    const squareCatalog = catalog?.data;
+    const { data: category } = useCategory();
+    const { data: items, isLoading, isError } = useItems();
 
-    const squareCategories = squareCatalog?.categories || [];
-    const squareItems = squareCatalog?.items || [];
-    const squareModifiers = squareCatalog?.modifiers || [];
+    console.log("data", items);
+
+    // const squareCatalog = catalog?.data;
+
+    const squareCategories = category?.data || [];
+    const squareItems = items?.data?.items || [];
+
+    const squareModifiers = items?.data?.modifiers || [];
 
 
     // Category icons
@@ -274,6 +283,20 @@ export default function OrderOnline() {
             (cat) => cat.id === categoryId
         );
 
+        const variations = (item.variations || []).map((variation) => ({
+            id: variation.id,
+            name:
+                variation.name ||
+                variation.item_variation_data?.name ||
+                "Standard",
+            price:
+                variation.price !== undefined && variation.price !== null
+                    ? Number(variation.price)
+                    : variation.price_money?.amount != null
+                        ? Number(variation.price_money.amount) / 100
+                        : Number(item.price) || 0,
+        }));
+
         return {
             id: item.id,
             name: item.name,
@@ -290,6 +313,7 @@ export default function OrderOnline() {
             tags: item.tags || [],
             // Preserve the modifier group IDs assigned in Square
             modifier_list_ids: item.modifier_list_ids || [],
+            variations,
         };
     });
 
@@ -342,22 +366,17 @@ export default function OrderOnline() {
                     quantity: 1,
                 },
             ];
-
-
         });
 
-        // Show success notification
         setToast({
             id: Date.now(),
             name: item.name,
             image: item.image,
         });
 
-        // Automatically hide toast
         setTimeout(() => {
             setToast(null);
         }, 2500);
-
     };
 
     const removeFromCart = (lineId) => {
@@ -485,6 +504,21 @@ export default function OrderOnline() {
         );
     };
 
+
+    const getSelectedVariation = (item) => {
+        const variations = item.variations || [];
+
+        if (variations.length === 0) return null;
+
+        const selectedId =
+            selectedVariations[item.id] || variations[0].id;
+
+        return (
+            variations.find((variation) => variation.id === selectedId) ||
+            variations[0]
+        );
+    };
+
     // ---------------------------------------------------------------------
     // Modifier helpers
     // ---------------------------------------------------------------------
@@ -608,6 +642,22 @@ export default function OrderOnline() {
                             <div className="grid grid-cols-2 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-3">
                                 {filteredItems.map((item) => {
                                     const qty = getQuantity(item.id);
+                                    const selectedVariation = getSelectedVariation(item);
+                                    const hasVariations = item.variations.length > 1;
+
+                                    const displayPrice = selectedVariation
+                                        ? selectedVariation.price
+                                        : item.price;
+
+                                    const handleAddSelectedItem = () => {
+                                        addToCart({
+                                            ...item,
+                                            variationId: selectedVariation?.id || null,
+                                            variationName: selectedVariation?.name || null,
+                                            basePrice: displayPrice,
+                                            price: displayPrice,
+                                        });
+                                    };
 
 
                                     return (
@@ -643,12 +693,75 @@ export default function OrderOnline() {
                                                         {item.name}
                                                     </h3>
                                                     <span className="shrink-0 font-serif text-sm font-medium text-[var(--color-copper-cup)] sm:text-base">
-                                                        ${item.price.toFixed(2)}
+                                                        ${displayPrice.toFixed(2)}
                                                     </span>
                                                 </div>
                                                 <p className="mt-1.5 flex-1 font-sans text-xs leading-5 text-[var(--color-dusty-plumb)]/60">
                                                     {item.description}
                                                 </p>
+
+                                                {/* Variations — only when multiple options exist */}
+                                                {hasVariations && (
+                                                    <div className="mt-4">
+                                                        <div className="mb-2 flex items-baseline justify-between">
+                                                            <span
+                                                                id={`variation-label-${item.id}`}
+                                                                className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-dusty-plumb)]/75"
+                                                            >
+                                                                Choose your size
+                                                            </span>
+                                                            {selectedVariation && (
+                                                                <span className="font-sans text-[11px] font-semibold text-[var(--color-dusty-plumb)]">
+                                                                    ${selectedVariation.price.toFixed(2)}
+                                                                </span>
+                                                            )}
+                                                        </div>
+
+                                                        <div
+                                                            role="radiogroup"
+                                                            aria-labelledby={`variation-label-${item.id}`}
+                                                            className="flex flex-wrap gap-2"
+                                                        >
+                                                            {item.variations.map((variation) => {
+                                                                const isSelected = selectedVariation?.id === variation.id;
+                                                                return (
+                                                                    <button
+                                                                        key={variation.id}
+                                                                        type="button"
+                                                                        role="radio"
+                                                                        aria-checked={isSelected}
+                                                                        onClick={() =>
+                                                                            setSelectedVariations((prev) => ({
+                                                                                ...prev,
+                                                                                [item.id]: variation.id,
+                                                                            }))
+                                                                        }
+                                                                        className={[
+                                                                            "group relative flex min-w-[3.25rem] flex-col items-center rounded-lg border px-3 py-2",
+                                                                            "font-sans text-xs leading-tight transition-all duration-150",
+                                                                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-copper-cup)]/40",
+                                                                            isSelected
+                                                                                ? "border-[var(--color-copper-cup)] bg-[var(--color-copper-cup)] text-white shadow-sm"
+                                                                                : "border-[var(--color-copper-cup)]/20 bg-white/60 text-[var(--color-dusty-plumb)] hover:border-[var(--color-copper-cup)]/50 hover:bg-[var(--color-copper-cup)]/[0.06]",
+                                                                        ].join(" ")}
+                                                                    >
+                                                                        <span className="font-semibold">{variation.name}</span>
+                                                                        <span
+                                                                            className={[
+                                                                                "mt-0.5 text-[10px] tabular-nums",
+                                                                                isSelected
+                                                                                    ? "text-white/80"
+                                                                                    : "text-[var(--color-dusty-plumb)]/55",
+                                                                            ].join(" ")}
+                                                                        >
+                                                                            ${variation.price.toFixed(2)}
+                                                                        </span>
+                                                                    </button>
+                                                                );
+                                                            })}
+                                                        </div>
+                                                    </div>
+                                                )}
 
                                                 {/* Add / quantity controls */}
                                                 <div className="mt-3.5 sm:mt-4">
@@ -662,14 +775,14 @@ export default function OrderOnline() {
                                                     </button> */}
                                                     {qty === 0 ? (
                                                         <button
-                                                            onClick={() => addToCart(item)}
+                                                            onClick={handleAddSelectedItem}
                                                             className="flex cursor-pointer w-full items-center justify-center gap-1.5 rounded-full border border-[var(--color-dusty-plumb)] bg-transparent py-2.5 font-sans text-[11px] font-bold uppercase tracking-wider text-[var(--color-dusty-plumb)] transition-all duration-200 hover:bg-[var(--color-dusty-plumb)] hover:text-[var(--color-theme-cream)] focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--color-mellow-yellow)]/40 sm:gap-2 sm:text-xs"
                                                         >
                                                             <Plus size={13} />
                                                             Add to order
                                                         </button>
                                                     ) : (
-                                                        <div className="flex w-full items-center justify-between rounded-full text-[11px] bg-dusty-plumb px-3 py-2.5">
+                                                        <div className="flex w-full items-center justify-between rounded-full text-[11px] bg-[var(--color-dusty-plumb)] px-3 py-2.5">
                                                             <button
                                                                 onClick={() => decreaseProductQuantity(item.id)}
                                                                 className="flex h-5 w-5 items-center justify-center rounded-full cursor-pointer text-white hover:bg-[var(--color-dusty-plumb)]/10"
@@ -683,7 +796,7 @@ export default function OrderOnline() {
                                                             </span>
 
                                                             <button
-                                                                onClick={() => addToCart(item)}
+                                                                onClick={handleAddSelectedItem}
                                                                 className="flex h-5 w-5 items-center justify-center rounded-full cursor-pointer text-white hover:bg-[var(--color-dusty-plumb)]/10"
                                                                 aria-label="Increase quantity"
                                                             >
@@ -729,7 +842,12 @@ export default function OrderOnline() {
                             ) : (
                                 <>
                                     <ul className="mt-4 max-h-[40vh] space-y-0 overflow-y-auto scrollbar-hide divide-y divide-[var(--color-copper-cup)]/15">
-                                        {cart.map((item) => (
+                                        {cart.map((item) =>{ 
+
+                                
+                                            
+                                            return(
+                                            
                                             <li key={item.cartLineId} className="flex items-start gap-3 py-3">
                                                 <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[var(--color-copper-cup)]/10 text-[var(--color-copper-cup)]">
                                                     <img
@@ -742,6 +860,12 @@ export default function OrderOnline() {
                                                     <p className="truncate font-serif text-sm font-medium">
                                                         {item.name}
                                                     </p>
+
+                                                    {item.variationName && (
+                                                        <p className="mt-1 font-sans text-xs font-medium text-[var(--color-copper-cup)]">
+                                                            Size: {item.variationName}
+                                                        </p>
+                                                    )}
                                                     {/* Modifiers */}
 
                                                     <p className="font-sans text-xs text-[var(--color-dusty-plumb)]/55">
@@ -820,7 +944,9 @@ export default function OrderOnline() {
                                                     </button>
                                                 </div>
                                             </li>
-                                        ))}
+                                        )
+                                        }
+                                    )}
                                     </ul>
 
 

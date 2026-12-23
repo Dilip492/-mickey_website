@@ -142,14 +142,14 @@ function Login() {
       // const isValidPhone =
       //   /^([6-9]\d{9}|91[6-9]\d{9}|1\d{10})$/.test(cleanPhone);
       
-      // const isValidPhone = /^[2-9]\d{2}[2-9]\d{6}$/.test(cleanPhone);
+      const isValidPhone = /^[2-9]\d{2}[2-9]\d{6}$/.test(cleanPhone);
 
-      // console.log(isValidPhone);
-      // if (!isValidPhone) {
-      //   setError("Please enter a valid mobile number.");
-      //   toast.warning("Please enter a valid mobile number.");
-      //   return;
-      // }
+      console.log(isValidPhone);
+      if (!isValidPhone) {
+        setError("Please enter a valid mobile number.");
+        toast.warning("Please enter a valid mobile number.");
+        return;
+      }
 
       try {
         setError("");
