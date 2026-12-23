@@ -36,7 +36,7 @@ export default function OrderCard({ order, compact = false }) {
           <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider ${statusStyle}`}>
             {order.status}
           </span>
-          <span className="chip-terracotta !py-1">{order.square_response?.status}</span>
+          <span className="chip-terracotta !py-1">{order.preparation_status}</span>
         </div>
 
         <p className="mt-3 text-xs font-medium uppercase tracking-wider text-roast/45">

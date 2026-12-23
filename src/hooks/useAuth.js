@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { loginApi, LoginOtpApi, RegisterApi, SendOtpApi, UpdateProfileApi } from "../api/authapi";
+import { loginApi, LoginOtpApi, RegisterApi, RegisterSendOtp, SendOtpApi, UpdateProfileApi } from "../api/authapi";
 import { useAuthContext } from "../context/AuthContext";
 
 
@@ -58,6 +58,14 @@ const useAuth = () => {
 
 
 }
+
+
+
+export const useRegisterSendOtp = () => {
+    return useMutation({
+        mutationFn: RegisterSendOtp,
+    });
+};
 
 
 export const useSendOtp = () => {

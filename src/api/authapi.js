@@ -14,6 +14,14 @@ export const RegisterApi = async (data) => {
     return response.data;
 }
 
+export const RegisterSendOtp = async (data) => {
+
+    const response = await api.post("/api/user/register-verify", data);
+
+    return response.data;
+
+}
+
 export const SendOtpApi = async (data) => {
     const response = await api.post("/api/user/send-otp", data);
     return response.data;
@@ -32,7 +40,7 @@ export const ProfileApi = async () => {
 
 
 export const UpdateProfileApi = async (data) => {
-    const response = await api.put("/api/user/profile" , data);
+    const response = await api.put("/api/user/profile", data);
     return response.data;
 }
 

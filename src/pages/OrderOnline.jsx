@@ -132,10 +132,14 @@ export default function OrderOnline() {
                 phone: paymentData.phone,
 
                 items: cart.map((item) => ({
+                    item_id: item.id,
+                    catalog_object_id: item.variationId,              // was item_id
+                    // keep if backend uses it
+                    variation_name: item.variationName || null,
                     name: item.name,
-                    price: Number(item.price),
+                    price: Number(item.basePrice ?? item.price),
                     quantity: Number(item.quantity),
-
+                    note: item.note || null,                 // add if you have notes
                     modifiers: (item.selectedModifiers || []).map((mod) => ({
                         id: mod.id,
                         name: mod.name,
@@ -146,7 +150,10 @@ export default function OrderOnline() {
                 redeem_points: points,
             };
 
+            console.log("=== CHECKOUT INITIATE PAYLOAD ===");
+            console.log(JSON.stringify(checkoutData, null, 2));
             const response = await checkoutAsync(checkoutData);
+
             const initiatedData = response?.data;
 
             if (
