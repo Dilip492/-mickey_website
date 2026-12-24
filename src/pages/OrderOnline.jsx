@@ -246,18 +246,13 @@ export default function OrderOnline() {
     //     isError,
     // } = useCatalog();
 
+
     const { data: category } = useCategory();
     const { data: items, isLoading, isError } = useItems();
 
-    console.log("data", items);
-
-    // const squareCatalog = catalog?.data;
-
     const squareCategories = category?.data || [];
     const squareItems = items?.data?.items || [];
-
     const squareModifiers = items?.data?.modifiers || [];
-
 
     // Category icons
     const categoryIcons = {
@@ -282,14 +277,36 @@ export default function OrderOnline() {
         })),
     ];
 
-    // Match item category IDs with Square categories
+    // Create category lookup map
+    const categoryMap = new Map(
+        squareCategories.map((category) => [
+            category.id,
+            category,
+        ])
+    );
+
+    // Match Square items with ALL assigned categories
     const MENU_ITEMS = squareItems.map((item) => {
-        const categoryId = item.category_id;
 
-        const category = squareCategories.find(
-            (cat) => cat.id === categoryId
-        );
+        // Get all category IDs assigned to this item
+        const categoryIds = [
+            ...(item.categories || []).map((cat) =>
+                typeof cat === "string" ? cat : cat.id
+            ),
+            ...(item.category_id ? [item.category_id] : []),
+        ];
 
+        // Remove duplicate category IDs
+        const uniqueCategoryIds = [
+            ...new Set(categoryIds.filter(Boolean)),
+        ];
+
+        // Find all matching categories
+        const matchedCategories = uniqueCategoryIds
+            .map((id) => categoryMap.get(id))
+            .filter(Boolean);
+
+        // Map variations
         const variations = (item.variations || []).map((variation) => ({
             id: variation.id,
             name:
@@ -309,26 +326,44 @@ export default function OrderOnline() {
             name: item.name,
             description:
                 item.description || "Discover this menu favourite.",
+
             price: Number(item.price) || 0,
             currency: item.currency || "CAD",
-            categoryId: categoryId || null,
-            category: category?.name || "Other",
+
+            // Preserve all category IDs
+            categoryIds: uniqueCategoryIds,
+
+            // Preserve all category names
+            categoryNames: matchedCategories.map(
+                (category) => category.name
+            ),
+
+            // Primary category (for display)
+            categoryId: uniqueCategoryIds[0] || null,
+            category: matchedCategories[0]?.name || "Other",
+
             image:
                 item.image_url ||
                 item.image ||
-                item.imageUrl || " ",
+                item.imageUrl ||
+                "",
+
             tags: item.tags || [],
-            // Preserve the modifier group IDs assigned in Square
+
+            // Preserve Square modifier group IDs
             modifier_list_ids: item.modifier_list_ids || [],
+
+            // Preserve all variations
             variations,
         };
     });
 
     // Filter Square items by category and search
     const filteredItems = MENU_ITEMS.filter((item) => {
+
         const matchesCategory =
             activeCategory === "all" ||
-            item.categoryId === activeCategory;
+            item.categoryIds.includes(activeCategory);
 
         const query = searchQuery.toLowerCase().trim();
 
@@ -718,29 +753,35 @@ export default function OrderOnline() {
                                                 </p>
 
                                                 {/* Variations — only when multiple options exist */}
+
                                                 {hasVariations && (
-                                                    <div className="mt-4">
-                                                        <div className="mb-2 flex items-baseline justify-between">
+                                                    <div className="mt-5">
+                                                        <div className="mb-3 flex items-center justify-between">
                                                             <span
                                                                 id={`variation-label-${item.id}`}
-                                                                className="font-sans text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--color-dusty-plumb)]/75"
+                                                                className="font-sans text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-dusty-plumb)]/70"
                                                             >
-                                                                Choose your size
+                                                                Select your size
                                                             </span>
-                                                            {selectedVariation && (
-                                                                <span className="font-sans text-[11px] font-semibold text-[var(--color-dusty-plumb)]">
+
+                                                            {/* {selectedVariation && (
+                                                                <span className="font-sans text-xs font-semibold tabular-nums text-[var(--color-dusty-plumb)]">
                                                                     ${selectedVariation.price.toFixed(2)}
                                                                 </span>
-                                                            )}
+                                                            )} */}
                                                         </div>
 
                                                         <div
                                                             role="radiogroup"
                                                             aria-labelledby={`variation-label-${item.id}`}
-                                                            className="flex flex-wrap gap-2"
+                                                            className="grid gap-2"
+                                                            style={{
+                                                                gridTemplateColumns: `repeat(${item.variations.length}, minmax(0, 1fr))`
+                                                            }}
                                                         >
                                                             {item.variations.map((variation) => {
                                                                 const isSelected = selectedVariation?.id === variation.id;
+
                                                                 return (
                                                                     <button
                                                                         key={variation.id}
@@ -754,31 +795,41 @@ export default function OrderOnline() {
                                                                             }))
                                                                         }
                                                                         className={[
-                                                                            "group relative flex min-w-[3.25rem] flex-col items-center rounded-lg border px-3 py-2",
-                                                                            "font-sans text-xs leading-tight transition-all duration-150",
-                                                                            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-copper-cup)]/40",
+                                                                            "relative flex min-w-0 flex-col items-center justify-center",
+                                                                            " border px-2 py-3",
+                                                                            "font-sans transition-all duration-200 ease-out",
+                                                                            "focus-visible:outline-none focus-visible:ring-2",
+                                                                            "focus-visible:ring-[var(--color-copper-cup)]/40",
                                                                             isSelected
                                                                                 ? "border-[var(--color-copper-cup)] bg-[var(--color-copper-cup)] text-white shadow-sm"
-                                                                                : "border-[var(--color-copper-cup)]/20 bg-white/60 text-[var(--color-dusty-plumb)] hover:border-[var(--color-copper-cup)]/50 hover:bg-[var(--color-copper-cup)]/[0.06]",
+                                                                                : "border-[var(--color-copper-cup)]/20 bg-white/45 text-[var(--color-dusty-plumb)] hover:border-[var(--color-copper-cup)]/50 hover:bg-white/80",
                                                                         ].join(" ")}
                                                                     >
-                                                                        <span className="font-semibold">{variation.name}</span>
+                                                                        <span className="text-xs font-semibold tracking-wide">
+                                                                            {variation.name}
+                                                                        </span>
+
                                                                         <span
                                                                             className={[
-                                                                                "mt-0.5 text-[10px] tabular-nums",
+                                                                                "mt-1 text-[11px] tabular-nums",
                                                                                 isSelected
-                                                                                    ? "text-white/80"
-                                                                                    : "text-[var(--color-dusty-plumb)]/55",
+                                                                                    ? "text-white/85"
+                                                                                    : "text-[var(--color-dusty-plumb)]/60",
                                                                             ].join(" ")}
                                                                         >
                                                                             ${variation.price.toFixed(2)}
                                                                         </span>
+
+                                                                        {isSelected && (
+                                                                            <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-white/90" />
+                                                                        )}
                                                                     </button>
                                                                 );
                                                             })}
                                                         </div>
                                                     </div>
                                                 )}
+
 
                                                 {/* Add / quantity controls */}
                                                 <div className="mt-3.5 sm:mt-4">
