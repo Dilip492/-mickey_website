@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { loginApi, LoginOtpApi, RegisterApi, RegisterSendOtp, SendOtpApi, UpdateProfileApi } from "../api/authapi";
 import { useAuthContext } from "../context/AuthContext";
+import toast from "react-hot-toast";
 
 
 
@@ -62,8 +63,21 @@ const useAuth = () => {
 
 
 export const useRegisterSendOtp = () => {
+    const { setUser } = useAuthContext();
     return useMutation({
         mutationFn: RegisterSendOtp,
+        onSuccess: (data) => {
+
+            if (data?.success && data?.user) {
+                localStorage.setItem("token", data.token);
+                setUser(data.user);
+            }
+
+        },
+        onError: (error) => {
+            console.log("register Error", error.response?.data);
+            toast.error(error.response?.data);
+        }
     });
 };
 

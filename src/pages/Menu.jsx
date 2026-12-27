@@ -24,141 +24,13 @@ import Footer from "../components/footer";
 
 import menuImg from "../assets/img12.jpg";
 import menuImg1 from "../assets/img18.jpg";
-import { useCatalog, useCategory, useItems } from "../hooks/useSquare";
+import { useMenu } from "../hooks/useSquare";
 import { useNavigate } from "react-router-dom";
 
 const ALL = "all";
 const FEATURED_COUNT = 8;
 
-/* -------------------- Static Categories -------------------- */
 
-const categories = [
-  { name: "All", slug: "all", Icon: Utensils },
-  { name: "Coffee & Espresso", slug: "coffee-espresso", Icon: Coffee },
-  { name: "Tea & Matcha", slug: "tea-matcha", Icon: Leaf },
-  { name: "Bakery & Pastries", slug: "bakery-pastries", Icon: Croissant },
-  { name: "Sandwiches & Lunch", slug: "sandwiches-lunch", Icon: Sandwich },
-  { name: "Desserts & Ice Cream", slug: "desserts-ice-cream", Icon: CakeSlice },
-  { name: "Cocktails", slug: "cocktails", Icon: Martini },
-  { name: "Beer & Wine", slug: "beer-wine", Icon: Wine },
-];
-
-/* -------------------- Static Menu Items -------------------- */
-
-const menuItems = [
-  {
-    id: 1,
-    name: "Espresso",
-    category: "coffee-espresso",
-    price: "3.50",
-    description: "A rich and smooth espresso, freshly prepared.",
-    image: menuImg,
-  },
-  {
-    id: 2,
-    name: "Cappuccino",
-    category: "coffee-espresso",
-    price: "4.50",
-    description: "Classic espresso with steamed milk and silky foam.",
-    image: menuImg,
-  },
-  {
-    id: 3,
-    name: "Latte",
-    category: "coffee-espresso",
-    price: "4.75",
-    description: "Smooth espresso blended with perfectly steamed milk.",
-    image: menuImg,
-  },
-  {
-    id: 4,
-    name: "Americano",
-    category: "coffee-espresso",
-    price: "3.75",
-    description: "A beautifully balanced espresso with hot water.",
-    image: menuImg,
-  },
-  {
-    id: 5,
-    name: "English Breakfast Tea",
-    category: "tea-matcha",
-    price: "3.50",
-    description: "A comforting classic, freshly brewed.",
-    image: menuImg,
-  },
-  {
-    id: 6,
-    name: "Matcha Latte",
-    category: "tea-matcha",
-    price: "5.25",
-    description: "Smooth matcha blended with creamy steamed milk.",
-    image: menuImg,
-  },
-  {
-    id: 7,
-    name: "Butter Croissant",
-    category: "bakery-pastries",
-    price: "3.95",
-    description: "A golden, flaky croissant with buttery layers.",
-    image: menuImg1,
-  },
-  {
-    id: 8,
-    name: "Chocolate Croissant",
-    category: "bakery-pastries",
-    price: "4.50",
-    description: "A flaky pastry filled with rich chocolate.",
-    image: menuImg1,
-  },
-  {
-    id: 9,
-    name: "Classic Sandwich",
-    category: "sandwiches-lunch",
-    price: "12.95",
-    description: "A freshly prepared sandwich for a satisfying lunch.",
-    image: menuImg1,
-  },
-  {
-    id: 10,
-    name: "Chicken Sandwich",
-    category: "sandwiches-lunch",
-    price: "14.95",
-    description: "A delicious sandwich made for lunchtime.",
-    image: menuImg1,
-  },
-  {
-    id: 11,
-    name: "Classic Cheesecake",
-    category: "desserts-ice-cream",
-    price: "6.95",
-    description: "Creamy cheesecake with a delicate biscuit base.",
-    image: menuImg1,
-  },
-  {
-    id: 12,
-    name: "Chocolate Cake",
-    category: "desserts-ice-cream",
-    price: "6.50",
-    description: "A rich and indulgent chocolate dessert.",
-    image: menuImg1,
-  },
-  {
-    id: 13,
-    name: "Classic Martini",
-    category: "cocktails",
-    price: "12.00",
-    description: "A timeless cocktail, elegantly prepared.",
-    image: menuImg1,
-  },
-  {
-    id: 14,
-    name: "House Wine",
-    category: "beer-wine",
-    price: "10.00",
-    description: "A carefully selected glass of house wine.",
-    image: menuImg1,
-  },
-];
 
 /* -------------------- Product Card -------------------- */
 
@@ -331,52 +203,40 @@ function QuickLinks() {
 export default function Menu() {
   const [activeCategory, setActiveCategory] = useState(ALL);
   const [showAll, setShowAll] = useState(false);
+  const [activeSubcategory, setActiveSubcategory] = useState(ALL);
 
 
-
-  const { data: category } = useCategory();
-
-  const { data: items, isLoading } = useItems();
-
-
-  const squareCategories = category?.data || [];
-  const squareItems = items?.data?.items || [];
+  const { data: menu, isLoading, error } = useMenu();
 
 
 
 
-  console.log("square categoires", squareCategories.length)
+
+  // const { data: category } = useCategory();
+
+  // const { data: items, isLoading } = useItems();
 
 
-  // Category icons
-  const categoryIcons = {
-    food: Utensils,
-    beverage: Coffee,
-    dessert: CakeSlice,
-  };
 
-  // Create dynamic categories from Square
-  const categories = [
-    {
-      id: ALL,
-      name: "All",
-      slug: ALL,
-      Icon: Utensils,
-    },
-    ...squareCategories.map((category) => {
-      const slug = category.name.toLowerCase().replace(/\s+/g, "-");
 
-      return {
-        id: category.id,
-        name: category.name,
-        slug,
-        Icon: categoryIcons[category.name.toLowerCase()] || Utensils,
-        image: category.image_url
-      };
-    }),
-  ];
 
-  // Match Square items with their categories
+  const squareCategories = menu?.data?.categories || [];
+  const squareItems = menu?.data?.items || [];
+
+  // Find the root category (Mickey's Menu)
+  const rootCategory = squareCategories.find(
+    (category) => category.is_top_level
+  );
+
+  // Direct children of the root category
+  const parentCategories = squareCategories
+    .filter(
+      (category) =>
+        category.parent_category_id === rootCategory?.id
+    )
+    .sort((a, b) => a.ordinal - b.ordinal);
+
+  // Category lookup
   const categoryMap = new Map(
     squareCategories.map((category) => [
       category.id,
@@ -384,14 +244,13 @@ export default function Menu() {
     ])
   );
 
+  // Convert Square items into your existing menu format
   const menuItems = squareItems.map((item) => {
-    // Get all category IDs assigned in Square
     const categoryIds = [
       ...(item.categories || []).map((cat) => cat.id),
       ...(item.category_id ? [item.category_id] : []),
     ];
 
-    // Remove duplicate IDs
     const uniqueCategoryIds = [...new Set(categoryIds)];
 
     const matchedCategories = uniqueCategoryIds
@@ -401,75 +260,159 @@ export default function Menu() {
     return {
       id: item.id,
       name: item.name,
-      description: item.description || "Discover this menu favourite.",
+      description:
+        item.description || "Discover this menu favourite.",
       price: item.price,
-      // Preserve all Square category IDs
       categoryIds: uniqueCategoryIds,
-      // Preserve all category names
       categoryNames: matchedCategories.map(
         (category) => category.name
       ),
       currency: item.currency || "CAD",
       category: matchedCategories[0]
-        ? matchedCategories[0].name.toLowerCase().replace(/\s+/g, "-")
+        ? matchedCategories[0].name
+          .toLowerCase()
+          .replace(/\s+/g, "-")
         : ALL,
-
       categoryName: matchedCategories[0]?.name || "Other",
       image:
         item.image_url ||
         item.image ||
-        item.imageUrl || " ",
+        item.imageUrl ||
+        " ",
       modifiers: item.modifiers || [],
     };
   });
 
-  // Filter products by selected category
+  // Get all child category IDs recursively
+  const getDescendantCategoryIds = (parentId) => {
+    const children = squareCategories.filter(
+      (category) =>
+        category.parent_category_id === parentId
+    );
+
+    return children.flatMap((child) => [
+      child.id,
+      ...getDescendantCategoryIds(child.id),
+    ]);
+  };
+
+  // Get items assigned to a category or its descendants
+  const getCategoryItems = (categoryId) => {
+    const allowedIds = [
+      categoryId,
+      ...getDescendantCategoryIds(categoryId),
+    ];
+
+    return menuItems.filter((item) =>
+      item.categoryIds.some((id) => allowedIds.includes(id))
+    );
+  };
+
+  // Show only parent categories that contain items
+  const categories = [
+    {
+      id: ALL,
+      name: "All",
+      slug: ALL,
+      Icon: Utensils,
+    },
+    ...parentCategories
+      .filter(
+        (category) =>
+          getCategoryItems(category.id).length > 0
+      )
+      .map((category) => ({
+        id: category.id,
+        name: category.name,
+        slug: category.name
+          .toLowerCase()
+          .replace(/\s+/g, "-"),
+        Icon: Utensils,
+        image: category.image_url,
+      })),
+  ];
+
+  // Get visible subcategories of selected parent
+  const subcategories =
+    activeCategory !== ALL
+      ? squareCategories
+        .filter(
+          (category) =>
+            category.parent_category_id === activeCategory &&
+            getCategoryItems(category.id).length > 0
+        )
+        .sort((a, b) => a.ordinal - b.ordinal)
+      : [];
+
+  // Filter products
   const filteredItems =
     activeCategory === ALL
       ? menuItems
-      : menuItems.filter((item) =>
-        item.categoryIds.includes(
-          categories.find(
-            (category) => category.slug === activeCategory
-          )?.id
-        )
-      );
+      : activeSubcategory !== ALL
+        ? getCategoryItems(activeSubcategory)
+        : getCategoryItems(activeCategory);
 
-
-      
   // Show only four items initially in All category
   const visibleItems =
     activeCategory === ALL && !showAll
       ? filteredItems.slice(0, FEATURED_COUNT)
       : filteredItems;
 
-
   const activeCategoryName =
-    categories.find((category) => category.slug === activeCategory)?.name ||
-    "Whatever the moment calls for.";
+    categories.find(
+      (category) => category.id === activeCategory
+    )?.name || "Whatever the moment calls for.";
 
   const canToggleShowAll =
-    activeCategory === ALL && filteredItems.length > FEATURED_COUNT;
+    activeCategory === ALL &&
+    filteredItems.length > FEATURED_COUNT;
 
-  function changeCategory(slug) {
-    setActiveCategory(slug);
+  // Change parent category
+  function changeCategory(categoryId) {
+    setActiveCategory(categoryId);
+    setActiveSubcategory(ALL);
     setShowAll(false);
   }
 
-  function jumpToMenu() {
-    document.getElementById("menu")?.scrollIntoView({
-      behavior: "smooth",
-    });
+  // Change subcategory
+  function changeSubcategory(categoryId) {
+    setActiveSubcategory(categoryId);
+    setShowAll(false);
   }
 
+
+
   function discoverDesserts() {
-    const dessertCategory = categories.find(
-      (category) => category.name.toLowerCase() === "dessert"
+    const dessertCategory = squareCategories.find(
+      (category) =>
+        category.name.toLowerCase().includes("dessert") &&
+        category.id !== rootCategory?.id &&
+        getCategoryItems(category.id).length > 0
     );
 
     if (!dessertCategory) return;
 
-    setActiveCategory(dessertCategory.slug);
+    const isParent = parentCategories.some(
+      (category) => category.id === dessertCategory.id
+    );
+
+    if (isParent) {
+      setActiveCategory(dessertCategory.id);
+      setActiveSubcategory(ALL);
+    } else {
+      const parent = parentCategories.find(
+        (category) =>
+          getDescendantCategoryIds(category.id).includes(
+            dessertCategory.id
+          )
+      );
+
+      if (!parent) return;
+
+      setActiveCategory(parent.id);
+      setActiveSubcategory(dessertCategory.id);
+    }
+
     setShowAll(true);
     jumpToMenu();
   }
@@ -551,15 +494,15 @@ export default function Menu() {
         >
           <div className="mx-auto max-w-7xl px-5 py-5 sm:px-8 md:px-12 md:py-7">
             <div className="flex gap-3 scrollbar-hide overflow-x-auto pb-2">
-              {categories.map(({ name, slug, Icon, image }) => {
-                const isActive = activeCategory === slug;
+              {categories.map(({ id, name, slug, Icon, image }) => {
+                const isActive = activeCategory === id;
 
 
                 return (
                   <button
                     key={slug}
                     type="button"
-                    onClick={() => changeCategory(slug)}
+                    onClick={() => changeCategory(id)}
                     aria-pressed={isActive}
                     className={`flex min-w-[105px] shrink-0 flex-col items-center gap-2 border-b-2 px-3 py-2 text-center transition ${isActive
                       ? "border-[#E7B25A] text-[#441D28]"
@@ -604,6 +547,45 @@ export default function Menu() {
           </div>
         </section>
 
+        {/* ===== SUBCATEGORY FILTERS ===== */}
+        <section className="border-b border-[#441D28]/10 bg-[#F1DBC2]">
+        {activeCategory !== ALL && subcategories.length > 0 && (
+            <div className="mx-auto max-w-7xl px-5  py-4 sm:px-8 md:px-12">
+
+              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 ml-[30px]">
+
+                <button
+                  type="button"
+                  onClick={() => changeSubcategory(ALL)}
+                  className={`shrink-0 rounded-full border px-5 py-2 text-xs transition ${activeSubcategory === ALL
+                    ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                    : "border-[#441D28]/20 text-[#441D28] hover:bg-[#441D28]/5"
+                    }`}
+                >
+                  All
+                </button>
+
+                {subcategories.map((subcategory) => (
+                  <button
+                    key={subcategory.id}
+                    type="button"
+                    onClick={() =>
+                      changeSubcategory(subcategory.id)
+                    }
+                    className={`shrink-0 rounded-full border px-5 py-2 text-xs transition ${activeSubcategory === subcategory.id
+                      ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
+                      : "border-[#441D28]/20 text-[#441D28] hover:bg-[#441D28]/5"
+                      }`}
+                  >
+                    {subcategory.name}
+                  </button>
+                ))}
+
+              </div>
+            </div>
+        )}
+          </section>
+
         {/* ===== MENU GRID ===== */}
         <section className="px-5 py-12 sm:px-8 md:px-12 md:py-16">
           <div className="mx-auto max-w-7xl">
@@ -614,15 +596,17 @@ export default function Menu() {
                 </p>
 
                 <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-4xl md:text-5xl">
-                  {activeCategory === ALL
-                    ? "Whatever the moment calls for."
-                    : activeCategoryName}
+                  {activeSubcategory !== ALL
+                    ? squareCategories.find(
+                      (cat) => cat.id === activeSubcategory
+                    )?.name
+                    : activeCategory === ALL
+                      ? "Whatever the moment calls for."
+                      : activeCategoryName}
                 </h2>
               </div>
 
-              <p className="max-w-xs text-xs leading-6 text-[#441D28]/65 sm:text-sm">
-                A little something for your morning, afternoon or evening.
-              </p>
+              
             </div>
 
             {isLoading ? (

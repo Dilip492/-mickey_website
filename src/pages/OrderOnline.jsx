@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import Header from "../components/Header";
 import Footer from "../components/footer";
-import { useCatalog, useCategory, useCheckout, useCheckoutPay, useItems } from "../hooks/useSquare";
+import { useCheckout, useCheckoutPay, useMenu } from "../hooks/useSquare";
 import Checkout from "./Checkout";
 import { useSearchParams } from "react-router-dom";
 
@@ -56,6 +56,7 @@ const ProductSkeleton = () => (
 
 export default function OrderOnline() {
     const [activeCategory, setActiveCategory] = useState("all");
+    const [activeSubcategory, setActiveSubcategory] = useState("all");
     // const [searchQuery, setSearchQuery] = useState("");
 
     const [searchParams, setSearchParams] = useSearchParams();
@@ -192,7 +193,7 @@ export default function OrderOnline() {
 
             if (finalAmount === 0) {
                 throw new Error(
-                    "Full loyalty redemption requires a zero-payment completion API."
+                    "Your loyalty points cover the full order amount. Please try another payment option."
                 );
             }
 
@@ -247,12 +248,13 @@ export default function OrderOnline() {
     // } = useCatalog();
 
 
-    const { data: category } = useCategory();
-    const { data: items, isLoading, isError } = useItems();
+    // const { data: category } = useCategory();
+    // const { data: items, isLoading, isError } = useItems();
+    const { data: menu, isLoading, isError } = useMenu();
 
-    const squareCategories = category?.data || [];
-    const squareItems = items?.data?.items || [];
-    const squareModifiers = items?.data?.modifiers || [];
+    const squareCategories = menu?.data?.categories || [];
+    const squareItems = menu?.data?.items || [];
+    const squareModifiers = menu?.data?.modifiers || [];
 
     // Category icons
     const categoryIcons = {
@@ -261,23 +263,7 @@ export default function OrderOnline() {
         dessert: CakeSlice,
     };
 
-    // Dynamic categories from Square
-    const CATEGORIES = [
-        {
-            id: "all",
-            label: "All",
-            icon: Utensils,
-        },
-        ...squareCategories.map((category) => ({
-            id: category.id,
-            label: category.name,
-            icon:
-                categoryIcons[category.name.toLowerCase()] ||
-                Utensils,
-        })),
-    ];
-
-    // Create category lookup map
+    // Category lookup
     const categoryMap = new Map(
         squareCategories.map((category) => [
             category.id,
@@ -285,10 +271,29 @@ export default function OrderOnline() {
         ])
     );
 
-    // Match Square items with ALL assigned categories
+    // Find Square root category (Mickey's Menu)
+    const rootCategory = squareCategories.find(
+        (category) => category.is_top_level
+    );
+
+    // Get all descendant category IDs recursively
+    const getDescendantCategoryIds = (parentId) => {
+        const children = squareCategories.filter(
+            (category) => category.parent_category_id === parentId
+        );
+
+        return children.flatMap((child) => [
+            child.id,
+            ...getDescendantCategoryIds(child.id),
+        ]);
+    };
+
+    // ----------------------------------
+    // 1. MAP SQUARE ITEMS FIRST
+    // ----------------------------------
+
     const MENU_ITEMS = squareItems.map((item) => {
 
-        // Get all category IDs assigned to this item
         const categoryIds = [
             ...(item.categories || []).map((cat) =>
                 typeof cat === "string" ? cat : cat.id
@@ -296,12 +301,10 @@ export default function OrderOnline() {
             ...(item.category_id ? [item.category_id] : []),
         ];
 
-        // Remove duplicate category IDs
         const uniqueCategoryIds = [
             ...new Set(categoryIds.filter(Boolean)),
         ];
 
-        // Find all matching categories
         const matchedCategories = uniqueCategoryIds
             .map((id) => categoryMap.get(id))
             .filter(Boolean);
@@ -330,15 +333,12 @@ export default function OrderOnline() {
             price: Number(item.price) || 0,
             currency: item.currency || "CAD",
 
-            // Preserve all category IDs
             categoryIds: uniqueCategoryIds,
 
-            // Preserve all category names
             categoryNames: matchedCategories.map(
                 (category) => category.name
             ),
 
-            // Primary category (for display)
             categoryId: uniqueCategoryIds[0] || null,
             category: matchedCategories[0]?.name || "Other",
 
@@ -350,21 +350,106 @@ export default function OrderOnline() {
 
             tags: item.tags || [],
 
-            // Preserve Square modifier group IDs
+            // Preserve existing modifier data
             modifier_list_ids: item.modifier_list_ids || [],
 
-            // Preserve all variations
+            // Preserve existing variation data
             variations,
         };
     });
 
-    // Filter Square items by category and search
+    // ----------------------------------
+    // 2. CATEGORY ITEM HELPER
+    // ----------------------------------
+
+    const getCategoryItems = (categoryId) => {
+        const allowedIds = [
+            categoryId,
+            ...getDescendantCategoryIds(categoryId),
+        ];
+
+        return MENU_ITEMS.filter((item) =>
+            item.categoryIds.some((id) => allowedIds.includes(id))
+        );
+    };
+
+    // ----------------------------------
+    // 3. MAIN CATEGORIES
+    // ----------------------------------
+
+    const parentCategories = squareCategories
+        .filter(
+            (category) =>
+                category.parent_category_id === rootCategory?.id
+        )
+        .sort((a, b) => (a.ordinal || 0) - (b.ordinal || 0));
+
+    const CATEGORIES = [
+        {
+            id: "all",
+            label: "All",
+            icon: Utensils,
+        },
+
+        ...parentCategories
+            .filter(
+                (category) =>
+                    getCategoryItems(category.id).length > 0
+            )
+            .map((category) => ({
+                id: category.id,
+                label: category.name,
+                icon:
+                    categoryIcons[category.name.toLowerCase()] ||
+                    Utensils,
+            })),
+    ];
+
+    // ----------------------------------
+    // 4. SUBCATEGORIES
+    // ----------------------------------
+
+    const SUBCATEGORIES =
+        activeCategory !== "all"
+            ? squareCategories
+                .filter(
+                    (category) =>
+                        category.parent_category_id === activeCategory &&
+                        getCategoryItems(category.id).length > 0
+                )
+                .sort((a, b) => (a.ordinal || 0) - (b.ordinal || 0))
+            : [];
+
+    // ----------------------------------
+    // 5. MODIFIER LOOKUP
+    // ----------------------------------
+
+    const modifierMap = new Map(
+        squareModifiers.map((modifier) => [
+            modifier.id,
+            modifier,
+        ])
+    );
+
+    // ----------------------------------
+    // 6. FILTER ITEMS
+    // ----------------------------------
+
     const filteredItems = MENU_ITEMS.filter((item) => {
 
+        // Category filtering
         const matchesCategory =
-            activeCategory === "all" ||
-            item.categoryIds.includes(activeCategory);
+            activeCategory === "all"
+                ? true
+                : activeSubcategory !== "all"
+                    ? getCategoryItems(activeSubcategory).some(
+                        (categoryItem) => categoryItem.id === item.id
+                    )
+                    : getCategoryItems(activeCategory).some(
+                        (categoryItem) => categoryItem.id === item.id
+                    );
 
+        // Search filtering
         const query = searchQuery.toLowerCase().trim();
 
         const matchesSearch =
@@ -379,7 +464,6 @@ export default function OrderOnline() {
 
         return matchesCategory && matchesSearch;
     });
-
     // ---------------------------------------------------------------------
     // Cart helpers (updated for modifier lines)
     // ---------------------------------------------------------------------
@@ -580,6 +664,26 @@ export default function OrderOnline() {
             .filter(Boolean);
     };
 
+    const handleCategoryChange = (categoryId) => {
+        setActiveCategory(categoryId);
+        setActiveSubcategory("all");
+
+        // Clear search when switching categories
+        setSearchParams("");
+
+        if (searchParams.get("search")) {
+            setSearchParams((prev) => {
+                const params = new URLSearchParams(prev);
+                params.delete("search");
+                return params;
+            });
+        }
+    };
+
+    const handleSubcategoryChange = (categoryId) => {
+        setActiveSubcategory(categoryId);
+    };
+
 
 
 
@@ -637,17 +741,7 @@ export default function OrderOnline() {
                                     <button
                                         key={id}
                                         type="button"
-                                        onClick={() => {
-                                            setActiveCategory(id);
-                                            if (searchParams.get("search")) {
-                                                setSearchParams((prev) => {
-                                                    const params = new URLSearchParams(prev);
-                                                    params.delete("search");
-                                                    return params;
-                                                });
-                                            }
-
-                                        }}
+                                        onClick={() => handleCategoryChange(id)}
                                         aria-pressed={activeCategory === id}
                                         className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[11px] font-bold uppercase tracking-wider transition-all duration-200 sm:gap-2 sm:px-4 sm:py-2 sm:text-xs ${activeCategory === id
                                             ? "bg-[var(--color-copper-cup)] text-[var(--color-theme-cream)]"
@@ -659,6 +753,36 @@ export default function OrderOnline() {
                                     </button>
                                 ))}
                             </div>
+
+                            {activeCategory !== "all" && SUBCATEGORIES.length > 0 && (
+                                <div className="mt-3 flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
+                                    <button
+                                        onClick={() => handleSubcategoryChange("all")}
+                                        aria-pressed={activeSubcategory === "all"}
+                                        className={`flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-sans text-[11px] font-bold uppercase tracking-wider transition-all duration-200 sm:gap-2 sm:px-4 sm:py-2 sm:text-xs ${activeSubcategory === "all"
+                                            ? "bg-[var(--color-dusty-plumb)] text-[var(--color-theme-cream)]"
+                                            : "border border-[var(--color-dusty-plumb)]/20 text-[var(--color-dusty-plumb)]"
+                                            }`}
+                                    >
+                                        All
+                                    </button>
+
+                                    {SUBCATEGORIES.map((subcategory) => (
+                                        <button
+                                            key={subcategory.id}
+                                            type="button"
+                                            onClick={() => handleSubcategoryChange(subcategory.id)}
+                                            aria-pressed={activeSubcategory === subcategory.id}
+                                            className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition ${activeSubcategory === subcategory.id
+                                                ? "bg-[var(--color-dusty-plumb)] text-[var(--color-theme-cream)]"
+                                                : "border border-[var(--color-dusty-plumb)]/20 text-[var(--color-dusty-plumb)]"
+                                                }`}
+                                        >
+                                            {subcategory.name}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         {/* Menu grid */}
@@ -715,7 +839,7 @@ export default function OrderOnline() {
                                     return (
                                         <article
                                             key={item.id}
-                                            className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-copper-cup)]/15 bg-[var(--color-theme-cream)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:hover:-translate-y-1"
+                                            className="group flex flex-col overflow-hidden rounded-2xl border border-[var(--color-copper-cup)]/15 bg-theme-cream transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg sm:hover:-translate-y-1"
                                         >
                                             {/* Image — smaller aspect on mobile */}
 
@@ -796,7 +920,7 @@ export default function OrderOnline() {
                                                                         }
                                                                         className={[
                                                                             "relative flex min-w-0 flex-col items-center justify-center",
-                                                                            " border px-2 py-3",
+                                                                            " border px-2 py-2 rounded-xl",
                                                                             "font-sans transition-all duration-200 ease-out",
                                                                             "focus-visible:outline-none focus-visible:ring-2",
                                                                             "focus-visible:ring-[var(--color-copper-cup)]/40",

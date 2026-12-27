@@ -28,7 +28,7 @@ function Register() {
   const [resendTimer, setResendTimer] = useState(0);
   const [otpToken, setOtpToken] = useState(null);
 
- const RegisterSendmutation  = useRegisterSendOtp();
+  const RegisterSendmutation = useRegisterSendOtp();
 
   const otpRefs = useRef([]);
 
@@ -143,31 +143,35 @@ function Register() {
       //   purpose: "register",
       // });
 
-       const res = await RegisterSendmutation.mutateAsync({
-          phone: formData.phone,
-          otp:code
-        });
+      const res = await RegisterSendmutation.mutateAsync({
+        phone: formData.phone,
+        otp: code
+      });
 
-        console.log("response register opt", res);
+      console.log("response register opt", res);
 
 
-      if (!res.data?.verified && !res.data?.success) {
-        throw new Error(res.data?.message || "Invalid or expired OTP.");
+      if (response.success) {
+        toast.success("Login successful");
+        navigate("/my-mickeys");
       }
 
-      const token = res.data?.token || res.data?.data?.token || null;
-      setOtpToken(token);
+      // if (!res.data?.verified && !res.data?.success) {
+      //   throw new Error(res.data?.message || "Invalid or expired OTP.");
+      // }
+
+      // const token = res.data?.token || res.data?.data?.token || null;
+      // setOtpToken(token); 
 
       // -------- Step 3: complete registration --------
       // Option A: call register() now (no password in this form)
       // Option B: call /user/register with the otp token
-      await completeRegistration(token);
+      // await completeRegistration(token);
 
     } catch (err) {
-      const data = err.response?.data;
-      toast.error(
-        data?.message || data?.error || err.message || "Invalid OTP. Please try again."
-      );
+      const message =
+        err?.response?.data?.message || "Invalid OTP. Please try again.";
+      toast.error(message);
       // clear OTP boxes on failure
       setOtp(["", "", "", "", "", ""]);
       otpRefs.current[0]?.focus();
@@ -211,12 +215,9 @@ function Register() {
     if (resendTimer > 0) return;
     setLoading(true);
     try {
-      await api.post("/otp/send", {
-        email: formData.email.trim().toLowerCase(),
-        phone: formData.phone.trim(),
-        purpose: "register",
-      });
-      toast.success("A new code has been sent.");
+
+      await register(formData);
+      toast.success("A new code has been sent."); fa - cart - plus
       setResendTimer(60);
       setOtp(["", "", "", "", "", ""]);
       otpRefs.current[0]?.focus();
@@ -280,7 +281,7 @@ function Register() {
                   </p>
                   <h2 className="font-serif text-4xl md:text-5xl">Create account</h2>
                   <p className="mt-3 font-sans text-sm text-roast/55">
-                    We'll send a 6-digit code to verify your email.
+                    We'll send a 6-digit code to verify your Phone Number.
                   </p>
                 </div>
 
@@ -296,9 +297,8 @@ function Register() {
                       name="name"
                       value={formData.name}
                       onChange={handleChange}
-                      className={`h-13 w-full rounded-xl border bg-white px-5 font-sans text-sm outline-none transition placeholder:text-roast/30 focus:border-terracotta focus:ring-2 focus:ring-terracotta/10 ${
-                        fieldErrors.name ? "border-red-500" : "border-roast/15"
-                      }`}
+                      className={`h-13 w-full rounded-xl border bg-white px-5 font-sans text-sm outline-none transition placeholder:text-roast/30 focus:border-terracotta focus:ring-2 focus:ring-terracotta/10 ${fieldErrors.name ? "border-red-500" : "border-roast/15"
+                        }`}
                     />
                     {fieldErrors.name && (
                       <p className="mt-1 font-sans text-xs text-red-600">{fieldErrors.name[0]}</p>
@@ -316,9 +316,8 @@ function Register() {
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="you@example.com"
-                      className={`h-13 w-full rounded-xl border bg-white px-5 font-sans text-sm outline-none transition placeholder:text-roast/30 focus:border-terracotta focus:ring-2 focus:ring-terracotta/10 ${
-                        fieldErrors.email ? "border-red-500" : "border-roast/15"
-                      }`}
+                      className={`h-13 w-full rounded-xl border bg-white px-5 font-sans text-sm outline-none transition placeholder:text-roast/30 focus:border-terracotta focus:ring-2 focus:ring-terracotta/10 ${fieldErrors.email ? "border-red-500" : "border-roast/15"
+                        }`}
                     />
                     {fieldErrors.email && (
                       <p className="mt-1 font-sans text-xs text-red-600">{fieldErrors.email[0]}</p>
@@ -336,9 +335,8 @@ function Register() {
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
-                      className={`h-13 w-full rounded-xl border bg-white px-5 font-sans text-sm outline-none transition placeholder:text-roast/30 focus:border-terracotta focus:ring-2 focus:ring-terracotta/10 ${
-                        fieldErrors.phone ? "border-red-500" : "border-roast/15"
-                      }`}
+                      className={`h-13 w-full rounded-xl border bg-white px-5 font-sans text-sm outline-none transition placeholder:text-roast/30 focus:border-terracotta focus:ring-2 focus:ring-terracotta/10 ${fieldErrors.phone ? "border-red-500" : "border-roast/15"
+                        }`}
                     />
                     {fieldErrors.phone && (
                       <p className="mt-1 font-sans text-xs text-red-600">{fieldErrors.phone[0]}</p>
@@ -414,12 +412,12 @@ function Register() {
 
                 <div className="mb-8">
                   <p className="mb-3 font-sans text-xs font-bold uppercase tracking-[0.25em] text-terracotta">
-                    Verify your email
+                    Verify your Phone Number
                   </p>
                   <h2 className="font-serif text-4xl md:text-5xl">Enter the code</h2>
                   <p className="mt-3 font-sans text-sm text-roast/55">
                     We sent a 6-digit code to{" "}
-                    <span className="font-semibold text-roast">{formData.email}</span>.
+                    <span className="font-semibold text-roast"> +1 {formData.phone}</span>.
                     It expires in 10 minutes.
                   </p>
                 </div>

@@ -1,11 +1,11 @@
 
 import axios from "axios";
 
-const API_URL = "https://mickey.dawebsolutions.com";
+const API_URL = import.meta.env.VITE_API_URL;
 
 const api = axios.create({
     baseURL: API_URL,
-    timeout: 10000,
+    timeout: 15000,
     withCredentials: true,
     headers: {
         "Content-Type": "application/json",

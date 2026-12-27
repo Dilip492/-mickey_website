@@ -1,26 +1,13 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { CheckoutInitiate, CheckoutPay, getCatalog, getCategory, getItems } from "../api/square";
+import { CheckoutInitiate, CheckoutPay, getMenu } from "../api/square";
 
 
-export const useCatalog = () => {
+export const useMenu = () => {
     return useQuery({
-        queryKey: ["catalog"],
-        queryFn: getCatalog,
-    });
-};
-export const useCategory = () => {
-    return useQuery({
-        queryKey: ["category"],
-        queryFn: getCategory,
-    });
-};
-export const useItems = () => {
-    return useQuery({
-        queryKey: ["items"],
-        queryFn: getItems,
-    });
-};
-
+        queryKey: ["menu"],
+        queryFn: getMenu,
+    })
+}
 
 export const useCheckout = () => {
     return useMutation({

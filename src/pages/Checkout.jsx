@@ -89,7 +89,7 @@ const Checkout = ({ cart,
 
 
     // const finalTotal = Math.max(0, subtotal - loyaltyDiscount);
-    const finalTotal = discountedSubtotal + taxAmount ;
+    const finalTotal = discountedSubtotal + taxAmount;
 
 
     const totalItems = cart.reduce(
@@ -182,15 +182,36 @@ const Checkout = ({ cart,
             setPaymentStatus("success");
 
         } catch (err) {
-            console.error("Payment error:", err);
-
+            
             setPaymentStatus("idle");
 
-            setError(
-                err.response?.data?.message ||
-                err.message ||
-                "Unable to process your payment. Please try again."
-            );
+            // Convert the complete error into searchable text
+            const rawError =
+                typeof err === "string"
+                    ? err
+                    : `${err?.message || ""} ${JSON.stringify(err?.response?.data || {})} ${JSON.stringify(err || {})}`;
+
+            // Extract Square error code
+            const errorCode = rawError.includes("INSUFFICIENT_FUNDS")
+                ? "INSUFFICIENT_FUNDS"
+                : rawError.includes("CARD_DECLINED")
+                    ? "CARD_DECLINED"
+                    : null;
+
+            const errorMessages = {
+                INSUFFICIENT_FUNDS:
+                    "Insufficient funds. Please try another card.",
+
+                CARD_DECLINED:
+                    "Your card was declined. Please try another card."
+            };
+
+            const message =
+                errorMessages[errorCode] ||
+                "Payment unsuccessful. Please try another payment method.";
+
+            setError(message);
+            toast.error(message);
 
         } finally {
             setIsSubmitting(false);
@@ -260,7 +281,7 @@ const Checkout = ({ cart,
                                     name="phone"
                                     value={customerInfo.phone}
                                     onChange={handleChange}
-                                    placeholder="000 000 0000"
+                                    placeholder="000 000-0000"
                                     className="w-full rounded-xl border border-[#e8ddd2] bg-white px-4 py-3 outline-none focus:border-[#9B562E]"
                                     required
                                 />

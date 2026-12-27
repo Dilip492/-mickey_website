@@ -22,7 +22,7 @@ import photo5 from "../assets/img2.jpg"
 import photo6 from "../assets/img20.jpg"
 import photo7 from "../assets/img27.jpg"
 import photo8 from "../assets/img22.jpg"
-import { useCatalog, useCategory, useItems } from '../hooks/useSquare'
+import { useMenu } from '../hooks/useSquare'
 import { useOpeningHours } from '../hooks/useWebsite'
 import { formatTime } from '../lib/utils'
 import { useNavigate } from 'react-router-dom'
@@ -150,46 +150,82 @@ function Eyebrow({ children, light = false, centered = false }) {
 // ============================================================
 const FinalPagefinal = () => {
 
-    const { data: catalog, isLoading, isError } = useCatalog();
 
-    const { data:category } = useCategory();
-    const { data:items } = useItems();
+
+    const { data: menu, isLoading: menuloading, error } = useMenu();
+
     const { data: openinghours, isLoading: openingHoursLoading } = useOpeningHours();
 
     const hours = openinghours?.data;
 
-    const squareCatalog = category?.data;
 
-    const squareCategories = category?.data || [];
-    const squareItems = items?.data?.items || [];
+
+    const squareCategories = menu?.data?.categories || [];
+    const squareItems = menu?.data?.items || [];
     // console.log("items from final page", squareCatalog);
 
 
-    const featuredCategories = squareCategories.slice(0, 3)
+
+
+    const featuredCategories = squareCategories
+        .filter((category) => category.parent_category_id)
         .map((category, index) => {
-            const firstItem = squareItems.find(
-                (item) => item.category_id === category.id
+
+            // Get all subcategories
+            const subCategories = squareCategories.filter(
+                (sub) => sub.parent_category_id === category.id
             );
 
-            if (!firstItem) return null;
+            // Get first item from each subcategory
+            const featuredItems = subCategories
+                .map((subCategory) => {
+                    const firstItem = squareItems.find((item) =>
+                        item.category_id === subCategory.id ||
+                        item.categories?.some((cat) =>
+                            (typeof cat === "string" ? cat : cat.id) === subCategory.id
+                        )
+                    );
+
+                    if (!firstItem) return null;
+
+                    return {
+                        subCategoryId: subCategory.id,
+                        subCategoryName: subCategory.name,
+                        itemId: firstItem.id,
+                        title: firstItem.name,
+                        description: firstItem.description || "",
+                        image:
+                            firstItem.image_url ||
+                            subCategory.image_url ||
+                            "",
+                    };
+                })
+                .filter(Boolean);
+
+            // Get first available item from subcategories
+            const firstItem = featuredItems[0] || null;
 
             return {
                 no: String(index + 1).padStart(2, "0"),
-                type: category.name,
-                title: firstItem.name,
-                description:
-                    firstItem.description ||
-                    `Discover our ${category.name} selection.`,
-                image:
-                    firstItem.image_url ||
-                    category.image_url || " ",
                 categoryId: category.id,
-                itemId: firstItem.id,
+                type: category.name,
+
+                firstItem: firstItem
+                    ? {
+                        itemId: firstItem.itemId,
+                        title: firstItem.title,
+                        description: firstItem.description,
+                        image: firstItem.image,
+                    }
+                    : null,
+
+                items: featuredItems,
             };
         })
-        .filter(Boolean);
+        .filter((category) => category.items.length > 0)
+        .slice(0, 3);
 
-    // console.log("featured", featuredCategories);
+    console.log("featured", featuredCategories);
 
 
 
@@ -309,7 +345,7 @@ const FinalPagefinal = () => {
                     </div>
 
                     <div className="mt-14 hidden gap-4 sm:grid sm:grid-cols-3 lg:mt-20">
-                        
+
                         {featuredCategories.map((item, index) => (
                             <Reveal key={item.no} delay={index * 100}>
                                 <MenuCard item={item} index={index} />
@@ -743,7 +779,7 @@ function MenuCard({ item, index }) {
     const navigate = useNavigate();
     const handleOrderClick = () => {
         navigate(
-            `/order-online?search=${encodeURIComponent(item.title)}`
+            `/order-online?search=${encodeURIComponent(item.firstItem.title)}`
         );
     }
     return (
@@ -755,8 +791,8 @@ function MenuCard({ item, index }) {
 
                 {item.image !== " " ? (
                     <img
-                        src={item.image}
-                        alt={item.type}
+                        src={item.firstItem.image}
+                        alt={item.firstItem.title}
                         loading="lazy"
                         className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
                     />
@@ -775,7 +811,7 @@ function MenuCard({ item, index }) {
                                     className="text-[var(--color-copper-cup)]/50"
                                 />
                             </div>
-                            
+
                         </div>
                     </div>
                 )}
@@ -799,10 +835,10 @@ function MenuCard({ item, index }) {
                     {item.type}
                 </p>
                 <h3 className="mt-1.5 font-montserrat text-xl font-medium leading-tight tracking-tight sm:text-2xl">
-                    {item.title}
+                    {item.firstItem.title}
                 </h3>
                 <p className="mt-2 font-montserrat text-xs leading-6 text-[var(--color-theme-cream)]/70">
-                    {item.description}
+                    {item.firstItem.description}
                 </p>
             </div>
         </div>
