@@ -182,36 +182,77 @@ const Checkout = ({ cart,
             setPaymentStatus("success");
 
         } catch (err) {
-            
+
             setPaymentStatus("idle");
 
-            // Convert the complete error into searchable text
-            const rawError =
-                typeof err === "string"
-                    ? err
-                    : `${err?.message || ""} ${JSON.stringify(err?.response?.data || {})} ${JSON.stringify(err || {})}`;
+            const status = err?.response?.status;
+            const data = err?.response?.data || {};
 
-            // Extract Square error code
-            const errorCode = rawError.includes("INSUFFICIENT_FUNDS")
-                ? "INSUFFICIENT_FUNDS"
-                : rawError.includes("CARD_DECLINED")
-                    ? "CARD_DECLINED"
-                    : null;
+            const errorCode =
+                data?.errors?.[0]?.code ||
+                data?.code ||
+                err?.code ||
+                "";
 
-            const errorMessages = {
-                INSUFFICIENT_FUNDS:
-                    "Insufficient funds. Please try another card.",
+            const rawMessage = [
+                err?.message,
+                data?.message,
+                data?.errors?.[0]?.detail,
+                errorCode,
+            ].filter(Boolean).join(" ").toLowerCase();
 
-                CARD_DECLINED:
-                    "Your card was declined. Please try another card."
-            };
+            const isTimeout =
+                err?.code === "ECONNABORTED" ||
+                err?.code === "ETIMEDOUT" ||
+                err?.code === "ERR_NETWORK" ||
+                status === 408 ||
+                status === 504 ||
+                rawMessage.includes("timeout") ||
+                rawMessage.includes("timed out") ||
+                rawMessage.includes("network error");
 
-            const message =
-                errorMessages[errorCode] ||
-                "Payment unsuccessful. Please try another payment method.";
+            const isInsufficientFunds =
+                rawMessage.includes("insufficient_funds");
+
+            const isCardDeclined =
+                rawMessage.includes("card_declined");
+
+            const isInvalidCard =
+                rawMessage.includes("invalid_card_data");
+
+            let message;
+
+            if (isTimeout) {
+                message =
+                    "We couldn't confirm your payment. Your order may already have been created or payment processed. Please don't retry yet. Contact us to verify your payment status.";
+
+                setPaymentStatus("unknown");
+            } else if (isInsufficientFunds) {
+                message = "Insufficient funds. Please try another card.";
+            } else if (isCardDeclined) {
+                message = "Your card was declined. Please try another card.";
+            } else if (isInvalidCard) {
+                message =
+                    "Unable to process your card. Please refresh checkout and try again.";
+            } else if (status >= 500) {
+                message =
+                    "Our payment service is temporarily unavailable. Please verify your order status before trying again.";
+                setPaymentStatus("unknown");
+            } else {
+                message =
+                    data?.message ||
+                    "We couldn't complete your payment. Please contact us if an order was already created.";
+            }
 
             setError(message);
             toast.error(message);
+
+            console.error("Checkout error:", {
+                code: errorCode,
+                status,
+                message: err?.message,
+                response: data,
+            });
 
         } finally {
             setIsSubmitting(false);

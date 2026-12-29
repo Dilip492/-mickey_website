@@ -126,55 +126,55 @@ function Register() {
 
   // -------- Step 2: verify OTP --------
   const handleVerifyOtp = async (e) => {
-    e?.preventDefault();
+    e.preventDefault();
     setError("");
 
     const code = otp.join("");
+
     if (code.length !== 6) {
       toast.error("Please enter the 6-digit code.");
       return;
     }
 
     setVerifying(true);
-    try {
-      // const res = await api.post("/otp/verify", {
-      //   email: formData.email.trim().toLowerCase(),
-      //   otp: code,
-      //   purpose: "register",
-      // });
 
+    try {
       const res = await RegisterSendmutation.mutateAsync({
         phone: formData.phone,
-        otp: code
+        otp: code,
       });
 
-      console.log("response register opt", res);
+      console.log("OTP verification response:", res);
 
+      if (!res?.success) {
+        const message = res?.message || "Invalid OTP. Please try again.";
 
-      if (response.success) {
-        toast.success("Login successful");
-        navigate("/my-mickeys");
+        setError(message);
+        toast.error(message);
+        return;
       }
 
-      // if (!res.data?.verified && !res.data?.success) {
-      //   throw new Error(res.data?.message || "Invalid or expired OTP.");
-      // }
+     
 
-      // const token = res.data?.token || res.data?.data?.token || null;
-      // setOtpToken(token); 
+      toast.success(res.message || "Registration successful!");
 
-      // -------- Step 3: complete registration --------
-      // Option A: call register() now (no password in this form)
-      // Option B: call /user/register with the otp token
-      // await completeRegistration(token);
+      navigate("/my-mickeys");
 
     } catch (err) {
+      console.error("OTP verification failed:", err);
+
       const message =
-        err?.response?.data?.message || "Invalid OTP. Please try again.";
+        err?.response?.data?.message ||
+        err?.response?.data?.error ||
+        err?.message ||
+        "Invalid OTP. Please try again.";
+
+      setError(message);
       toast.error(message);
-      // clear OTP boxes on failure
+
       setOtp(["", "", "", "", "", ""]);
       otpRefs.current[0]?.focus();
+
     } finally {
       setVerifying(false);
     }

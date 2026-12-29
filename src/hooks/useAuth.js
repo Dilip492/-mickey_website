@@ -32,12 +32,13 @@ const useAuth = () => {
         mutationFn: RegisterApi,
         onSuccess: (data) => {
             if (data?.success && data?.user) {
-                setUser(data.user);
+                localStorage.setItem("token", data.token);
+                setUser(data.user); 
             }
 
         },
         onError: (error) => {
-            console.log("register Error", error.response?.data);
+            // console.log("register Error", error.response?.data);
         }
     });
 
@@ -75,8 +76,8 @@ export const useRegisterSendOtp = () => {
 
         },
         onError: (error) => {
-            console.log("register Error", error.response?.data);
-            toast.error(error.response?.data);
+            // console.log("register Error", error.response?.data);
+            // toast.error(error.response?.data);
         }
     });
 };

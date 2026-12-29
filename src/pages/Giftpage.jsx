@@ -23,6 +23,7 @@ import {
 import Footer from "../components/footer";
 import toast from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
+import { useRef } from "react";
 
 const giftAmounts = [25, 50, 75, 100];
 
@@ -120,15 +121,15 @@ const Giftpage = () => {
     const handlePurchase = async (result) => {
 
         // Validate amount
-        if (
-            !Number.isFinite(amount) ||
-            amount < 10 ||
-            amount > 500
-        ) {
-            // alert("Please choose an amount between $10 and $500.");
-            toast.error("Please choose an amount between $10 and $500.");
-            return;
-        }
+        // if (
+        //     !Number.isFinite(amount) ||
+        //     amount < 10 ||
+        //     amount > 500
+        // ) {
+        //     // alert("Please choose an amount between $10 and $500.");
+        //     toast.error("Please choose an amount between $10 and $500.");
+        //     return;
+        // }
 
         // Validate custom amount precision
         if (Math.round(amount * 100) !== amount * 100) {
@@ -415,7 +416,7 @@ const Giftpage = () => {
                                         setPurchaseModal(false);
                                         setGiftCardResult(null);
                                         navigate("/my-mickeys/gift-cards")
-                                        
+
                                     }}
                                     className="mt-6 w-full rounded-lg cursor-pointer bg-[#441D28] px-6 py-4 text-sm font-semibold uppercase tracking-widest text-[#F1DBC2] transition hover:bg-[#9B562E]"
                                 >
@@ -903,7 +904,7 @@ const Giftpage = () => {
                                                             cursor: "not-allowed",
                                                             opacity: 0.7,
                                                         },
-                                                
+
                                                     },
 
                                                 }}
@@ -1034,7 +1035,7 @@ const Giftpage = () => {
                 </div>
             </section>
 
-            <Footer/>
+            <Footer />
         </main>
 
     );

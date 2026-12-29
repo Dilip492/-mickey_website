@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -16,7 +16,10 @@ import {
   Gift,
   MapPin,
   ShoppingBag,
-  Image
+  Image,
+  ChevronDown,
+  FilterIcon,
+  SlidersHorizontalIcon
 } from "lucide-react";
 
 import Header from "../components/Header";
@@ -143,7 +146,7 @@ function QuickLinks() {
     {
       title: "Events & Catering",
       description: "Gather for something special.",
-      href: "/private-events-catering",
+      href: "/catering",
       label: "Learn more",
       Icon: CalendarDays,
     },
@@ -195,6 +198,96 @@ function QuickLinks() {
         ))}
       </div>
     </section>
+  );
+}
+
+/* -------------------- Subcategory Dropdown -------------------- */
+
+function SubcategoryDropdown({
+  subcategories,
+  activeSubcategory,
+  onChange,
+}) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  const activeLabel =
+    activeSubcategory === ALL
+      ? "All Items"
+      : subcategories.find((s) => s.id === activeSubcategory)?.name || "All Items";
+
+  // Close on outside click
+  useEffect(() => {
+    if (!open) return;
+
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [open]);
+
+  const select = (id) => {
+    onChange(id);
+    setOpen(false);
+  };
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className="inline-flex items-center gap-2 rounded-full border border-[#441D28]/20 bg-transparent px-5 py-2 text-xs text-[#441D28] transition hover:bg-[#441D28]/5 focus:border-[#441D28] focus:outline-none"
+      >
+        {activeLabel}
+        <ChevronDown
+          size={14}
+          strokeWidth={1.8}
+          className={`transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          className="absolute right-0 z-20 mt-2 w-[200px] overflow-hidden rounded-xl border border-[#441D28]/15 bg-[#FBF6EF] shadow-lg"
+        >
+          <button
+            type="button"
+            role="option"
+            aria-selected={activeSubcategory === ALL}
+            onClick={() => select(ALL)}
+            className={`block w-full px-4 py-2.5 text-left text-xs transition ${activeSubcategory === ALL
+              ? "bg-[#441D28] text-[#F1DBC2]"
+              : "text-[#441D28] hover:bg-[#441D28]/5"
+              }`}
+          >
+            All
+          </button>
+
+          {subcategories.map((subcategory) => (
+            <button
+              key={subcategory.id}
+              type="button"
+              role="option"
+              aria-selected={activeSubcategory === subcategory.id}
+              onClick={() => select(subcategory.id)}
+              className={`block w-full px-4 py-2.5 text-left text-xs transition ${activeSubcategory === subcategory.id
+                ? "bg-[#441D28] text-[#F1DBC2]"
+                : "text-[#441D28] hover:bg-[#441D28]/5"
+                }`}
+            >
+              {subcategory.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -547,44 +640,22 @@ export default function Menu() {
           </div>
         </section>
 
+
         {/* ===== SUBCATEGORY FILTERS ===== */}
-        <section className="border-b border-[#441D28]/10 bg-[#F1DBC2]">
-        {activeCategory !== ALL && subcategories.length > 0 && (
-            <div className="mx-auto max-w-7xl px-5  py-4 sm:px-8 md:px-12">
+        <section className="border-[#441D28]/10 bg-[#F1DBC2]">
+          {activeCategory !== ALL && subcategories.length > 0 && (
+            <div className="mx-auto max-w-7xl px-5 py-4 sm:px-8 md:px-12">
+              <div className="flex justify-end">
 
-              <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-2 ml-[30px]">
-
-                <button
-                  type="button"
-                  onClick={() => changeSubcategory(ALL)}
-                  className={`shrink-0 rounded-full border px-5 py-2 text-xs transition ${activeSubcategory === ALL
-                    ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
-                    : "border-[#441D28]/20 text-[#441D28] hover:bg-[#441D28]/5"
-                    }`}
-                >
-                  All
-                </button>
-
-                {subcategories.map((subcategory) => (
-                  <button
-                    key={subcategory.id}
-                    type="button"
-                    onClick={() =>
-                      changeSubcategory(subcategory.id)
-                    }
-                    className={`shrink-0 rounded-full border px-5 py-2 text-xs transition ${activeSubcategory === subcategory.id
-                      ? "border-[#441D28] bg-[#441D28] text-[#F1DBC2]"
-                      : "border-[#441D28]/20 text-[#441D28] hover:bg-[#441D28]/5"
-                      }`}
-                  >
-                    {subcategory.name}
-                  </button>
-                ))}
-
+                <SubcategoryDropdown
+                  subcategories={subcategories}
+                  activeSubcategory={activeSubcategory}
+                  onChange={changeSubcategory}
+                />
               </div>
             </div>
-        )}
-          </section>
+          )}
+        </section>
 
         {/* ===== MENU GRID ===== */}
         <section className="px-5 py-12 sm:px-8 md:px-12 md:py-16">
@@ -606,7 +677,7 @@ export default function Menu() {
                 </h2>
               </div>
 
-              
+
             </div>
 
             {isLoading ? (
